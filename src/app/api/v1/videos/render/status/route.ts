@@ -1,71 +1,117 @@
 import { NextRequest, NextResponse } from "next/server";
-import { jobQueue } from "@/lib/queue/jobQueue";
-import { VideoRenderJobResult } from "@/lib/video/videoWorker";
-import fs from "fs";
-import path from "path";
+import { prisma } from "@/db/client";
+import { isTenantContext, requireTenant } from "@/lib/auth/requireTenant";
+import { kickRenderQueue } from "@/lib/video/renderQueue";
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const jobId = searchParams.get("jobId");
-  const videoId = searchParams.get("videoId");
+  const authContext = await requireTenant(request);
+  if (!isTenantContext(authContext)) {
+    return authContext;
+  }
 
+  const jobId = request.nextUrl.searchParams.get("jobId");
+  const videoId = request.nextUrl.searchParams.get("videoId");
   if (!jobId && !videoId) {
     return NextResponse.json(
-      { success: false, error: "Missing jobId or videoId query parameter" },
+      { success: false, error: { code: "VALIDATION_ERROR", message: "jobId or videoId is required." } },
       { status: 400 }
     );
   }
 
-  // 1. Check in Job Queue
-  if (jobId) {
-    const job = jobQueue.getJob<unknown, VideoRenderJobResult>(jobId);
-    if (job) {
-      if (job.status === "completed") {
-        return NextResponse.json({
-          success: true,
-          status: "completed",
-          progress: 100,
-          result: job.result,
-        });
-      }
+  const job = await prisma.renderJob.findFirst({
+    where: {
+      organizationId: authContext.orgId,
+      OR: [
+        jobId ? { id: jobId } : undefined,
+        videoId ? { videoId } : undefined,
+      ].filter((item): item is { id: string } | { videoId: string } => Boolean(item)),
+    },
+  });
 
-      if (job.status === "failed") {
-        return NextResponse.json({
-          success: false,
-          status: "failed",
-          error: job.error || "Rendering failed in background queue",
-        });
-      }
-
-      return NextResponse.json({
-        success: true,
-        status: job.status,
-        progress: job.progress,
-      });
-    }
+  if (!job) {
+    return NextResponse.json(
+      { success: false, error: { code: "NOT_FOUND", message: "Render job not found." } },
+      { status: 404 }
+    );
   }
 
-  // 2. Direct File Check Fallback
-  if (videoId) {
-    const filePath = path.join(process.cwd(), "public/renders", `${videoId}.mp4`);
-    if (fs.existsSync(filePath)) {
-      return NextResponse.json({
-        success: true,
-        status: "completed",
-        progress: 100,
-        result: {
-          videoId,
-          videoUrl: `/renders/${videoId}.mp4`,
-          durationSeconds: 12.0,
-        },
-      });
+  if (job.status === "queued") {
+    kickRenderQueue();
+  }
+
+  const video = await prisma.video.findFirst({
+    where: { id: job.videoId, organizationId: authContext.orgId },
+    select: { videoUrl: true, durationSeconds: true, renderStatus: true },
+  });
+
+  // Fetch allowance reservation status
+  const reservation = await prisma.usageReservation.findUnique({
+    where: {
+      organizationId_videoId: {
+        organizationId: authContext.orgId,
+        videoId: job.videoId
+      }
+    },
+    select: {
+      status: true,
+      committedAt: true,
+      releasedAt: true
     }
+  });
+
+  if (job.status === "completed" && video?.videoUrl) {
+    return NextResponse.json({
+      success: true,
+      status: "completed",
+      progress: 100,
+      result: {
+        videoId: job.videoId,
+        videoUrl: video.videoUrl,
+        durationSeconds: Number(video.durationSeconds),
+        narration:
+          job.payload &&
+          typeof job.payload === "object" &&
+          (job.payload as { kind?: string }).kind === "reaction"
+            ? "none"
+            : undefined,
+        allowanceStatus: reservation?.status || "unknown"
+      },
+      allowance: reservation ? {
+        status: reservation.status,
+        committedAt: reservation.committedAt,
+        releasedAt: reservation.releasedAt
+      } : undefined
+    });
+  }
+
+  if (job.status === "completed") {
+    return NextResponse.json(
+      { success: false, status: "failed", error: "The render finished without a stored video file." },
+      { status: 200 },
+    );
+  }
+
+  if (job.status === "failed") {
+    return NextResponse.json(
+      { 
+        success: false, 
+        status: "failed", 
+        error: job.errorMessage || "Rendering failed.",
+        allowance: reservation ? {
+          status: reservation.status,
+          releasedAt: reservation.releasedAt
+        } : undefined
+      },
+      { status: 200 }
+    );
   }
 
   return NextResponse.json({
     success: true,
-    status: "processing",
-    progress: 45,
+    status: job.status,
+    progress: job.status === "rendering" ? 60 : 5,
+    allowance: reservation ? {
+      status: reservation.status
+    } : undefined
   });
 }
-

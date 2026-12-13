@@ -250,6 +250,12 @@ export async function POST(
       creditsRemaining,
       narration: "none",
       pollUrl: `/api/v1/videos/render/status?jobId=${videoId}`,
+      allowance: usesWeekly ? {
+        status: "reserved", // Will be "committed" after render succeeds or "released" on failure
+        remaining: creditsRemaining,
+        limit: entitlement.weeklyAllowance.limit,
+        resetDate: entitlement.weeklyAllowance.resetDate
+      } : undefined
     },
     { status: 202 },
   );
