@@ -1,5 +1,7 @@
 import { createPolar } from "@polar-sh/sdk/2026-10";
 import { Webhook } from "svix";
+// Polar's SDK checkout types do not match the payload this integration sends.
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   BillingTier,
   CheckoutSessionParams,
@@ -12,6 +14,11 @@ import {
 import { prisma } from "@/db/client";
 import { grantCredits, refreshSubscriptionAllowance } from "./credits";
 import { cacheManager } from "@/lib/cache/cacheManager";
+import { applyLibraryPayment } from "./libraryEntitlement";
+import { grantCommercialEntitlement, rememberWebhook } from "./grantCommercialEntitlement";
+import { classifyPolarCommerceEvent } from "./libraryPurchase";
+import { WebhookIdempotencyService } from "@/lib/services/WebhookIdempotencyService";
+import { EntitlementService } from "@/lib/services/EntitlementService";
 
 // In-memory catalog cache with 1-hour TTL
 let cachedPlans: NormalizedPlan[] | null = null;
@@ -40,18 +47,18 @@ const DEFAULT_TIER_CONFIG: Record<
   starter: {
     name: "Starter",
     price: 4900,
-    description: "Ideal for early-stage SaaS founders launching their first automated ad campaigns.",
+    description: "For one founder exporting reaction clips.",
   },
   growth: {
     name: "Growth",
     price: 8900,
-    description: "Scale ad variations, hooks, and automated scheduled distribution across platforms.",
+    description: "For a team publishing reaction clips every week.",
     popular: true,
   },
   scale: {
     name: "Scale",
     price: 19900,
-    description: "For high-growth SaaS teams requiring high-volume video production and agency scale.",
+    description: "For a higher volume of reaction exports.",
   },
 };
 
@@ -134,10 +141,10 @@ export async function fetchPolarPlans(): Promise<NormalizedPlan[]> {
           const features = (product as any).benefits?.map(
             (b: any) => b.description || b.name
           ) ?? [
-            `${allowance} Video Generation Credits / month`,
-            "1080p 60fps Remotion rendering",
-            "Multi-platform auto-posting (TikTok, Instagram, YouTube)",
-            "AI Script variations & deterministic UGC hooks",
+            `${allowance} reaction exports per month`,
+            "Text from your website or your own words",
+            "Download the MP4",
+            "Schedule a post after the export",
           ];
 
           plans.push({
@@ -179,10 +186,10 @@ export async function fetchPolarPlans(): Promise<NormalizedPlan[]> {
       billingInterval: "month",
       creditsMonthlyAllowance: allowance,
       features: [
-        `${allowance} Video Generation Credits / month`,
-        "1080p 60fps Remotion rendering",
-        "Multi-platform auto-posting (TikTok, Instagram, YouTube)",
-        "AI Script variations & deterministic UGC hooks",
+        `${allowance} reaction exports per month`,
+        "Text from your website or your own words",
+        "Download the MP4",
+        "Schedule a post after the export",
       ],
       provider: "polar",
       productId: envVar || `prod_polar_${tier}`,
@@ -217,43 +224,127 @@ export async function createPolarCheckoutSession(
   const isMock = !token || token.startsWith("polar_at_mock") || token.startsWith("polar_at_sandbox_test");
 
   if (isMock) {
-    // Deterministic mock checkout session for testing
-    return {
-      checkoutUrl: `https://sandbox.polar.sh/checkout/mock_session_${params.planTier}_${params.orgId.slice(-6)}`,
-      sessionId: `chk_mock_${Date.now()}`,
-      provider: "polar",
-    };
+    throw new Error("Polar checkout is not configured.");
   }
 
-  try {
-    const client = getPolarClient();
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const client = getPolarClient();
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const session = await (client.checkouts as any).create({
+    productId: targetPlan.productId,
+    customerEmail: params.email,
+    externalCustomerId: params.orgId,
+    metadata: {
+      organizationId: params.orgId,
+      userId: params.userId,
+      planTier: params.planTier,
+    },
+    successUrl: params.returnUrl || `${appUrl}/dashboard?billing=success&session_id={CHECKOUT_ID}`,
+  });
 
-    const session = await (client.checkouts as any).create({
-      productId: targetPlan.productId,
-      customerEmail: params.email,
-      externalCustomerId: params.orgId,
-      metadata: {
-        organizationId: params.orgId,
-        userId: params.userId,
-        planTier: params.planTier,
-      },
-      successUrl: params.returnUrl || `${appUrl}/dashboard?billing=success&session_id={CHECKOUT_ID}`,
-    });
-
-    return {
-      checkoutUrl: session.url,
-      sessionId: session.id,
-      provider: "polar",
-    };
-  } catch (err: any) {
-    console.error("Polar create checkout error, falling back to sandbox link:", err);
-    return {
-      checkoutUrl: `https://sandbox.polar.sh/checkout/session_${params.planTier}?org=${params.orgId}`,
-      sessionId: `chk_fallback_${Date.now()}`,
-      provider: "polar",
-    };
+  if (!session?.url) {
+    throw new Error("Polar did not return a checkout URL.");
   }
+
+  return {
+    checkoutUrl: session.url,
+    sessionId: session.id,
+    provider: "polar",
+  };
+}
+
+export async function createLibraryCheckoutSession(params: {
+  orgId: string;
+  userId: string;
+  email?: string;
+  returnUrl: string;
+}): Promise<CheckoutSessionResult> {
+  const token = process.env.POLAR_ACCESS_TOKEN || "";
+  const productId = process.env.POLAR_LIBRARY_PRODUCT_ID || "";
+  if (!token || !productId || token.startsWith("polar_at_mock") || token.startsWith("polar_at_sandbox_test")) {
+    throw new Error("Library checkout is not configured. Set POLAR_ACCESS_TOKEN and POLAR_LIBRARY_PRODUCT_ID.");
+  }
+
+  const client = getPolarClient();
+  const session = await (client.checkouts as any).create({
+    productId,
+    customerEmail: params.email,
+    externalCustomerId: params.orgId,
+    metadata: {
+      organizationId: params.orgId,
+      userId: params.userId,
+      purchase: "library",
+    },
+    successUrl: params.returnUrl,
+  });
+
+  if (!session?.url) {
+    throw new Error("Polar did not return a library checkout URL.");
+  }
+
+  return {
+    checkoutUrl: session.url,
+    sessionId: session.id,
+    provider: "polar",
+  };
+}
+
+export async function createOfferCheckoutSession(params: {
+  orgId: string;
+  userId: string;
+  email?: string;
+  offer: "lifetime" | "monthly";
+  returnUrl: string;
+}): Promise<CheckoutSessionResult> {
+  const token = process.env.POLAR_ACCESS_TOKEN || "";
+  const productId = params.offer === "lifetime"
+    ? process.env.POLAR_LIFETIME_PRODUCT_ID || ""
+    : process.env.POLAR_MONTHLY_PRODUCT_ID || "";
+  if (!token || !productId || token.startsWith("polar_at_mock") || token.startsWith("polar_at_sandbox_test")) {
+    throw new Error(`${params.offer} checkout is not configured in Polar yet.`);
+  }
+  const client = getPolarClient();
+  const session = await (client.checkouts as any).create({
+    productId,
+    customerEmail: params.email,
+    externalCustomerId: params.orgId,
+    metadata: {
+      organizationId: params.orgId,
+      userId: params.userId,
+      purchase: params.offer,
+    },
+    successUrl: params.returnUrl,
+  });
+  if (!session?.url) throw new Error("Polar did not return a checkout URL.");
+  return { checkoutUrl: session.url, sessionId: session.id, provider: "polar" };
+}
+
+export async function createPackCheckoutSession(params: {
+  orgId: string;
+  userId: string;
+  email?: string;
+  productId: string;
+  batchId: string;
+  returnUrl: string;
+}): Promise<CheckoutSessionResult> {
+  const token = process.env.POLAR_ACCESS_TOKEN || "";
+  if (!token || !params.productId || token.startsWith("polar_at_mock") || token.startsWith("polar_at_sandbox_test")) {
+    throw new Error("Pack checkout is not configured in Polar yet.");
+  }
+  const client = getPolarClient();
+  const session = await (client.checkouts as any).create({
+    productId: params.productId,
+    customerEmail: params.email,
+    externalCustomerId: params.orgId,
+    metadata: {
+      organizationId: params.orgId,
+      userId: params.userId,
+      purchase: "pack",
+      batchId: params.batchId,
+    },
+    successUrl: params.returnUrl,
+  });
+  if (!session?.url) throw new Error("Polar did not return a checkout URL.");
+  return { checkoutUrl: session.url, sessionId: session.id, provider: "polar" };
 }
 
 /**
@@ -297,6 +388,7 @@ export async function createPolarCustomerPortalSession(
 
 /**
  * Validates Svix-signed Polar webhooks and applies atomic state & credit updates.
+ * Uses WebhookIdempotencyService for duplicate prevention.
  */
 export async function processPolarWebhook(
   rawBody: string,
@@ -316,52 +408,173 @@ export async function processPolarWebhook(
   }
 
   const webhookSecret = process.env.POLAR_WEBHOOK_SECRET || "";
-  let payload: any;
-
-  if (webhookSecret && !webhookSecret.startsWith("whsec_mock") && !webhookSecret.startsWith("polar_whsec_test")) {
-    try {
-      const wh = new Webhook(webhookSecret);
-      payload = wh.verify(rawBody, {
-        "webhook-id": webhookId,
-        "webhook-timestamp": timestamp,
-        "webhook-signature": signature,
-      });
-    } catch (err: any) {
-      return {
-        handled: false,
-        provider: "polar",
-        eventType: "unknown",
-        error: `Invalid Polar webhook signature: ${err.message}`,
-      };
-    }
-  } else {
-    // Testing mode / development mock verification
-    try {
-      payload = JSON.parse(rawBody);
-    } catch (err) {
-      return {
-        handled: false,
-        provider: "polar",
-        eventType: "unknown",
-        error: "Malformed JSON payload",
-      };
-    }
+  if (!webhookSecret) {
+    return {
+      handled: false,
+      provider: "polar",
+      eventType: "unknown",
+      error: "Polar webhook secret is not configured",
+    };
   }
 
-  // Idempotency check via cache
-  const idempotencyKey = `polar_webhook:${webhookId}`;
-  const alreadyProcessed = await cacheManager.get(idempotencyKey);
+  let payload: any;
+  try {
+    const wh = new Webhook(webhookSecret);
+    payload = wh.verify(rawBody, {
+      "webhook-id": webhookId,
+      "webhook-timestamp": timestamp,
+      "webhook-signature": signature,
+    });
+  } catch {
+    return {
+      handled: false,
+      provider: "polar",
+      eventType: "unknown",
+      error: "Invalid Polar webhook signature",
+    };
+  }
+
+  // Idempotency check using WebhookIdempotencyService
+  const eventType = payload.type || "unknown";
+  const alreadyProcessed = await WebhookIdempotencyService.isProcessed("polar", webhookId);
   if (alreadyProcessed) {
     return {
       handled: true,
       provider: "polar",
-      eventType: payload.type || "duplicate",
+      eventType,
+      organizationId: payload.data?.metadata?.organizationId,
+      skipped: true,
+      reason: "duplicate_event",
     };
   }
-  await cacheManager.set(idempotencyKey, "processed", 86400);
 
-  const eventType = payload.type;
   const data = payload.data || {};
+  const productId = data.product_id || data.product?.id || data.productId || null;
+  const lifetimeProductId = process.env.POLAR_LIFETIME_PRODUCT_ID || "";
+  const monthlyProductId = process.env.POLAR_MONTHLY_PRODUCT_ID || "";
+  const packBatch = productId
+    ? await prisma.releaseBatch.findFirst({ where: { polarProductId: String(productId) }, select: { id: true } })
+    : null;
+  const offer =
+    productId && lifetimeProductId && productId === lifetimeProductId ? "lifetime"
+    : productId && monthlyProductId && productId === monthlyProductId ? "monthly"
+    : packBatch ? "pack"
+    : null;
+
+  if (offer) {
+    const organizationId = data.metadata?.organizationId || data.customer?.external_id || data.external_customer_id;
+    if (!organizationId || !data.id) {
+      return { handled: false, provider: "polar", eventType: eventType || offer, error: "Payment is missing a workspace id or order id." };
+    }
+    
+    if (eventType === "order.paid" || eventType === "order.refunded" || eventType === "subscription.canceled" || eventType === "subscription.cycled") {
+      if (offer === "pack") {
+        await grantCommercialEntitlement({
+          organizationId: String(organizationId),
+          providerEventId: String(data.id),
+          kind: "content_pack",
+          batchId: packBatch?.id,
+          refunded: eventType === "order.refunded",
+        });
+      } else if (offer === "lifetime") {
+        await grantCommercialEntitlement({
+          organizationId: String(organizationId),
+          providerEventId: String(data.id),
+          kind: "launch_library",
+          refunded: eventType === "order.refunded",
+        });
+      } else {
+        // Monthly subscription
+        const periodEnd = data.current_period_end ? new Date(data.current_period_end) : null;
+        if (eventType === "subscription.canceled" || eventType === "subscription.cycled" || eventType === "order.paid") {
+          await prisma.commercialEntitlement.updateMany({
+            where: { organizationId: String(organizationId), kind: "subscription_library", status: { in: ["active", "expired"] } },
+            data: {
+              periodEndsAt: periodEnd,
+              status: eventType === "subscription.canceled" && (!periodEnd || periodEnd <= new Date()) ? "expired" : "active",
+            },
+          });
+        }
+        if (eventType === "order.paid" || eventType === "order.refunded") {
+          await grantCommercialEntitlement({
+            organizationId: String(organizationId),
+            providerEventId: String(data.id),
+            kind: "subscription_library",
+            periodEndsAt: periodEnd,
+            refunded: eventType === "order.refunded",
+          });
+        }
+      }
+      
+      // Mark webhook as processed using WebhookIdempotencyService
+      await WebhookIdempotencyService.markProcessed("polar", webhookId, {
+        eventType: eventType || offer,
+        organizationId: String(organizationId),
+        providerEventId: String(data.id),
+        offer,
+      });
+      
+      // Validate entitlement was created correctly
+      if (eventType === "order.paid") {
+        const check = await EntitlementService.getEntitlementCheck(String(organizationId));
+        if (!check.hasAccess && !check.hasLifetime && !check.hasMonthly) {
+          console.error(`Webhook ${webhookId}: Entitlement check failed after ${offer} purchase for org ${organizationId}`);
+        }
+      }
+    }
+    
+    return { handled: true, provider: "polar", eventType: eventType || offer, organizationId: String(organizationId) };
+  }
+
+  const libraryClass = classifyPolarCommerceEvent({
+    eventType: eventType || "",
+    productId: data.product_id || data.product?.id || data.productId || null,
+    purchase: typeof data.metadata?.purchase === "string" ? data.metadata.purchase : null,
+    libraryProductId: process.env.POLAR_LIBRARY_PRODUCT_ID || null,
+  });
+
+  if (libraryClass === "library" || libraryClass === "library_unconfigured") {
+    if (libraryClass === "library_unconfigured") {
+      return {
+        handled: false,
+        provider: "polar",
+        eventType: eventType || "library",
+        error: "Library product is not configured. No credits were granted.",
+      };
+    }
+    const libraryOrgId = data.metadata?.organizationId || data.customer?.external_id || data.external_customer_id;
+    if (eventType === "order.paid" || eventType === "order.refunded") {
+      if (!libraryOrgId || !data.id) {
+        return {
+          handled: false,
+          provider: "polar",
+          eventType,
+          error: "Library payment is missing a workspace id or order id.",
+        };
+      }
+      await applyLibraryPayment({
+        organizationId: String(libraryOrgId),
+        providerOrderId: String(data.id),
+        event: eventType === "order.paid" ? "paid" : "refunded",
+      });
+      
+      // Mark webhook as processed
+      await WebhookIdempotencyService.markProcessed("polar", webhookId, {
+        eventType,
+        organizationId: String(libraryOrgId),
+        providerOrderId: String(data.id),
+        libraryClass,
+      });
+    }
+    return {
+      handled: true,
+      provider: "polar",
+      eventType: eventType || "library",
+      organizationId: libraryOrgId ? String(libraryOrgId) : undefined,
+    };
+  }
+
+  // Legacy subscription credit system (Starter/Growth/Scale - deprecated but kept for existing customers)
   const orgId = data.metadata?.organizationId || data.customer?.external_id || data.external_customer_id;
   const rawTier = data.metadata?.planTier || "starter";
   const planTier = (["starter", "growth", "scale"].includes(rawTier) ? rawTier : "starter") as BillingTier;
@@ -389,6 +602,13 @@ export async function processPolarWebhook(
       } catch {
         // Handled cleanly in dev fallback
       }
+      
+      await WebhookIdempotencyService.markProcessed("polar", webhookId, {
+        eventType,
+        organizationId: orgId,
+        planTier,
+        allowance,
+      });
 
       return {
         handled: true,
@@ -418,6 +638,14 @@ export async function processPolarWebhook(
           `polar_${eventType}_renewal:${data.id || webhookId}`,
           data.id
         );
+        
+        await WebhookIdempotencyService.markProcessed("polar", webhookId, {
+          eventType,
+          organizationId: orgId,
+          planTier,
+          isCycleRenewal: true,
+        });
+        
         return {
           handled: true,
           provider: "polar",
@@ -428,6 +656,14 @@ export async function processPolarWebhook(
         };
       } else {
         await grantCredits(orgId, allowance, `polar_${eventType}:${data.id || webhookId}`, data.id);
+        
+        await WebhookIdempotencyService.markProcessed("polar", webhookId, {
+          eventType,
+          organizationId: orgId,
+          planTier,
+          isCycleRenewal: false,
+        });
+        
         return {
           handled: true,
           provider: "polar",
@@ -481,6 +717,13 @@ export async function processPolarWebhook(
       } catch {
         // Handled cleanly in dev fallback
       }
+      
+      await WebhookIdempotencyService.markProcessed("polar", webhookId, {
+        eventType,
+        organizationId: orgId,
+        planTier,
+        allowance,
+      });
 
       return {
         handled: true,
@@ -502,6 +745,11 @@ export async function processPolarWebhook(
           cancelAtPeriodEnd: true,
         },
       });
+      
+      await WebhookIdempotencyService.markProcessed("polar", webhookId, {
+        eventType,
+        organizationId: orgId,
+      });
 
       return {
         handled: true,
@@ -511,6 +759,12 @@ export async function processPolarWebhook(
       };
     }
   }
+
+  // Unknown event type - still mark as processed to prevent retry loops
+  await WebhookIdempotencyService.markProcessed("polar", webhookId, {
+    eventType: eventType || "unknown",
+    handled: false,
+  });
 
   return {
     handled: true,

@@ -53,5 +53,7 @@ export interface WebhookProcessingResult {
   creditsGranted?: number;
   creditsResetTo?: number;
   error?: string;
+  skipped?: boolean;
+  reason?: string;
 }
 
