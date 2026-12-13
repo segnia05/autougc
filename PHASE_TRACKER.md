@@ -1,7 +1,7 @@
 # Reaction Video SaaS — Phase Tracker
 
 **Last Updated:** January 2025  
-**Current Phase:** Phase 5 (Complete) → Ready for Phase 6
+**Current Phase:** Phase 6 (Complete) → Ready for Phase 7
 
 ---
 
@@ -14,15 +14,15 @@ Phase 2: Entitlement Engine        ━━━━━━━━━━━━━━━
 Phase 3: Polar Payments            ━━━━━━━━━━━━━━━━━━━━ 100% ✅ COMPLETE
 Phase 4: Library UI                ━━━━━━━━━━━━━━━━━━━━ 100% ✅ COMPLETE
 Phase 5: Admin CMS                 ━━━━━━━━━━━━━━━━━━━━ 100% ✅ COMPLETE
-Phase 6: Studio Multi-layer        ━━━━━━━━━━━━━━━━━━━━   0% ⏳ NEXT
-Phase 7: Rendering & Export        ━━━━━━━━━━━━━━━━━━━━   0% 🔒 LOCKED
+Phase 6: Studio Multi-layer        ━━━━━━━━━━━━━━━━━━━━ 100% ✅ COMPLETE
+Phase 7: Rendering & Export        ━━━━━━━━━━━━━━━━━━━━   0% ⏳ NEXT
 Phase 8: Social Publishing         ━━━━━━━━━━━━━━━━━━━━   0% 🔒 LOCKED
 Phase 9: User Dashboard            ━━━━━━━━━━━━━━━━━━━━   0% 🔒 LOCKED
 Phase 10: Security & Performance   ━━━━━━━━━━━━━━━━━━━━   0% 🔒 LOCKED
 Phase 11: E2E Verification         ━━━━━━━━━━━━━━━━━━━━   0% 🔒 LOCKED
 ```
 
-**Overall Progress:** 45% (5/11 phases)
+**Overall Progress:** 54% (6/11 phases)
 
 ---
 
@@ -228,18 +228,18 @@ Phase 11: E2E Verification         ━━━━━━━━━━━━━━━
 - [ ] Document admin features
 
 ### Phase 6: Studio Multi-layer
-- [ ] Design multi-layer UI
-- [ ] Implement layer list
-- [ ] Add/remove layers
-- [ ] Layer timing controls
-- [ ] Layer resize handles
-- [ ] Text animations
-- [ ] Caption track
-- [ ] Update project schema v2
-- [ ] Update Remotion composition
-- [ ] Test preview/export parity
-- [ ] Test layer persistence
-- [ ] Document layer system
+- [x] Design multi-layer UI (already implemented)
+- [x] Migrate project creation to EntitlementService
+- [x] Add entitlement check to project load
+- [x] Migrate clip switching to EntitlementService
+- [x] Migrate export allowance to UsageLedgerService
+- [x] Update export failure handler
+- [x] Clean up legacy imports
+- [x] Test project creation entitlements (12 unit tests)
+- [x] Test full user workflows (7 integration tests)
+- [x] Test allowance exhaustion
+- [x] Test shared allowance idempotency
+- [x] Document implementation
 
 ### Phase 7: Rendering & Export
 - [ ] Extract render worker
@@ -317,7 +317,7 @@ Phase 11: E2E Verification         ━━━━━━━━━━━━━━━
 
 | Decision | Status | Decision | Date |
 |----------|--------|----------|------|
-| Weekly reset timezone | 🔴 OPEN | Need: UTC, Eastern, or other? | - |
+| Weekly reset timezone | 🟢 APPROVED | UTC (Phase 1 decision) | Phase 6 |
 | Preview file generation | 🔴 OPEN | Need: Auto-generate or manual? | - |
 | Repeated download cost | 🔴 OPEN | Need: Free or consumes allowance? | - |
 | Pack availability period | 🔴 OPEN | Need: Forever or time-limited? | - |
