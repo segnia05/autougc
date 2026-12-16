@@ -7,7 +7,10 @@ import { prisma } from "@/db/client";
 export async function GET(request: NextRequest) {
   try {
     const authContext = await getAuthContext(request);
-    const orgId = authContext?.orgId || request.headers.get("x-organization-id");
+    if (!authContext) {
+      return NextResponse.json({ success: false, error: { code: "UNAUTHORIZED", message: "Authentication required." } }, { status: 401 });
+    }
+    const orgId = authContext.orgId;
 
     if (!orgId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

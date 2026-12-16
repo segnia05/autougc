@@ -1,7 +1,13 @@
 import crypto from "crypto";
 import { prisma } from "@/db/client";
 
-const getApprovalSecret = () => process.env.APPROVAL_SECRET || "autougc_campaign_approval_secret_token_32chars";
+const getApprovalSecret = () => {
+  const secret = process.env.APPROVAL_SECRET?.trim();
+  if (!secret) {
+    throw new Error("APPROVAL_SECRET is not configured.");
+  }
+  return secret;
+};
 
 export interface GenerateTokenOptions {
   postId: string;

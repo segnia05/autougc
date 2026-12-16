@@ -8,6 +8,8 @@ import {
 } from "../src/lib/social/oauth";
 
 async function runSocialOAuthTests() {
+  process.env.ENCRYPTION_SECRET ||= "unit-test-encryption-secret";
+  process.env.AUTH_SECRET ||= "unit-test-auth-secret";
   console.log("--- Running Social OAuth & AES-256 Crypto Unit Tests ---");
 
   // 1. Test AES-256-GCM encryption and decryption roundtrip
@@ -62,13 +64,31 @@ async function runSocialOAuthTests() {
   }
   console.log("✓ Validated authorization redirect URLs for TikTok, Instagram, and YouTube Shorts.");
 
-  // 5. Test mock token exchange
-  const exchanged = await exchangeCodeForTokens("tiktok", "mock_code_test_123", "http://localhost:3000/callback");
-  if (!exchanged.accessToken || !exchanged.accountHandle) {
-    console.error("✗ Failed: Token exchange did not yield access token or handle:", exchanged);
+  // 5. Mock OAuth codes are rejected
+  let rejected = false;
+  try {
+    await exchangeCodeForTokens("tiktok", "mock_code_test_123", "http://localhost:3000/callback");
+  } catch {
+    rejected = true;
+  }
+  if (!rejected) {
+    console.error("✗ Failed: A mock OAuth code was accepted.");
     process.exit(1);
   }
-  console.log(`✓ Exchanged OAuth code for handle: ${exchanged.accountHandle} (Expires in: ${exchanged.expiresIn}s)`);
+  console.log("✓ Mock OAuth codes are rejected.");
+
+  const returnState = generateOAuthState(orgId, "instagram", "/studio?project=abc");
+  const returned = verifyOAuthState(returnState);
+  if (returned.returnTo !== "/studio?project=abc") {
+    console.error("✗ Failed: OAuth state did not keep the return path.", returned);
+    process.exit(1);
+  }
+  const blocked = generateOAuthState(orgId, "tiktok", "https://evil.example/phish");
+  if (verifyOAuthState(blocked).returnTo !== "/studio") {
+    console.error("✗ Failed: An external return path was accepted.");
+    process.exit(1);
+  }
+  console.log("✓ OAuth return path is limited to this site.");
 
   console.log("✓ All Social OAuth & Crypto tests passed cleanly!");
 }

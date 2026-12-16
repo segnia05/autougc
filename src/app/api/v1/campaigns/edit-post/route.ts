@@ -27,7 +27,10 @@ export async function POST(request: NextRequest) {
     }
 
     const authContext = await getAuthContext(request);
-    const orgId = authContext?.orgId || request.headers.get("x-organization-id");
+    if (!authContext) {
+      return NextResponse.json({ success: false, error: { code: "UNAUTHORIZED", message: "Authentication required." } }, { status: 401 });
+    }
+    const orgId = authContext.orgId;
 
     // 1. Enforce mandatory brand mention rule across customized texts
     const enforced = enforceMandatoryBrandMention(

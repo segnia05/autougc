@@ -86,7 +86,10 @@ export async function uploadMediaBuffer(
     }
   }
 
-  // 2. Ephemeral Local Fallback with Automatic TTL Garbage Collection
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Object storage is not configured.");
+  }
+
   const baseUploadDir = path.join(process.cwd(), "public", "uploads", folder);
   if (!fs.existsSync(baseUploadDir)) {
     fs.mkdirSync(baseUploadDir, { recursive: true });

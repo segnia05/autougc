@@ -47,13 +47,13 @@ export default function BrandProfileHeader({
     : "";
 
   return (
-    <div className="bg-white border border-[#E5E0D8] rounded-3xl p-6 sm:p-8 shadow-sm">
+    <div className="bg-white border border-[#E7E7E4] rounded-3xl p-6 sm:p-8 shadow-sm">
       <div className="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-6">
         {/* Left: Brand Identity & SaaS Profile */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
           {/* Live Software Screenshot Mockup */}
           {screenshotUrl ? (
-            <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-[#E5E0D8] bg-[#18181B] shrink-0 shadow-2xs group">
+            <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-[#E7E7E4] bg-[#171717] shrink-0 shadow-2xs group">
               <Image
                 src={screenshotUrl}
                 alt={`${brandName} Software UI`}
@@ -67,15 +67,15 @@ export default function BrandProfileHeader({
               </div>
             </div>
           ) : (
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#FDF3EF] border border-[#F3CEBE] flex items-center justify-center text-[#D95D39] text-2xl font-bold shrink-0 shadow-2xs">
-              <Sparkles className="w-8 h-8 fill-[#D95D39]" />
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#F0EEFF] border border-[#DDD8FB] flex items-center justify-center text-[#6D5CE7] text-2xl font-bold shrink-0 shadow-2xs">
+              <Sparkles className="w-8 h-8 fill-[#6D5CE7]" />
             </div>
           )}
 
           {/* Brand Details */}
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-bold text-[#18181B] tracking-tight">
+              <h1 className="text-2xl font-bold text-[#171717] tracking-tight">
                 {brandName || "Your SaaS Brand"}
               </h1>
 
@@ -84,23 +84,23 @@ export default function BrandProfileHeader({
                   href={targetUrl || `https://${cleanUrl}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#E5E0D8] text-[11px] font-medium text-[#52525B] hover:text-[#18181B] hover:border-[#D95D39] transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F7F7F5] border border-[#E7E7E4] text-[11px] font-medium text-[#737373] hover:text-[#171717] hover:border-[#6D5CE7] transition-colors"
                 >
-                  <Globe className="w-3 h-3 text-[#D95D39]" />
+                  <Globe className="w-3 h-3 text-[#6D5CE7]" />
                   <span>{cleanUrl}</span>
                   <ExternalLink className="w-2.5 h-2.5 opacity-60" />
                 </a>
               )}
 
               {/* Current Plan Badge */}
-              <span className="px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E5E0D8] text-[10px] font-bold text-[#18181B] uppercase tracking-wider shadow-2xs">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#F7F7F5] border border-[#E7E7E4] text-[10px] font-bold text-[#171717] uppercase tracking-wider shadow-2xs">
                 {planTier.toUpperCase()} PLAN
               </span>
             </div>
 
             {/* What it does */}
             {whatItDoes && (
-              <p className="text-xs text-[#52525B] max-w-2xl leading-relaxed">
+              <p className="text-xs text-[#737373] max-w-2xl leading-relaxed">
                 {whatItDoes}
               </p>
             )}
@@ -108,22 +108,22 @@ export default function BrandProfileHeader({
             {/* Target Audience & Competitors Badges */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               {targetAudience && (
-                <div className="inline-flex items-center gap-1.5 text-xs text-[#52525B]">
-                  <Users className="w-3.5 h-3.5 text-[#D95D39]" />
-                  <span className="font-semibold text-[#18181B]">Audience:</span>
+                <div className="inline-flex items-center gap-1.5 text-xs text-[#737373]">
+                  <Users className="w-3.5 h-3.5 text-[#6D5CE7]" />
+                  <span className="font-semibold text-[#171717]">Audience:</span>
                   <span>{targetAudience}</span>
                 </div>
               )}
 
               {competitors && competitors.length > 0 && (
                 <div className="inline-flex items-center gap-1.5 text-xs">
-                  <Swords className="w-3.5 h-3.5 text-[#D95D39]" />
-                  <span className="font-semibold text-[#18181B]">Rivals:</span>
+                  <Swords className="w-3.5 h-3.5 text-[#6D5CE7]" />
+                  <span className="font-semibold text-[#171717]">Rivals:</span>
                   <div className="flex items-center gap-1 flex-wrap">
                     {competitors.slice(0, 4).map((comp) => (
                       <span
                         key={comp}
-                        className="px-2 py-0.5 rounded-md bg-[#FAF8F5] border border-[#E5E0D8] text-[10px] font-medium text-[#18181B]"
+                        className="px-2 py-0.5 rounded-md bg-[#F7F7F5] border border-[#E7E7E4] text-[10px] font-medium text-[#171717]"
                       >
                         {comp}
                       </span>
@@ -136,15 +136,15 @@ export default function BrandProfileHeader({
         </div>
 
         {/* Right: Quick Action Buttons & Credits */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full xl:w-auto shrink-0 border-t xl:border-t-0 pt-4 xl:pt-0 border-[#EFECE6]">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full xl:w-auto shrink-0 border-t xl:border-t-0 pt-4 xl:pt-0 border-[#E7E7E4]">
           {/* Credit Balance Badge */}
-          <div className="flex items-center justify-between sm:justify-start gap-3 px-4 py-2.5 rounded-2xl bg-[#FAF8F5] border border-[#E5E0D8] shadow-2xs">
+          <div className="flex items-center justify-between sm:justify-start gap-3 px-4 py-2.5 rounded-2xl bg-[#F7F7F5] border border-[#E7E7E4] shadow-2xs">
             <div>
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#18181B]">
-                <Zap className="w-3.5 h-3.5 text-[#D95D39] fill-[#D95D39]" />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#171717]">
+                <Zap className="w-3.5 h-3.5 text-[#6D5CE7] fill-[#6D5CE7]" />
                 <span>{credits} Video Credits</span>
               </div>
-              <div className="text-[10px] text-[#8E8B85] capitalize">
+              <div className="text-[10px] text-[#737373] capitalize">
                 {planTier === "free" ? "Free Tier (0 Allowance)" : `${planTier} monthly allowance`}
               </div>
             </div>
@@ -152,14 +152,14 @@ export default function BrandProfileHeader({
               <button
                 type="button"
                 onClick={onUpgrade}
-                className="px-3 py-1 rounded-xl bg-white border border-[#E5E0D8] hover:border-[#D95D39] text-[10px] font-bold text-[#18181B] transition-colors cursor-pointer"
+                className="px-3 py-1 rounded-xl bg-white border border-[#E7E7E4] hover:border-[#6D5CE7] text-[10px] font-bold text-[#171717] transition-colors cursor-pointer"
               >
                 Upgrade
               </button>
             ) : (
               <Link
                 href="/pricing"
-                className="px-3 py-1 rounded-xl bg-white border border-[#E5E0D8] hover:border-[#D95D39] text-[10px] font-bold text-[#18181B] transition-colors"
+                className="px-3 py-1 rounded-xl bg-white border border-[#E7E7E4] hover:border-[#6D5CE7] text-[10px] font-bold text-[#171717] transition-colors"
               >
                 Upgrade
               </Link>
@@ -171,7 +171,7 @@ export default function BrandProfileHeader({
             href="/studio"
             className="btn-fastlane-black px-4 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#D95D39]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#6D5CE7]" />
             <span>Open Studio</span>
           </Link>
 
@@ -182,7 +182,7 @@ export default function BrandProfileHeader({
               onClick={onSchedulePost}
               className="btn-fastlane-white px-4 py-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5 text-[#D95D39]" />
+              <Plus className="w-3.5 h-3.5 text-[#6D5CE7]" />
               <span>Schedule Post</span>
             </button>
           )}

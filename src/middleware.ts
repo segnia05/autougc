@@ -13,6 +13,7 @@ const isPublicRoute = createRouteMatcher([
   "/pricing",
   "/contact(.*)",
   "/templates(.*)",
+  "/library(.*)",
   "/tools(.*)",
   "/brands(.*)",
   "/blog(.*)",
@@ -20,27 +21,25 @@ const isPublicRoute = createRouteMatcher([
   "/terms",
   "/cookies(.*)",
   "/retention(.*)",
+  "/sitemap.xml",
+  "/robots.txt",
   "/videos(.*)",
   "/renders(.*)",
   "/images(.*)",
+  "/uploads(.*)",
   "/api/v1/projects/scrape",
-  "/api/v1/onboarding(.*)",
-  "/api/v1/workspace(.*)",
-  "/api/v1/social(.*)",
-  "/api/v1/campaigns(.*)",
-  "/api/v1/analytics(.*)",
-  "/api/v1/videos(.*)",
-  "/api/v1/audio/synthesize",
-  "/api/v1/scripts/generate",
-  "/api/v1/videos/render/status(.*)",
-  "/api/v1/campaigns/approve(.*)",
   "/api/v1/billing/plans",
-  "/api/v1/contact(.*)",
+  "/api/v1/library",
+  "/api/v1/library/:id/preview",
+  "/api/v1/contact",
   "/api/v1/webhooks(.*)",
+  "/api/v1/campaigns/dispatch-due",
   "/api/health(.*)",
-  "/api/metrics(.*)",
-  "/api/auth(.*)",
+  "/api/metrics",
+  "/api/auth/dev-login",
 ]);
+
+const isTokenApprovalRoute = createRouteMatcher(["/api/v1/campaigns/approve"]);
 
 const isProtectedBrowserRoute = createRouteMatcher([
   "/onboarding(.*)",
@@ -51,6 +50,7 @@ const isProtectedBrowserRoute = createRouteMatcher([
   "/radar(.*)",
   "/analytics(.*)",
   "/settings(.*)",
+  "/admin(.*)",
 ]);
 
 export default clerkMiddleware(async (auth, request) => {
@@ -61,14 +61,16 @@ export default clerkMiddleware(async (auth, request) => {
 
   // Record metrics on Prometheus & Datadog
   datadog.increment("http.requests", 1, { method, path });
-  grafana.httpRequestsTotal.inc({ method, route: path, status: 200 });
+  grafana.httpRequestsTotal.inc({ method, route: path, status: "received" });
 
-  // 1. Strictly gate browser protected routes: unauthenticated users are redirected to sign in
+  // Email approval links authenticate with a signed token, not a Clerk session.
+  const isPublicApprovalGet =
+    request.method === "GET" && isTokenApprovalRoute(request);
+
+  // 1. Protected browser routes require a Clerk session. Cookies and client headers are not credentials.
   if (isProtectedBrowserRoute(request)) {
     const { userId } = await auth();
-    const hasDevHeader = request.headers.get("x-user-id") || request.cookies.get("x-user-id")?.value;
-    const hasOnboardedCookie = request.cookies.get("autougc_onboarded")?.value === "true";
-    if (!userId && !hasDevHeader && !hasOnboardedCookie) {
+    if (!userId) {
       const signInUrl = new URL("/sign-in", request.url);
       const targetPath = request.nextUrl.search
         ? `${request.nextUrl.pathname}${request.nextUrl.search}`
@@ -76,19 +78,8 @@ export default clerkMiddleware(async (auth, request) => {
       signInUrl.searchParams.set("redirect_url", targetPath);
       return NextResponse.redirect(signInUrl);
     }
-
-    // Strictly enforce onboarding: users who haven't completed onboarding are blocked from dashboard
-    const isOnboarded = request.cookies.get("autougc_onboarded")?.value === "true";
-    if (!isOnboarded && !path.startsWith("/onboarding")) {
-      const onboardingUrl = new URL("/onboarding", request.url);
-      return NextResponse.redirect(onboardingUrl);
-    }
-  } else if (!isPublicRoute(request)) {
-    // 2. Private API endpoints require active auth session or trusted internal service header
-    const hasServiceHeader = request.headers.get("x-user-id");
-    if (!hasServiceHeader) {
-      await auth.protect();
-    }
+  } else if (!isPublicRoute(request) && !isPublicApprovalGet) {
+    await auth.protect();
   }
 
   const { userId, orgId } = await auth();
@@ -101,6 +92,9 @@ export default clerkMiddleware(async (auth, request) => {
   requestHeaders.set("x-datadog-trace-id", spanContext.traceId);
   requestHeaders.set("traceparent", `00-${spanContext.traceId}-${spanContext.spanId}-01`);
 
+  // Drop any caller-supplied identity headers before the route handler runs.
+  requestHeaders.delete("x-user-id");
+  requestHeaders.delete("x-organization-id");
   if (userId) {
     requestHeaders.set("x-user-id", userId);
   }
@@ -118,6 +112,9 @@ export default clerkMiddleware(async (auth, request) => {
   response.headers.set("x-request-id", spanContext.traceId);
   response.headers.set("x-trace-id", spanContext.traceId);
   response.headers.set("x-response-time-ms", durationMs.toString());
+  if (isProtectedBrowserRoute(request) || path.startsWith("/api/") || path.startsWith("/admin")) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
 
   // Record latency histogram on Prometheus & Datadog
   datadog.timing("http.latency", durationMs, { method, path });

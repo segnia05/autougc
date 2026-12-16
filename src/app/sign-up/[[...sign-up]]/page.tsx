@@ -3,7 +3,7 @@ import { AuthSplitLayout } from "@/components/auth/AuthSplitLayout";
 
 export const metadata: Metadata = {
   title: "Create account · AutoUGC",
-  description: "Create your AutoUGC account to scale high-converting UGC video ads automatically.",
+  description: "Create an account to use the reaction library and Studio.",
 };
 
 export default function SignUpPage() {

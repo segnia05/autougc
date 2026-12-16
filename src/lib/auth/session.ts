@@ -9,10 +9,12 @@ export interface SessionUser {
 }
 
 const SESSION_COOKIE_NAME = "autougc_session";
-const DEFAULT_SECRET = "autougc-production-grade-session-secret-key-32chars";
 
 function getSecretKey(): Uint8Array {
-  const secret = process.env.SESSION_SECRET || DEFAULT_SECRET;
+  const secret = process.env.SESSION_SECRET?.trim();
+  if (!secret) {
+    throw new Error("SESSION_SECRET is not configured.");
+  }
   return new TextEncoder().encode(secret);
 }
 

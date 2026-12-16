@@ -1,6 +1,7 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { prisma } from "@/db/client";
 import { cacheManager } from "@/lib/cache/cacheManager";
+import { BILLING_PLANS } from "@/lib/billing/planCatalog";
 
 export interface AuthContext {
   userId: string;
@@ -13,12 +14,24 @@ export interface AuthContext {
   creditsMonthlyAllowance: number;
 }
 
+export class TenantAccessError extends Error {
+  readonly status: 403;
+
+  constructor(message = "You are not a member of this organization.") {
+    super(message);
+    this.name = "TenantAccessError";
+    this.status = 403;
+  }
+}
+
 /**
- * Resolves the authenticated Clerk user into real multi-tenant PostgreSQL records.
- * Auto-provisions User, Organization, and Subscription credit accounts if needed.
- * Gracefully handles both personal users and multi-member Clerk organizations.
+ * Resolves the Clerk session into tenant records.
+ * Identity comes only from Clerk. Request headers are ignored so a caller cannot
+ * choose their user id.
+ * The optional request argument remains so existing route signatures stay stable.
  */
 export async function getAuthContext(request?: Request): Promise<AuthContext | null> {
+  void request;
   let userId: string | null = null;
   let orgId: string | null = null;
 
@@ -27,39 +40,27 @@ export async function getAuthContext(request?: Request): Promise<AuthContext | n
     userId = authObj.userId;
     orgId = authObj.orgId ?? null;
   } catch {
-    // If auth() fails or running in edge/isolated context, fallback to forwarded headers
-    if (request) {
-      userId = request.headers.get("x-user-id");
-      orgId = request.headers.get("x-organization-id");
-    }
-  }
-
-  if (!userId && request) {
-    userId = request.headers.get("x-user-id");
-    orgId = orgId || request.headers.get("x-organization-id");
+    return null;
   }
 
   if (!userId) {
     return null;
   }
 
-  const effectiveUserId = userId;
-  const effectiveOrgId = orgId;
-  const cacheKey = `auth_ctx:${effectiveUserId}:${effectiveOrgId || "personal"}`;
+  const cacheKey = `auth_ctx:${userId}:${orgId || "personal"}`;
 
   return cacheManager.getOrSet(
     cacheKey,
-    () => resolveAuthContextFromDb(effectiveUserId, effectiveOrgId),
+    () => resolveAuthContextFromDb(userId as string, orgId),
     30,
-    [effectiveUserId, effectiveOrgId || `org_${effectiveUserId.replace(/^user_/, "")}`]
+    [userId, orgId || `org_${userId.replace(/^user_/, "")}`]
   );
 }
 
 async function resolveAuthContextFromDb(
   userId: string,
   orgId: string | null
-): Promise<AuthContext> {
-  // Database tenancy resolution & auto-sync
+): Promise<AuthContext | null> {
   try {
     let dbUser = await prisma.user.findUnique({
       where: { id: userId },
@@ -89,15 +90,12 @@ async function resolveAuthContextFromDb(
           avatarUrl = clerkUser.imageUrl || undefined;
         }
       } catch {
-        // Clerk API unavailable in offline test run
+        // Clerk profile lookup is optional; the session user id is already verified.
       }
 
       dbUser = await prisma.user.upsert({
         where: { id: userId },
-        update: {
-          fullName,
-          avatarUrl,
-        },
+        update: { fullName, avatarUrl },
         create: {
           id: userId,
           email,
@@ -108,9 +106,7 @@ async function resolveAuthContextFromDb(
           memberships: {
             include: {
               organization: {
-                include: {
-                  subscription: true,
-                },
+                include: { subscription: true },
               },
             },
           },
@@ -118,8 +114,9 @@ async function resolveAuthContextFromDb(
       });
     }
 
+    const freeCredits = BILLING_PLANS.free.monthlyCredits;
     let resolvedOrgId = orgId;
-    let userRole: "owner" | "admin" | "editor" | "viewer" = "owner";
+    let userRole: AuthContext["role"] = "owner";
     let orgSubscription: {
       planTier: string;
       creditsRemaining: number;
@@ -127,7 +124,6 @@ async function resolveAuthContextFromDb(
     } | null = null;
 
     if (resolvedOrgId) {
-      // User has an explicit Clerk Organization selected
       const existingOrg = await prisma.organization.findUnique({
         where: { id: resolvedOrgId },
         include: { subscription: true },
@@ -142,11 +138,11 @@ async function resolveAuthContextFromDb(
             billingEmail: dbUser.email,
             subscription: {
               create: {
-                stripeCustomerId: `cus_${resolvedOrgId.slice(-12)}`,
+                stripeCustomerId: `cus_${resolvedOrgId.slice(-12)}_${Date.now().toString(36)}`,
                 planTier: "free",
                 status: "active",
-                creditsMonthlyAllowance: 0,
-                creditsRemaining: 0,
+                creditsMonthlyAllowance: freeCredits,
+                creditsRemaining: freeCredits,
                 currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
               },
             },
@@ -161,7 +157,6 @@ async function resolveAuthContextFromDb(
         });
         orgSubscription = createdOrg.subscription;
       } else {
-        orgSubscription = existingOrg.subscription;
         const membership = await prisma.organizationMember.findUnique({
           where: {
             organizationId_userId: {
@@ -171,24 +166,16 @@ async function resolveAuthContextFromDb(
           },
         });
         if (!membership) {
-          await prisma.organizationMember.create({
-            data: {
-              organizationId: resolvedOrgId,
-              userId: dbUser.id,
-              role: "editor",
-            },
-          });
-          userRole = "editor";
-        } else {
-          userRole = membership.role as "owner" | "admin" | "editor" | "viewer";
+          throw new TenantAccessError();
         }
+        userRole = membership.role;
+        orgSubscription = existingOrg.subscription;
       }
     } else {
-      // Personal user account - resolve or provision personal workspace
       const existingMembership = dbUser.memberships[0];
       if (existingMembership) {
         resolvedOrgId = existingMembership.organizationId;
-        userRole = existingMembership.role as "owner" | "admin" | "editor" | "viewer";
+        userRole = existingMembership.role;
         orgSubscription = existingMembership.organization.subscription;
       } else {
         const personalOrgId = `org_${userId.replace(/^user_/, "")}`;
@@ -196,15 +183,15 @@ async function resolveAuthContextFromDb(
           data: {
             id: personalOrgId,
             name: `${dbUser.fullName || "Personal"}'s Workspace`,
-            slug: `workspace-${userId.toLowerCase().replace(/[^a-z0-9]/g, "").slice(-8)}`,
+            slug: `workspace-${userId.toLowerCase().replace(/[^a-z0-9]/g, "").slice(-8)}-${Date.now().toString(36)}`,
             billingEmail: dbUser.email,
             subscription: {
               create: {
-                stripeCustomerId: `cus_${userId.slice(-12)}`,
+                stripeCustomerId: `cus_${userId.slice(-12)}_${Date.now().toString(36)}`,
                 planTier: "free",
                 status: "active",
-                creditsMonthlyAllowance: 0,
-                creditsRemaining: 0,
+                creditsMonthlyAllowance: freeCredits,
+                creditsRemaining: freeCredits,
                 currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
               },
             },
@@ -222,26 +209,27 @@ async function resolveAuthContextFromDb(
       }
     }
 
-    // If organization exists but subscription was deleted or not yet created, self-heal
-    if (!orgSubscription && resolvedOrgId) {
+    if (!resolvedOrgId) {
+      return null;
+    }
+
+    if (!orgSubscription) {
       orgSubscription = await prisma.subscription.upsert({
         where: { organizationId: resolvedOrgId },
         update: {},
         create: {
           organizationId: resolvedOrgId,
-          stripeCustomerId: `cus_${resolvedOrgId.slice(-12)}`,
+          stripeCustomerId: `cus_${resolvedOrgId.slice(-12)}_${Date.now().toString(36)}`,
           planTier: "free",
           status: "active",
-          creditsMonthlyAllowance: 0,
-          creditsRemaining: 0,
+          creditsMonthlyAllowance: freeCredits,
+          creditsRemaining: freeCredits,
           currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
         },
       });
     }
 
-    const planTier = (orgSubscription?.planTier || "free") as "free" | "starter" | "growth" | "scale";
-    const creditsRemaining = orgSubscription?.creditsRemaining ?? 0;
-    const creditsMonthlyAllowance = orgSubscription?.creditsMonthlyAllowance ?? 0;
+    const planTier = (orgSubscription.planTier || "free") as AuthContext["planTier"];
 
     return {
       userId: dbUser.id,
@@ -250,21 +238,14 @@ async function resolveAuthContextFromDb(
       email: dbUser.email,
       fullName: dbUser.fullName || "AutoUGC Creator",
       planTier,
-      creditsRemaining,
-      creditsMonthlyAllowance,
+      creditsRemaining: orgSubscription.creditsRemaining,
+      creditsMonthlyAllowance: orgSubscription.creditsMonthlyAllowance,
     };
-  } catch {
-    // Resilient offline/dev fallback: deterministic tenant mapped to userId
-    const fallbackOrgId = orgId || `org_${userId.replace(/^user_/, "")}`;
-    return {
-      userId,
-      orgId: fallbackOrgId,
-      role: "owner",
-      email: `creator_${userId.slice(-6)}@autougc.com`,
-      fullName: "AutoUGC Creator",
-      planTier: "free",
-      creditsRemaining: 0,
-      creditsMonthlyAllowance: 0,
-    };
+  } catch (error) {
+    if (error instanceof TenantAccessError) {
+      throw error;
+    }
+    console.error("Failed to resolve auth context from the database");
+    return null;
   }
 }

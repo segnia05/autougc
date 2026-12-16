@@ -16,6 +16,23 @@ export interface RefreshedAccount {
 }
 
 /**
+ * Get platform-specific token refresh threshold
+ * Returns threshold in minutes
+ */
+function getRefreshThreshold(platform: SocialPlatform): number {
+  switch (platform) {
+    case 'tiktok':
+      return 60; // Refresh if expires within 1 hour (24-hour token)
+    case 'instagram':
+      return 7 * 24 * 60; // Refresh if expires within 7 days (60-day token)
+    case 'youtube':
+      return 60; // Refresh if expires within 1 hour
+    default:
+      return 60; // Default: 1 hour
+  }
+}
+
+/**
  * Get a valid access token for a social account
  * Automatically refreshes if token expires within 1 hour
  * 
@@ -50,13 +67,14 @@ export async function getValidAccessToken(
     return null;
   }
 
-  // Check token expiry
+  // Check token expiry with platform-specific threshold
   const now = new Date();
   const expiresAt = account.tokenExpiresAt;
-  const oneHourFromNow = new Date(now.getTime() + 60 * 60 * 1000);
+  const thresholdMinutes = getRefreshThreshold(account.platform as SocialPlatform);
+  const thresholdDate = new Date(now.getTime() + thresholdMinutes * 60 * 1000);
 
-  // Token is still valid for more than 1 hour
-  if (expiresAt && expiresAt > oneHourFromNow) {
+  // Token is still valid beyond threshold
+  if (expiresAt && expiresAt > thresholdDate) {
     try {
       const accessToken = decryptToken(account.encryptedAccessToken);
       return {
@@ -70,7 +88,7 @@ export async function getValidAccessToken(
   }
 
   // Token expires soon or already expired - attempt refresh
-  console.log(`[TokenManager] Token expires soon for account ${accountId}, refreshing...`);
+  console.log(`[TokenManager] Token expires soon for account ${accountId} (${account.platform}), refreshing...`);
   
   if (!account.encryptedRefreshToken) {
     console.error(`[TokenManager] No refresh token available for account ${accountId}`);

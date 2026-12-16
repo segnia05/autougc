@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getAuthContext } from "@/lib/auth/getAuthContext";
 import { prisma } from "@/db/client";
 import { logger } from "@/lib/observability/logger";
+import { recordAudit } from "@/lib/audit/recordAudit";
 import { datadog } from "@/lib/observability/datadog";
 import { sentry } from "@/lib/observability/sentry";
 
@@ -36,6 +37,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (authContext.role !== "owner") {
+      return NextResponse.json(
+        { success: false, error: "FORBIDDEN", message: "Only the workspace owner can erase account data." },
+        { status: 403 }
+      );
+    }
+
     const { userId, orgId } = authContext;
     const body = await request.json().catch(() => ({}));
     const parsed = ErasureRequestSchema.safeParse(body);
@@ -54,6 +62,13 @@ export async function POST(request: NextRequest) {
 
     const { confirmEmail } = parsed.data;
 
+    if (confirmEmail.toLowerCase() !== authContext.email.toLowerCase()) {
+      return NextResponse.json(
+        { success: false, error: "VALIDATION_ERROR", message: "Confirmation email does not match the signed-in account." },
+        { status: 400 }
+      );
+    }
+
     logger.warn(`Processing GDPR Right to Erasure for user ${userId}`, {
       userId,
       orgId,
@@ -66,121 +81,93 @@ export async function POST(request: NextRequest) {
       level: "warning",
     });
 
-    let tokensZeroized = 0;
-    let scheduledPostsCancelled = 0;
-
-    // 1. Cryptographically Zeroize & Overwrite Social Tokens (NIST SP 800-88 sanitization)
-    try {
-      const socialAccounts = await prisma.socialAccount.findMany({
+    const removed = await prisma.$transaction(async (tx) => {
+      const social = await tx.socialAccount.updateMany({
         where: { organizationId: orgId },
+        data: {
+          isActive: false,
+          encryptedAccessToken: "revoked",
+          encryptedRefreshToken: null,
+        },
       });
-
-      tokensZeroized = socialAccounts.length;
-
-      if (tokensZeroized > 0) {
-        await prisma.socialAccount.updateMany({
-          where: { organizationId: orgId },
-          data: {
-            encryptedAccessToken: "[REVOKED_AND_ZEROIZED]",
-            encryptedRefreshToken: "[REVOKED_AND_ZEROIZED]",
-            isActive: false,
-          },
-        });
-      }
-    } catch (err) {
-      logger.warn("[Erasure] Social account token zeroization handled with fallback", { error: String(err) });
-    }
-
-    // 2. Cancel and Purge Pending Scheduled Posts (Transition to held status)
-    try {
-      const pendingPosts = await prisma.scheduledPost.updateMany({
+      const held = await tx.scheduledPost.updateMany({
+        where: { organizationId: orgId, publishStatus: "pending" },
+        data: { publishStatus: "held" },
+      });
+      const protectedPosts = await tx.scheduledPost.findMany({
+        where: { organizationId: orgId, publishStatus: { in: ["published", "processing"] } },
+        select: { videoId: true },
+      });
+      const keepVideoIds = [...new Set(protectedPosts.map((post) => post.videoId))];
+      const exportsRemoved = await tx.video.deleteMany({
         where: {
           organizationId: orgId,
-          publishStatus: "pending",
-        },
-        data: {
-          publishStatus: "held",
+          ...(keepVideoIds.length > 0 ? { id: { notIn: keepVideoIds } } : {}),
         },
       });
-      scheduledPostsCancelled = pendingPosts.count;
-    } catch (err) {
-      logger.warn("[Erasure] Pending post cancellation handled with fallback", { error: String(err) });
-    }
-
-    // 3. Anonymize User Entity (Right to be Forgotten)
-    const anonymizedHash = crypto.createHash("sha256").update(userId + Date.now()).digest("hex").slice(0, 12);
-    try {
-      await prisma.user.update({
+      const studioProjectsRemoved = await tx.videoProject.deleteMany({
+        where: { organizationId: orgId },
+      });
+      const emptyProjects = await tx.project.findMany({
+        where: { organizationId: orgId, videos: { none: {} } },
+        select: { id: true },
+      });
+      if (emptyProjects.length > 0) {
+        await tx.project.deleteMany({ where: { id: { in: emptyProjects.map((project) => project.id) } } });
+      }
+      await tx.user.update({
         where: { id: userId },
         data: {
-          email: `erased_${anonymizedHash}@deleted.autougc.ai`,
-          fullName: "Anonymized Former User",
+          email: `erased_${crypto.createHash("sha256").update(userId + Date.now().toString()).digest("hex").slice(0, 12)}@deleted.autougc.ai`,
+          fullName: null,
         },
       });
-    } catch (err) {
-      logger.warn("[Erasure] User anonymization handled with fallback", { error: String(err) });
-    }
-
-    // 4. Generate Cryptographic Certificate of Erasure (GDPR Art. 5(2) Accountability)
-    const certificateId = `cert_erase_${Date.now().toString(36)}_${crypto.randomBytes(4).toString("hex")}`;
-    const erasureTimestamp = new Date().toISOString();
-
-    const certificatePayload = JSON.stringify({
-      certificateId,
-      regulation: "GDPR Art. 17 (Right to Erasure)",
-      erasureTimestamp,
-      subjectIdentifiers: {
-        userIdHash: crypto.createHash("sha256").update(userId).digest("hex"),
-        emailHash: crypto.createHash("sha256").update(confirmEmail.toLowerCase()).digest("hex"),
-      },
-      sanitizationActions: {
-        tokensZeroized,
-        scheduledPostsCancelled,
-        userProfileAnonymized: true,
-        standard: "NIST SP 800-88 Rev 1 Cryptographic Erase",
-      },
+      return {
+        socialAccountsDisconnected: social.count,
+        pendingPostsHeld: held.count,
+        exportsRemoved: exportsRemoved.count,
+        studioProjectsRemoved: studioProjectsRemoved.count,
+        profileAnonymized: true,
+        libraryClipsRemoved: 0,
+        storageFilesRemoved: false,
+        livePlatformPostsRemoved: false,
+      };
     });
 
-    const sha256ErasureSignature = crypto
-      .createHash("sha256")
-      .update(certificatePayload)
-      .digest("hex");
-
-    const certificate = {
+    const certificateId = `cert_erase_${Date.now().toString(36)}_${crypto.randomBytes(4).toString("hex")}`;
+    await recordAudit({
+      organizationId: authContext.orgId,
+      actorUserId: userId,
+      action: "workspace.erased",
+      targetType: "organization",
+      targetId: authContext.orgId,
+      metadata: { certificateId },
+    });
+    const erasureTimestamp = new Date().toISOString();
+    const certificateBody = {
       certificateId,
       regulation: "GDPR (EU) 2016/679 Article 17",
-      status: "COMPLETED",
+      status: "RECORDED",
       erasureTimestamp,
-      sanitizationReport: {
-        oauthTokensZeroized: tokensZeroized,
-        scheduledPostsCancelled,
-        userAnonymized: true,
-      },
-      cryptographicSignature: {
-        algorithm: "SHA-256",
-        signature: sha256ErasureSignature,
-      },
-      dpoVerificationNotice: "This certificate serves as legal proof of permanent personal data destruction.",
+      notice: "This record lists rows removed in this app. Library clips, stored files, live social posts, and the sign-in account were not deleted.",
+      sanitizationReport: removed,
+    };
+    const signature = crypto.createHash("sha256").update(JSON.stringify(certificateBody)).digest("hex");
+    const certificate = {
+      ...certificateBody,
+      cryptographicSignature: { algorithm: "SHA-256", signature },
     };
 
     const durationMs = Date.now() - startTime;
     datadog.increment("compliance.gdpr.erasure_executed", 1);
     datadog.timing("compliance.gdpr.erasure_duration", durationMs);
+    logger.info("Workspace erasure recorded", { userId, certificateId });
 
-    logger.info(`GDPR Right to Erasure completed for user ${userId}. Certificate: ${certificateId}`, {
-      userId,
-      certificateId,
-      sha256ErasureSignature,
+    return NextResponse.json({
+      success: true,
+      message: "Rows in this app were removed. The shared library, stored files, live social posts, and the sign-in account were not deleted.",
+      certificate,
     });
-
-    return NextResponse.json(
-      {
-        success: true,
-        message: "Your personal data and active authorization tokens have been permanently erased.",
-        certificate,
-      },
-      { status: 200 }
-    );
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Failed to execute data erasure";
     datadog.increment("compliance.gdpr.erasure_failed", 1);

@@ -1,23 +1,68 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/db/client";
-import { getAuthContext } from "@/lib/auth/getAuthContext";
-import { generateViralHooksWithAi } from "@/lib/ai/hookEngine";
+import { hasRole, isTenantContext, requireTenant, forbiddenResponse } from "@/lib/auth/requireTenant";
+
+function studioProjectId(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object") return null;
+  const record = payload as { kind?: unknown; projectId?: unknown };
+  if (record.kind !== "reaction" || typeof record.projectId !== "string") return null;
+  return record.projectId;
+}
+
+type ExportVideo = {
+  id: string;
+  projectName: string;
+  caption: string;
+  durationSeconds: number;
+  renderStatus: string;
+  videoUrl: string | null;
+  errorMessage: string | null;
+  aspectRatio: string;
+  createdAt: Date;
+  studioProjectId: string | null;
+  scheduledPosts: Array<{
+    id: string;
+    scheduledFor: Date;
+    publishStatus: string;
+    errorLog: string | null;
+    createdAt: Date;
+    socialAccount: { accountHandle: string; platform: string };
+  }>;
+};
+
+function toExportRecord(video: ExportVideo) {
+  const post = [...video.scheduledPosts].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
+  return {
+    id: video.id,
+    projectName: video.projectName,
+    caption: video.caption,
+    durationSeconds: video.durationSeconds,
+    renderStatus: video.renderStatus,
+    videoUrl: video.videoUrl,
+    errorMessage: video.errorMessage,
+    aspectRatio: video.aspectRatio,
+    createdAt: video.createdAt.toISOString(),
+    studioProjectId: video.studioProjectId,
+    scheduledSlot: post
+      ? {
+          id: post.id,
+          scheduledFor: post.scheduledFor.toISOString(),
+          accountHandle: post.socialAccount.accountHandle,
+          platform: post.socialAccount.platform,
+          publishStatus: post.publishStatus,
+          errorLog: post.errorLog,
+        }
+      : null,
+  };
+}
 
 export async function GET(request: NextRequest) {
   try {
-    const authContext = await getAuthContext(request);
-    let orgId: string | null = authContext?.orgId || request.headers.get("x-organization-id");
-
-    if (!orgId) {
-      const latestOrg = await prisma.organization.findFirst({
-        orderBy: { createdAt: "desc" },
-      });
-      orgId = latestOrg?.id ?? null;
+    const authContext = await requireTenant(request);
+    if (!isTenantContext(authContext)) {
+      return authContext;
     }
-
-    if (!orgId) {
-      return NextResponse.json({ success: true, videos: [] });
-    }
+    const orgId = authContext.orgId;
 
     try {
       const requestedId = request.nextUrl.searchParams.get("id");
@@ -27,207 +72,75 @@ export async function GET(request: NextRequest) {
           include: {
             script: true,
             project: true,
-            scheduledPosts: {
-              include: {
-                socialAccount: true,
-              },
-            },
+            scheduledPosts: { include: { socialAccount: true } },
           },
         });
 
-        if (v) {
-          return NextResponse.json({
-            success: true,
-            video: {
-              id: v.id,
-              brandName: v.project.brandName,
-              projectName: v.project.name,
-              hookAngle: v.script.angleType,
-              hookText: v.script.hookText,
-              bodyText: v.script.bodyText,
-              ctaText: v.script.ctaText,
-              caption: v.script.captionCopy,
-              hashtags: v.script.hashtags,
-              durationSeconds: Number(v.durationSeconds),
-              renderStatus: v.renderStatus,
-              videoUrl: v.videoUrl || "/videos/creator-sarah.mp4",
-              thumbnailUrl: v.thumbnailUrl || "/images/creator-sarah.jpg",
-              voiceId: v.voiceId,
-              aspectRatio: v.aspectRatio,
-              createdAt: v.createdAt.toISOString(),
-              scheduledSlot: v.scheduledPosts[0]
-                ? {
-                    id: v.scheduledPosts[0].id,
-                    scheduledFor: v.scheduledPosts[0].scheduledFor.toISOString(),
-                    localScheduledTime: v.scheduledPosts[0].localScheduledTime,
-                    accountHandle: v.scheduledPosts[0].socialAccount.accountHandle,
-                    platform: v.scheduledPosts[0].socialAccount.platform,
-                    publishStatus: v.scheduledPosts[0].publishStatus,
-                  }
-                : null,
-            },
-          });
+        if (!v || v.organizationId !== orgId) {
+          return NextResponse.json({ success: false, error: { code: "NOT_FOUND", message: "Video not found." } }, { status: 404 });
         }
+        const job = await prisma.renderJob.findFirst({
+          where: { videoId: v.id, organizationId: orgId },
+          select: { payload: true },
+        });
+        return NextResponse.json({
+          success: true,
+          video: toExportRecord({
+            id: v.id,
+            projectName: v.project.name,
+            caption: v.script.captionCopy || v.script.hookText,
+            durationSeconds: Number(v.durationSeconds),
+            renderStatus: v.renderStatus,
+            videoUrl: v.videoUrl,
+            errorMessage: v.errorMessage,
+            aspectRatio: v.aspectRatio,
+            createdAt: v.createdAt,
+            studioProjectId: studioProjectId(job?.payload),
+            scheduledPosts: v.scheduledPosts,
+          }),
+        });
       }
 
-      let dbVideos = await prisma.video.findMany({
+      const dbVideos = await prisma.video.findMany({
         where: { organizationId: orgId },
         include: {
           script: true,
           project: true,
-          scheduledPosts: {
-            include: {
-              socialAccount: true,
-            },
-          },
+          scheduledPosts: { include: { socialAccount: true } },
         },
         orderBy: { createdAt: "desc" },
         take: 50,
       });
-
-      // Auto-generate initial creator UGC videos using Gemini Hook Engine if none exist
-      if (dbVideos.length === 0) {
-        const project = await prisma.project.findFirst({
-          where: { organizationId: orgId },
-          orderBy: { createdAt: "desc" },
-        });
-
-        if (project) {
-          const brand = project.brandName || "Your Brand";
-          
-          // Generate customized viral hooks using brand intelligence
-          const generatedHooks = await generateViralHooksWithAi({
-            brandName: brand,
-            targetUrl: project.targetUrl,
-            whatItDoes: project.whatItDoes || project.summary || "",
-            targetAudience: project.targetAudience || "Target users and customers",
-            coreUsp: project.summary || "",
-            competitors: project.competitors || [],
-            count: 4,
-          });
-
-          const creatorProfiles = [
-            {
-              creator: "Sarah Miller (Handheld Organic)",
-              voiceId: "sarah_dtc_founder",
-              thumbnailUrl: project.screenshotUrl || "/images/creator-sarah.jpg",
-              videoUrl: "/videos/creator-sarah.mp4",
-              duration: 21.4,
-            },
-            {
-              creator: "Alex Vance (DTC Software Demo)",
-              voiceId: "alex_casual_dtc",
-              thumbnailUrl: "/images/creator-alex.jpg",
-              videoUrl: "/videos/creator-alex.mp4",
-              duration: 24.8,
-            },
-            {
-              creator: "Marcus Chen (Minimalist Tech Review)",
-              voiceId: "alex_casual_dtc",
-              thumbnailUrl: "/images/creator-sarah.jpg",
-              videoUrl: "/videos/creator-sarah.mp4",
-              duration: 19.5,
-            },
-            {
-              creator: "Maya Lin (Viral Confession)",
-              voiceId: "sarah_dtc_founder",
-              thumbnailUrl: "/images/creator-alex.jpg",
-              videoUrl: "/videos/creator-alex.mp4",
-              duration: 22.0,
-            },
-          ];
-
-          for (let i = 0; i < generatedHooks.length; i++) {
-            const h = generatedHooks[i]!;
-            const profile = creatorProfiles[i % creatorProfiles.length]!;
-
-            // Map hook angle to valid AngleType enum
-            const angleType =
-              h.angleType === "pattern_interrupt"
-                ? "negative_hook"
-                : h.angleType === "secret_hack"
-                ? "secret_hack"
-                : "problem_agitation";
-
-            const script = await prisma.script.create({
-              data: {
-                projectId: project.id,
-                angleType,
-                hookText: h.hookHeadline,
-                bodyText: h.spokenBodyText,
-                ctaText: h.spokenCtaText,
-                fullScriptText: h.fullScript,
-                captionCopy: h.captionCopy,
-                hashtags: h.viralHashtags,
-              },
-            });
-
-            await prisma.video.create({
-              data: {
-                projectId: project.id,
-                organizationId: orgId,
-                scriptId: script.id,
-                voiceId: profile.voiceId,
-                thumbnailUrl: profile.thumbnailUrl,
-                videoUrl: profile.videoUrl,
-                renderStatus: "completed",
-                durationSeconds: profile.duration,
-              },
-            });
-          }
-
-          // Refetch newly generated creator videos
-          dbVideos = await prisma.video.findMany({
-            where: { organizationId: orgId },
-            include: {
-              script: true,
-              project: true,
-              scheduledPosts: {
-                include: {
-                  socialAccount: true,
-                },
-              },
-            },
-            orderBy: { createdAt: "desc" },
-            take: 50,
-          });
-        }
-      }
+      const jobs = await prisma.renderJob.findMany({
+        where: { organizationId: orgId, videoId: { in: dbVideos.map((video) => video.id) } },
+        select: { videoId: true, payload: true },
+      });
+      const studioIds = new Map(jobs.map((job) => [job.videoId, studioProjectId(job.payload)]));
 
       return NextResponse.json({
         success: true,
-        videos: dbVideos.map((v) => ({
-          id: v.id,
-          brandName: v.project.brandName,
-          projectName: v.project.name,
-          hookAngle: v.script.angleType,
-          hookText: v.script.hookText,
-          bodyText: v.script.bodyText,
-          ctaText: v.script.ctaText,
-          caption: v.script.captionCopy,
-          hashtags: v.script.hashtags,
-          durationSeconds: Number(v.durationSeconds),
-          renderStatus: v.renderStatus,
-          videoUrl: v.videoUrl || "/videos/creator-sarah.mp4",
-          thumbnailUrl: v.thumbnailUrl || "/images/creator-sarah.jpg",
-          voiceId: v.voiceId,
-          aspectRatio: v.aspectRatio,
-          createdAt: v.createdAt.toISOString(),
-          scheduledSlot: v.scheduledPosts[0]
-            ? {
-                id: v.scheduledPosts[0].id,
-                scheduledFor: v.scheduledPosts[0].scheduledFor.toISOString(),
-                localScheduledTime: v.scheduledPosts[0].localScheduledTime,
-                accountHandle: v.scheduledPosts[0].socialAccount.accountHandle,
-                platform: v.scheduledPosts[0].socialAccount.platform,
-                publishStatus: v.scheduledPosts[0].publishStatus,
-              }
-            : null,
-        })),
+        videos: dbVideos.map((video) =>
+          toExportRecord({
+            id: video.id,
+            projectName: video.project.name,
+            caption: video.script.captionCopy || video.script.hookText,
+            durationSeconds: Number(video.durationSeconds),
+            renderStatus: video.renderStatus,
+            videoUrl: video.videoUrl,
+            errorMessage: video.errorMessage,
+            aspectRatio: video.aspectRatio,
+            createdAt: video.createdAt,
+            studioProjectId: studioIds.get(video.id) ?? null,
+            scheduledPosts: video.scheduledPosts,
+          }),
+        ),
       });
     } catch (dbErr) {
-      console.warn("DB query notice in /api/v1/videos:", dbErr);
-      return NextResponse.json({ success: true, videos: [] });
+      console.error("Video query failed", dbErr);
+      return NextResponse.json(
+        { success: false, error: { code: "VIDEOS_UNAVAILABLE", message: "Videos could not be loaded." } },
+        { status: 500 }
+      );
     }
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Failed to fetch videos";
@@ -237,18 +150,14 @@ export async function GET(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    const authContext = await getAuthContext(request);
-    let orgId: string | null = authContext?.orgId || request.headers.get("x-organization-id");
-
-    if (!orgId) {
-      const latestOrg = await prisma.organization.findFirst({
-        orderBy: { createdAt: "desc" },
-      });
-      orgId = latestOrg?.id ?? null;
+    const authContext = await requireTenant(request);
+    if (!isTenantContext(authContext)) {
+      return authContext;
     }
+    const orgId = authContext.orgId;
 
-    if (!orgId) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    if (!hasRole(authContext, "editor")) {
+      return forbiddenResponse("Viewers cannot remove exports.");
     }
 
     const { searchParams } = new URL(request.url);
@@ -266,14 +175,21 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Video not found or access denied" }, { status: 404 });
     }
 
-    // Cascade delete scheduled posts if any
-    await prisma.scheduledPost.deleteMany({
-      where: { videoId },
+    const livePost = await prisma.scheduledPost.findFirst({
+      where: { videoId, organizationId: orgId, publishStatus: { in: ["published", "processing"] } },
     });
+    if (livePost) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "This export is posting or already posted. Removing it here does not delete the post on the platform.",
+        },
+        { status: 409 },
+      );
+    }
 
-    await prisma.video.delete({
-      where: { id: videoId },
-    });
+    await prisma.scheduledPost.deleteMany({ where: { videoId, organizationId: orgId } });
+    await prisma.video.delete({ where: { id: videoId } });
 
     return NextResponse.json({ success: true, deletedVideoId: videoId });
   } catch (error: unknown) {

@@ -17,11 +17,11 @@ export async function GET(request: NextRequest) {
 
   try {
     const authContext = await getAuthContext(request);
-    if (!authContext) {
+    if (!authContext || (authContext.role !== "owner" && authContext.role !== "admin")) {
       datadog.increment("compliance.export.unauthorized", 1);
       return NextResponse.json(
-        { success: false, error: "UNAUTHORIZED", message: "Authentication required to export account data." },
-        { status: 401 }
+        { success: false, error: { code: "FORBIDDEN", message: "Only an owner or admin can export workspace data." } },
+        { status: authContext ? 403 : 401 }
       );
     }
 
@@ -41,45 +41,27 @@ export async function GET(request: NextRequest) {
     // 1. Query User Profile
     const userProfile = await prisma.user.findUnique({
       where: { id: userId },
-      select: {
-        id: true,
-        email: true,
-        fullName: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    }).catch(() => null);
+      select: { id: true, email: true, fullName: true, createdAt: true, updatedAt: true },
+    });
 
-    // 2. Query Organization & Subscriptions
     const organization = await prisma.organization.findUnique({
       where: { id: orgId },
-      include: {
-        subscription: true,
-        creditTransactions: true,
-      },
-    }).catch(() => null);
+      include: { subscription: true, creditTransactions: true },
+    });
 
-    // 3. Query Projects & Scraped Brand Assets
     const projects = await prisma.project.findMany({
       where: { organizationId: orgId },
-      include: {
-        assets: true,
-      },
-    }).catch(() => []);
-
-    // 4. Query Generated Scripts
-    const projectIds = projects.map((p) => p.id);
-    const scripts = await prisma.script.findMany({
-      where: { projectId: { in: projectIds } },
-    }).catch(() => []);
-
-    // 5. Query Rendered Videos
+      include: { assets: true },
+    });
+    const projectIds = projects.map((project) => project.id);
+    const scripts = projectIds.length
+      ? await prisma.script.findMany({ where: { projectId: { in: projectIds } } })
+      : [];
     const videos = await prisma.video.findMany({
       where: { organizationId: orgId },
       select: {
         id: true,
         projectId: true,
-        voiceId: true,
         aspectRatio: true,
         durationSeconds: true,
         hasWatermark: true,
@@ -87,33 +69,19 @@ export async function GET(request: NextRequest) {
         renderStatus: true,
         createdAt: true,
       },
-    }).catch(() => []);
-
-    // 6. Query Connected Social Accounts (Sanitized, omitting tokens)
+    });
+    const studioProjects = await prisma.videoProject.findMany({
+      where: { organizationId: orgId },
+      select: { id: true, title: true, document: true, sourceAssetId: true, createdAt: true, updatedAt: true },
+    });
     const socialAccounts = await prisma.socialAccount.findMany({
       where: { organizationId: orgId },
-      select: {
-        id: true,
-        platform: true,
-        accountHandle: true,
-        isActive: true,
-        createdAt: true,
-      },
-    }).catch(() => []);
-
-    // 7. Query Scheduled Campaign Posts
+      select: { id: true, platform: true, accountHandle: true, isActive: true, createdAt: true },
+    });
     const scheduledPosts = await prisma.scheduledPost.findMany({
       where: { organizationId: orgId },
-      select: {
-        id: true,
-        caption: true,
-        targetTimezone: true,
-        localScheduledTime: true,
-        scheduledFor: true,
-        publishStatus: true,
-        updatedAt: true,
-      },
-    }).catch(() => []);
+      select: { id: true, caption: true, scheduledFor: true, publishStatus: true, updatedAt: true },
+    });
 
     // 8. Compile Dossier
     const exportDossier = {
@@ -124,7 +92,7 @@ export async function GET(request: NextRequest) {
         exportedAt: new Date().toISOString(),
         requestingUser: {
           userId,
-          email: userProfile?.email || "verified_user",
+          email: userProfile?.email ?? null,
           role,
           planTier,
         },
@@ -146,6 +114,8 @@ export async function GET(request: NextRequest) {
         scripts,
         videosCount: videos.length,
         videos,
+        studioProjectsCount: studioProjects.length,
+        studioProjects,
       },
       distribution: {
         connectedAccountsCount: socialAccounts.length,

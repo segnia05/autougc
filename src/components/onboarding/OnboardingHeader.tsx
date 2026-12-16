@@ -18,14 +18,14 @@ export default function OnboardingHeader({
   const isBrandActive = currentStep === "brand";
 
   return (
-    <header className="w-full flex items-center justify-between px-6 py-4 bg-[#FAF8F5]/90 border-b border-[#EFECE6] backdrop-blur-md select-none">
+    <header className="w-full flex items-center justify-between px-6 py-4 bg-[#F7F7F5]/90 border-b border-[#E7E7E4] backdrop-blur-md select-none">
       {/* Left: Brand Identity */}
       <Link href="/" className="flex items-center gap-2 group focus:outline-none">
-        <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#FDF3EF] border border-[#F3CEBE] text-[#D95D39] shadow-2xs group-hover:scale-105 transition-transform">
-          <Sparkles className="w-4 h-4 fill-[#D95D39]" />
+        <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#F0EEFF] border border-[#DDD8FB] text-[#6D5CE7] shadow-2xs group-hover:scale-105 transition-transform">
+          <Sparkles className="w-4 h-4 fill-[#6D5CE7]" />
         </div>
-        <span className="text-xs font-bold tracking-tight text-[#18181B]">
-          Auto<span className="text-[#D95D39]">UGC</span>
+        <span className="text-xs font-bold tracking-tight text-[#171717]">
+          Auto<span className="text-[#6D5CE7]">UGC</span>
         </span>
       </Link>
 
@@ -36,8 +36,8 @@ export default function OnboardingHeader({
           <span
             className={`text-[11px] font-bold tracking-wider transition-colors ${
               isYouActive
-                ? "text-[#D95D39]"
-                : "text-[#18181B]"
+                ? "text-[#6D5CE7]"
+                : "text-[#171717]"
             }`}
           >
             YOU
@@ -45,14 +45,14 @@ export default function OnboardingHeader({
           <span
             className={`h-0.5 rounded-full transition-all ${
               isYouActive
-                ? "bg-[#D95D39] w-8"
-                : "bg-[#18181B] w-6"
+                ? "bg-[#6D5CE7] w-8"
+                : "bg-[#171717] w-6"
             }`}
           />
         </div>
 
         {/* Arrow Divider */}
-        <div className="text-[#8E8B85] flex items-center">
+        <div className="text-[#737373] flex items-center">
           <ArrowRight className="w-3.5 h-3.5" />
         </div>
 
@@ -61,8 +61,8 @@ export default function OnboardingHeader({
           <span
             className={`text-[11px] font-bold tracking-wider transition-colors ${
               isBrandActive
-                ? "text-[#D95D39]"
-                : "text-[#8E8B85]"
+                ? "text-[#6D5CE7]"
+                : "text-[#737373]"
             }`}
           >
             YOUR BRAND
@@ -70,8 +70,8 @@ export default function OnboardingHeader({
           <span
             className={`h-0.5 rounded-full transition-all ${
               isBrandActive
-                ? "bg-[#D95D39] w-8"
-                : "bg-[#E5E0D8] w-6"
+                ? "bg-[#6D5CE7] w-8"
+                : "bg-[#E7E7E4] w-6"
             }`}
           />
         </div>
@@ -87,7 +87,7 @@ export default function OnboardingHeader({
         </Link>
         <Link
           href="/sign-in"
-          className="text-xs text-[#8E8B85] hover:text-[#18181B] transition-colors font-medium px-2"
+          className="text-xs text-[#737373] hover:text-[#171717] transition-colors font-medium px-2"
         >
           Log out
         </Link>

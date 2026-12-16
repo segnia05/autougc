@@ -1,11 +1,12 @@
 import crypto from "node:crypto";
+import { requiredSecret } from "@/lib/security/requiredSecret";
 
 const ALGORITHM = "aes-256-gcm";
 const IV_LENGTH = 12; // Standard 96-bit IV for AES-GCM
 const TAG_LENGTH = 16; // 128-bit authentication tag
 
 function getSecretKey(): Buffer {
-  const secret = process.env.ENCRYPTION_SECRET || "autougc_dev_aes_secret_key_32bytes_long!!";
+  const secret = requiredSecret("ENCRYPTION_SECRET");
   // Always derive a strict 32-byte key via SHA-256
   return crypto.createHash("sha256").update(secret).digest();
 }

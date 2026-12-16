@@ -18,7 +18,6 @@ export function validateCsrfOrigin(request: NextRequest): { isValid: boolean; er
     // Permit service-to-service calls with custom authorization headers (e.g., cron jobs, webhooks)
     const hasAuthToken =
       request.headers.get("authorization") ||
-      request.headers.get("x-user-id") ||
       request.headers.get("stripe-signature") ||
       request.headers.get("webhook-signature") ||
       request.headers.get("paddle-signature");

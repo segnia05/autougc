@@ -1,11 +1,13 @@
 import { prisma } from "@/db/client";
 import { cacheManager } from "@/lib/cache/cacheManager";
+import { BILLING_PLANS } from "@/lib/billing/planCatalog";
+import { refundDecision } from "@/lib/billing/refundDecision";
 
 export const TIER_CREDIT_ALLOWANCES: Record<string, number> = {
-  free: 3,
-  starter: 20,
-  growth: 60,
-  scale: 150,
+  free: BILLING_PLANS.free.monthlyCredits,
+  starter: BILLING_PLANS.starter.monthlyCredits,
+  growth: BILLING_PLANS.growth.monthlyCredits,
+  scale: BILLING_PLANS.scale.monthlyCredits,
 };
 
 export interface CreditBalanceResult {
@@ -44,15 +46,20 @@ export async function getOrganizationCredits(
       };
     }
   } catch (err) {
-    console.warn("Prisma subscription query error (using dev fallback):", err);
+    console.warn("Prisma subscription query error:", err);
+    return {
+      creditsRemaining: 0,
+      monthlyAllowance: 0,
+      planTier: "free",
+      status: "unavailable",
+    };
   }
 
-  const devBal = devBalances[orgId];
   return {
-    creditsRemaining: devBal !== undefined ? devBal : 0,
+    creditsRemaining: 0,
     monthlyAllowance: 0,
     planTier: "free",
-    status: "active",
+    status: "missing",
   };
 }
 
@@ -72,6 +79,31 @@ export async function deductCredit(
 
   try {
     return await prisma.$transaction(async (tx) => {
+      const alreadyCharged = await tx.creditTransaction.findFirst({
+        where: {
+          organizationId: orgId,
+          referenceId: videoId,
+          reason: "render_deduction",
+          amount: { lt: 0 },
+        },
+      });
+      if (alreadyCharged) {
+        return {
+          success: true,
+          creditsRemaining: alreadyCharged.balanceAfter,
+        };
+      }
+
+      const claimed = await tx.subscription.updateMany({
+        where: {
+          organizationId: orgId,
+          creditsRemaining: { gte: amount },
+        },
+        data: {
+          creditsRemaining: { decrement: amount },
+        },
+      });
+
       const sub = await tx.subscription.findUnique({
         where: { organizationId: orgId },
       });
@@ -80,7 +112,7 @@ export async function deductCredit(
         throw new Error("No subscription or active credit ledger found for organization");
       }
 
-      if (sub.creditsRemaining < amount) {
+      if (claimed.count === 0) {
         return {
           success: false,
           creditsRemaining: sub.creditsRemaining,
@@ -88,14 +120,7 @@ export async function deductCredit(
         };
       }
 
-      const updated = await tx.subscription.update({
-        where: { organizationId: orgId },
-        data: {
-          creditsRemaining: {
-            decrement: amount,
-          },
-        },
-      });
+      const updated = sub;
 
       let validUserId: string | null = null;
       if (userId) {
@@ -136,22 +161,10 @@ export async function deductCredit(
       };
     }
 
-    // If DB is offline in development/unit-test environment:
-    const current = devBalances[orgId] ?? 0;
-    if (current < amount) {
-      return {
-        success: false,
-        creditsRemaining: current,
-        error: `Insufficient credits. Required: ${amount}, Remaining: ${current}`,
-      };
-    }
-
-    const newBalance = current - amount;
-    devBalances[orgId] = newBalance;
-    await cacheManager.invalidateTag(orgId);
     return {
-      success: true,
-      creditsRemaining: newBalance,
+      success: false,
+      creditsRemaining: 0,
+      error: "Credit ledger is unavailable. The render was not charged.",
     };
   }
 }
@@ -163,17 +176,21 @@ export async function grantCredits(
   orgId: string,
   amount: number,
   reason: string,
-  referenceId?: string
+  referenceId?: string,
+  options?: { createOrganization?: boolean }
 ): Promise<{ success: boolean; newBalance: number }> {
   try {
     return await prisma.$transaction(async (tx) => {
       const org = await tx.organization.findUnique({ where: { id: orgId } });
       if (!org) {
+        if (!options?.createOrganization) {
+          return { success: false, newBalance: 0 };
+        }
         await tx.organization.create({
           data: {
             id: orgId,
             name: "Organization",
-            slug: `org-${orgId.toLowerCase().replace(/[^a-z0-9]/g, "").slice(-12)}`,
+            slug: `org-${orgId.toLowerCase().replace(/[^a-z0-9]/g, "").slice(-12)}-${Date.now().toString(36)}`,
             billingEmail: `${orgId}@autougc.com`,
           },
         });
@@ -215,11 +232,53 @@ export async function grantCredits(
       };
     }, { maxWait: 10000, timeout: 20000 });
   } catch {
-    const current = devBalances[orgId] ?? 0;
-    const newBalance = current + amount;
-    devBalances[orgId] = newBalance;
-    await cacheManager.invalidateTag(orgId);
-    return { success: true, newBalance };
+    return { success: false, newBalance: 0 };
+  }
+}
+
+/**
+ * Returns one render credit after a failed job. A second call for the same video does nothing.
+ */
+export async function releaseRenderCredit(
+  orgId: string,
+  videoId: string,
+): Promise<{ released: boolean }> {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const rows = await tx.creditTransaction.findMany({
+        where: {
+          organizationId: orgId,
+          referenceId: videoId,
+          reason: { in: ["render_deduction", "render_failed_refund"] },
+        },
+        select: { reason: true, amount: true },
+      });
+      const decision = refundDecision({
+        hasCharge: rows.some((row) => row.reason === "render_deduction" && row.amount < 0),
+        hasRefund: rows.some((row) => row.reason === "render_failed_refund"),
+      });
+      if (decision === "skip") return { released: false };
+
+      const sub = await tx.subscription.update({
+        where: { organizationId: orgId },
+        data: { creditsRemaining: { increment: 1 } },
+      });
+      await tx.creditTransaction.create({
+        data: {
+          organizationId: orgId,
+          amount: 1,
+          balanceAfter: sub.creditsRemaining,
+          reason: "render_failed_refund",
+          referenceId: videoId,
+        },
+      });
+      devBalances[orgId] = sub.creditsRemaining;
+      await cacheManager.invalidateTag(orgId);
+      return { released: true };
+    });
+  } catch (error) {
+    console.warn("Render credit release failed:", error);
+    return { released: false };
   }
 }
 

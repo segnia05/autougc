@@ -77,7 +77,7 @@ export const BrandOverlay: React.FC<BrandOverlayProps> = ({
         <span
           style={{
             fontSize: "14px",
-            color: "#D95D39",
+            color: "#C24E32",
             fontWeight: 700,
             backgroundColor: "#FFF9F6",
             padding: "2px 8px",

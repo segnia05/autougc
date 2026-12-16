@@ -67,20 +67,20 @@ export function MusicPicker({
   duckingLevelDb = -22,
 }: MusicPickerProps) {
   return (
-    <div className="bg-white border border-[#E5E0D8] rounded-3xl p-6 shadow-2xs flex flex-col gap-4 text-[#18181B]">
-      <div className="flex items-center justify-between border-b border-[#EFECE6] pb-3">
+    <div className="bg-white border border-[#E7E7E4] rounded-3xl p-6 shadow-2xs flex flex-col gap-4 text-[#171717]">
+      <div className="flex items-center justify-between border-b border-[#E7E7E4] pb-3">
         <div className="flex items-center gap-2">
-          <Music className="h-4 w-4 text-[#D95D39]" />
-          <h3 className="text-sm font-semibold text-[#18181B]">
+          <Music className="h-4 w-4 text-[#6D5CE7]" />
+          <h3 className="text-sm font-semibold text-[#171717]">
             Dynamic B-Roll Music & Ducking
           </h3>
         </div>
-        <span className="text-xs font-mono text-[#D95D39] bg-[#FFF2ED] px-2.5 py-0.5 rounded-full font-semibold">
+        <span className="text-xs font-mono text-[#6D5CE7] bg-[#F0EEFF] px-2.5 py-0.5 rounded-full font-semibold">
           Auto-ducking: {duckingLevelDb}dB
         </span>
       </div>
 
-      <p className="text-xs text-[#52525B] leading-relaxed">
+      <p className="text-xs text-[#737373] leading-relaxed">
         Music volume automatically drops to -22dB whenever creator voiceover speaks, maintaining crystal dialogue clarity.
       </p>
 
@@ -94,22 +94,22 @@ export function MusicPicker({
               onClick={() => onTrackChange(track.id)}
               className={`p-3.5 rounded-2xl border text-left transition-all duration-150 flex items-center justify-between cursor-pointer ${
                 isSelected
-                  ? "border-2 border-[#D95D39] bg-[#FFF2ED] text-[#18181B] shadow-xs"
-                  : "border-[#E5E0D8] bg-[#FAF8F5] hover:border-[#D95D39]/50 text-[#52525B]"
+                  ? "border-2 border-[#6D5CE7] bg-[#F0EEFF] text-[#171717] shadow-xs"
+                  : "border-[#E7E7E4] bg-[#F7F7F5] hover:border-[#6D5CE7]/50 text-[#737373]"
               }`}
             >
               <div className="flex flex-col">
-                <span className="text-xs font-bold text-[#18181B]">{track.name}</span>
-                <span className="text-[11px] text-[#8E8B85] font-mono">
+                <span className="text-xs font-bold text-[#171717]">{track.name}</span>
+                <span className="text-[11px] text-[#737373] font-mono">
                   {track.genre} {track.bpm > 0 ? `• ${track.bpm} BPM` : ""}
                 </span>
               </div>
               {isSelected ? (
-                <div className="h-5 w-5 rounded-full bg-[#D95D39] flex items-center justify-center text-white">
+                <div className="h-5 w-5 rounded-full bg-[#6D5CE7] flex items-center justify-center text-white">
                   <Check className="h-3.5 w-3.5 stroke-[3]" />
                 </div>
               ) : (
-                <Volume2 className="h-3.5 w-3.5 text-[#8E8B85]" />
+                <Volume2 className="h-3.5 w-3.5 text-[#737373]" />
               )}
             </button>
           );

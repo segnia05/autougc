@@ -28,7 +28,7 @@ export const UgcAdComposition: React.FC<UgcAdCompositionProps> = (props) => {
   });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#FAF8F5", overflow: "hidden" }}>
+    <AbsoluteFill style={{ backgroundColor: "#F6F5F2", overflow: "hidden" }}>
       {/* Track 1: Dynamic Visual Background / Real Creator Video Motion */}
       <DynamicBackground
         productImageUrl={mergedProps.productImageUrl}
@@ -78,7 +78,7 @@ export const UgcAdComposition: React.FC<UgcAdCompositionProps> = (props) => {
               fontWeight: 800,
               textTransform: "uppercase",
               letterSpacing: "0.1em",
-              color: "#D95D39",
+              color: "#C24E32",
               marginBottom: "12px",
             }}
           >

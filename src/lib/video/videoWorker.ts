@@ -97,7 +97,7 @@ export function registerVideoRenderWorker(): void {
         hookText,
         bodyText,
         ctaText,
-        brandColor: "#D95D39",
+        brandColor: "#C24E32",
         productImageUrl: productImageUrl || "/images/creator-sarah.jpg",
         screenshotUrl,
         videoUrl: activeVideoUrl,

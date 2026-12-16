@@ -41,7 +41,7 @@ export async function GET() {
       provider,
       plans,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Failed to dynamically fetch billing plans:", error);
     return NextResponse.json(
       {

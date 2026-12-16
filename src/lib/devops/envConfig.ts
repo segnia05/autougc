@@ -22,8 +22,8 @@ export const EnvSchema = z.object({
   DIRECT_URL: z.string().optional(),
 
   // Clerk Auth
-  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().default("pk_test_placeholder"),
-  CLERK_SECRET_KEY: z.string().default("sk_test_placeholder"),
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().optional(),
+  CLERK_SECRET_KEY: z.string().optional(),
 
   // Payment Providers & Merchant of Record (Polar default, Paddle fallback)
   PAYMENT_PROVIDER: z.enum(["polar", "paddle", "stripe"]).default("polar"),
@@ -39,11 +39,11 @@ export const EnvSchema = z.object({
   PADDLE_PRODUCT_SCALE_ID: z.string().optional(),
 
   // Legacy / Direct Stripe Billing (Maintained for backward compatibility)
-  STRIPE_SECRET_KEY: z.string().default("sk_test_mock_stripe_key"),
-  STRIPE_WEBHOOK_SECRET: z.string().default("whsec_mock_stripe_secret"),
+  STRIPE_SECRET_KEY: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
 
   // AI & Generation
-  GEMINI_API_KEY: z.string().default("mock_gemini_api_key"),
+  GEMINI_API_KEY: z.string().optional(),
 
   // Observability & Telemetry
   SENTRY_DSN: z.string().optional(),

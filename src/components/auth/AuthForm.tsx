@@ -15,7 +15,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   // Extract redirect_url parameter (e.g. /onboarding?url=https%3A%2F%2Flinear.app)
   const redirectQuery = searchParams.get("redirect_url");
-  const targetRedirect = redirectQuery || "/onboarding";
+  const targetRedirect = redirectQuery || "/library";
 
   // Segmented toggle URLs preserving redirection
   const toggleSignInUrl = `/sign-in${
@@ -32,11 +32,11 @@ export function AuthForm({ mode }: AuthFormProps) {
       logoPlacement: "none" as const,
     },
     variables: {
-      colorPrimary: "#18181B",
-      colorText: "#18181B",
+      colorPrimary: "#171717",
+      colorText: "#171717",
       colorBackground: "transparent",
       colorInputBackground: "#FFFFFF",
-      colorInputText: "#18181B",
+      colorInputText: "#171717",
       borderRadius: "0.875rem",
       fontFamily: "inherit",
     },
@@ -48,28 +48,28 @@ export function AuthForm({ mode }: AuthFormProps) {
       headerTitle: "text-3xl font-semibold tracking-tight text-neutral-950 font-sans text-left",
       headerSubtitle: "text-sm text-neutral-500 font-sans text-left mt-1",
       socialButtonsBlockButton:
-        "w-full h-12 rounded-full border border-[#E2DFD8] bg-white hover:bg-neutral-50/80 text-neutral-800 text-sm font-medium transition-all shadow-xs flex items-center justify-center gap-3 cursor-pointer",
+        "w-full h-11 rounded-xl border border-[#E2DFD8] bg-white text-sm font-medium text-neutral-800",
       socialButtonsBlockButtonText: "font-medium text-sm text-neutral-800",
       dividerRow: "my-6",
-      dividerText: "text-xs text-neutral-400 font-mono uppercase tracking-widest bg-[#FAF8F5] px-3",
+      dividerText: "text-xs text-neutral-400 font-mono uppercase tracking-widest bg-[#F7F7F5] px-3",
       dividerLine: "bg-[#E5E2DC]",
       formFieldLabel: "text-xs font-medium text-neutral-700 tracking-wide mb-1.5",
       formFieldInput:
         "h-11 w-full rounded-xl bg-white border border-[#E5E2DC] px-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 transition-all",
       formButtonPrimary:
-        "w-full h-12 rounded-full bg-gradient-to-b from-[#262629] to-[#121214] hover:from-[#323236] hover:to-[#1a1a1d] text-white text-sm font-medium tracking-wide shadow-md active:scale-[0.99] transition-all cursor-pointer",
+        "w-full h-11 rounded-xl bg-[#1A1918] text-sm font-medium text-white",
       footer: "!hidden",
       footerAction: "!hidden",
       identityPreviewText: "text-sm font-medium text-neutral-900",
       identityPreviewEditButton:
-        "text-xs font-mono text-[#D95D39] hover:underline cursor-pointer",
+        "text-xs font-mono text-[#6D5CE7] hover:underline cursor-pointer",
       formFieldErrorText: "text-xs text-red-600 mt-1 font-mono",
       alertText: "text-xs text-red-700 font-mono",
     },
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#FAF8F5] flex flex-col justify-between p-6 sm:p-10 lg:p-12">
+    <div className="w-full min-h-screen bg-[#F7F7F5] flex flex-col justify-between p-6 sm:p-10 lg:p-12">
       {/* Top Bar: Brand Logo & Segmented Pill Toggle */}
       <header className="flex items-center justify-between w-full">
         <AutoUGCLogo
@@ -80,7 +80,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         {/* Pill Segmented Control: [ Sign in | Create account ] */}
         <nav
           aria-label="Authentication mode"
-          className="flex items-center bg-[#EFECE6] p-1 rounded-full border border-[#E5E2DC]"
+          className="flex items-center bg-[#E7E7E4] p-1 rounded-full border border-[#E5E2DC]"
         >
           <Link
             href={mode === "sign-in" ? "#" : toggleSignInUrl}
@@ -148,7 +148,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       </main>
 
       {/* Footer Support Info */}
-      <footer className="w-full flex items-center justify-between text-xs text-neutral-400 font-mono pt-4 border-t border-[#EFECE6]">
+      <footer className="w-full flex items-center justify-between text-xs text-neutral-400 font-mono pt-4 border-t border-[#E7E7E4]">
         <span>AutoUGC Studio</span>
         <div className="flex items-center gap-2">
           <span>Need help?</span>

@@ -128,24 +128,24 @@ export function CreatorVisualPicker({
   });
 
   return (
-    <div className="flex flex-col gap-4 p-6 rounded-3xl bg-white border border-[#E5E0D8] shadow-2xs text-[#18181B]">
-      <div className="flex flex-wrap items-center justify-between border-b border-[#EFECE6] pb-3 gap-2">
+    <div className="flex flex-col gap-4 p-6 rounded-3xl bg-white border border-[#E7E7E4] shadow-2xs text-[#171717]">
+      <div className="flex flex-wrap items-center justify-between border-b border-[#E7E7E4] pb-3 gap-2">
         <div className="flex items-center gap-2">
-          <UserCheck className="h-4 w-4 text-[#D95D39]" aria-hidden="true" />
-          <h3 className="text-sm font-semibold text-[#18181B]">
+          <UserCheck className="h-4 w-4 text-[#6D5CE7]" aria-hidden="true" />
+          <h3 className="text-sm font-semibold text-[#171717]">
             Creator & Character Library
           </h3>
         </div>
 
         {/* Filter Toggle: All vs Real Creators vs AI Avatars */}
-        <div className="flex items-center gap-1 bg-[#FAF8F5] p-1 rounded-full border border-[#E5E0D8] text-xs">
+        <div className="flex items-center gap-1 bg-[#F7F7F5] p-1 rounded-full border border-[#E7E7E4] text-xs">
           <button
             type="button"
             onClick={() => setFilter("all")}
             className={`px-3 py-1 rounded-full transition-all font-semibold ${
               filter === "all"
-                ? "bg-[#18181B] text-white shadow-xs"
-                : "text-[#52525B] hover:text-[#18181B]"
+                ? "bg-[#171717] text-white shadow-xs"
+                : "text-[#737373] hover:text-[#171717]"
             }`}
           >
             All ({CREATOR_PERSONAS.length})
@@ -155,8 +155,8 @@ export function CreatorVisualPicker({
             onClick={() => setFilter("real_creator")}
             className={`px-3 py-1 rounded-full transition-all font-semibold flex items-center gap-1 ${
               filter === "real_creator"
-                ? "bg-[#18181B] text-white shadow-xs"
-                : "text-[#52525B] hover:text-[#18181B]"
+                ? "bg-[#171717] text-white shadow-xs"
+                : "text-[#737373] hover:text-[#171717]"
             }`}
           >
             <Video className="h-3 w-3" />
@@ -167,8 +167,8 @@ export function CreatorVisualPicker({
             onClick={() => setFilter("ai_avatar")}
             className={`px-3 py-1 rounded-full transition-all font-semibold flex items-center gap-1 ${
               filter === "ai_avatar"
-                ? "bg-[#18181B] text-white shadow-xs"
-                : "text-[#52525B] hover:text-[#18181B]"
+                ? "bg-[#171717] text-white shadow-xs"
+                : "text-[#737373] hover:text-[#171717]"
             }`}
           >
             <Bot className="h-3 w-3" />
@@ -177,7 +177,7 @@ export function CreatorVisualPicker({
         </div>
       </div>
 
-      <p className="text-xs text-[#52525B] leading-relaxed">
+      <p className="text-xs text-[#737373] leading-relaxed">
         Choose between <strong>8 Creator Models</strong> with dedicated voice engines, body language, and authentic smartphone video delivery.
       </p>
 
@@ -197,14 +197,14 @@ export function CreatorVisualPicker({
               onClick={() => onSelectPersona(persona)}
               role="radio"
               aria-checked={isSelected}
-              className={`group relative p-3 rounded-2xl border text-left cursor-pointer transition-all flex items-center gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D95D39] focus-visible:ring-offset-2 ${
+              className={`group relative p-3 rounded-2xl border text-left cursor-pointer transition-all flex items-center gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D5CE7] focus-visible:ring-offset-2 ${
                 isSelected
-                  ? "border-[#D95D39] bg-[#FFF2ED]/30 ring-1 ring-[#D95D39] shadow-xs"
-                  : "border-[#E5E0D8] hover:border-[#D95D39]/50 bg-white"
+                  ? "border-[#6D5CE7] bg-[#F0EEFF]/30 ring-1 ring-[#6D5CE7] shadow-xs"
+                  : "border-[#E7E7E4] hover:border-[#6D5CE7]/50 bg-white"
               }`}
             >
               {/* Creator Headshot */}
-              <div className="relative h-14 w-14 shrink-0 rounded-xl overflow-hidden border border-[#E5E0D8] shadow-xs">
+              <div className="relative h-14 w-14 shrink-0 rounded-xl overflow-hidden border border-[#E7E7E4] shadow-xs">
                 <Image
                   src={persona.imageUrl}
                   alt={persona.name}
@@ -222,16 +222,16 @@ export function CreatorVisualPicker({
               {/* Creator Info */}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between mb-0.5">
-                  <span className="text-sm font-semibold text-[#18181B] truncate">
+                  <span className="text-sm font-semibold text-[#171717] truncate">
                     {persona.name}
                   </span>
                   {isSelected && (
-                    <span className="h-4 w-4 rounded-full bg-[#D95D39] text-white flex items-center justify-center shrink-0">
+                    <span className="h-4 w-4 rounded-full bg-[#6D5CE7] text-white flex items-center justify-center shrink-0">
                       <Check className="h-2.5 w-2.5" />
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-[#52525B] truncate mb-1">
+                <p className="text-[11px] text-[#737373] truncate mb-1">
                   {persona.role}
                 </p>
                 <div className="flex flex-wrap gap-1">
@@ -241,7 +241,7 @@ export function CreatorVisualPicker({
                     {isReal ? "Real Creator" : "AI Avatar"}
                   </span>
                   {persona.tags.slice(0, 1).map((t) => (
-                    <span key={t} className="text-[9px] text-[#71717A] bg-[#FAF8F5] px-1.5 py-0.5 rounded border border-[#E5E0D8]">
+                    <span key={t} className="text-[9px] text-[#737373] bg-[#F7F7F5] px-1.5 py-0.5 rounded border border-[#E7E7E4]">
                       {t}
                     </span>
                   ))}

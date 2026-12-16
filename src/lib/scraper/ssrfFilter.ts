@@ -13,6 +13,10 @@ export function validateSafeUrl(inputUrl: string): { isValid: boolean; normalize
       return { isValid: false, error: "Only HTTP and HTTPS URLs are supported." };
     }
 
+    if (parsed.username || parsed.password) {
+      return { isValid: false, error: "URLs with embedded credentials are not allowed." };
+    }
+
     const hostname = parsed.hostname.toLowerCase();
 
     // 2. Reject localhost & loopback
@@ -45,6 +49,8 @@ export function validateSafeUrl(inputUrl: string): { isValid: boolean; normalize
       if (p1 === 10) return { isValid: false, error: "Access to private 10.0.0.0/8 networks is restricted." };
       if (p1 === 172 && p2 >= 16 && p2 <= 31) return { isValid: false, error: "Access to private 172.16.0.0/12 networks is restricted." };
       if (p1 === 192 && p2 === 168) return { isValid: false, error: "Access to private 192.168.0.0/16 networks is restricted." };
+      if (p1 === 127) return { isValid: false, error: "Access to local loopback hosts is restricted." };
+      if (p1 === 169 && p2 === 254) return { isValid: false, error: "Access to link-local addresses is restricted." };
       if (p1 === 0 || p1 >= 224) return { isValid: false, error: "Access to reserved IP ranges is restricted." };
     }
 

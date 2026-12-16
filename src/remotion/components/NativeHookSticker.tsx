@@ -131,7 +131,7 @@ export const NativeHookSticker: React.FC<NativeHookStickerProps> = ({
               width: "40px",
               height: "40px",
               borderRadius: "9999px",
-              backgroundColor: "#D95D39",
+              backgroundColor: "#C24E32",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",

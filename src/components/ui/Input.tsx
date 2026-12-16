@@ -1,95 +1,98 @@
-"use client";
+/**
+ * Input Component
+ * 
+ * Text input field with label, error states, and icons
+ */
 
-import React, { forwardRef, useId } from "react";
-import { cn } from "@/lib/utils";
+import { InputHTMLAttributes, forwardRef } from "react";
+import { cn } from "@/lib/utils/cn";
 
-export interface InputProps
-  extends React.InputHTMLAttributes<HTMLInputElement> {
+export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
-  hint?: string;
+  helperText?: string;
   leftIcon?: React.ReactNode;
-  rightElement?: React.ReactNode;
+  rightIcon?: React.ReactNode;
+  fullWidth?: boolean;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
     {
       className,
-      type = "text",
       label,
       error,
-      hint,
+      helperText,
       leftIcon,
-      rightElement,
+      rightIcon,
+      fullWidth,
       disabled,
       id,
       ...props
     },
     ref
   ) => {
-    const generatedId = useId();
-    const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, "-") : `input-${generatedId}`);
-    const errorId = `${inputId}-error`;
-    const hintId = `${inputId}-hint`;
-
-    const describedBy = [
-      error ? errorId : null,
-      hint && !error ? hintId : null,
-    ]
-      .filter(Boolean)
-      .join(" ") || undefined;
+    const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
 
     return (
-      <div className="w-full flex flex-col gap-1.5">
+      <div className={cn("flex flex-col gap-1.5", fullWidth && "w-full")}>
         {label && (
           <label
             htmlFor={inputId}
-            className="text-xs font-medium text-[var(--text-secondary)] select-none"
+            className="text-small font-medium text-text-primary"
           >
             {label}
           </label>
         )}
-        <div className="relative flex items-center w-full">
+        
+        <div className="relative">
           {leftIcon && (
-            <div className="absolute left-3.5 flex items-center pointer-events-none text-[var(--text-muted)]" aria-hidden="true">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary">
               {leftIcon}
             </div>
           )}
+          
           <input
-            id={inputId}
             ref={ref}
-            type={type}
-            disabled={disabled}
-            aria-invalid={error ? "true" : "false"}
-            aria-describedby={describedBy}
+            id={inputId}
             className={cn(
-              "w-full h-11 px-3.5 bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-sm rounded-lg border border-subtle shadow-tactile transition-all outline-none",
-              "focus:border-[var(--accent-primary)] focus:ring-2 focus:ring-[var(--accent-primary)] focus:bg-[var(--bg-surface-elevated)]",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D95D39] focus-visible:ring-offset-2",
-              "disabled:opacity-50 disabled:cursor-not-allowed",
+              "h-10 w-full rounded-control border bg-surface-default px-3 text-body transition-base",
+              "placeholder:text-text-secondary",
+              "focus:outline-none focus:ring-2 focus:ring-brand-primary focus:border-transparent",
+              "disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-surface-subtle",
+              error
+                ? "border-error focus:ring-error"
+                : "border-border-default hover:border-border-strong",
               leftIcon && "pl-10",
-              rightElement && "pr-12",
-              error && "border-[var(--accent-rose)] focus:border-[var(--accent-rose)] focus:ring-[var(--accent-rose)]",
+              rightIcon && "pr-10",
               className
             )}
+            disabled={disabled}
+            aria-invalid={error ? "true" : "false"}
+            aria-describedby={
+              error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined
+            }
             {...props}
           />
-          {rightElement && (
-            <div className="absolute right-2 flex items-center">
-              {rightElement}
+          
+          {rightIcon && (
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary">
+              {rightIcon}
             </div>
           )}
         </div>
-        {error ? (
-          <p id={errorId} role="alert" className="text-xs text-[var(--accent-rose)] font-medium mt-0.5">
+        
+        {error && (
+          <p id={`${inputId}-error`} className="text-small text-error">
             {error}
           </p>
-        ) : hint ? (
-          <p id={hintId} className="text-xs text-[var(--text-muted)] mt-0.5">
-            {hint}
+        )}
+        
+        {helperText && !error && (
+          <p id={`${inputId}-helper`} className="text-small text-text-secondary">
+            {helperText}
           </p>
-        ) : null}
+        )}
       </div>
     );
   }

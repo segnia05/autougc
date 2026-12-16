@@ -5,6 +5,7 @@ import { validateSafeUrl } from "../src/lib/scraper/ssrfFilter";
 import { NextRequest } from "next/server";
 
 async function runSecurityAuditTests() {
+  process.env.ENCRYPTION_SECRET = process.env.ENCRYPTION_SECRET || "unit-test-encryption-secret";
   console.log("=== Running Comprehensive Security & Protection Audit Test Suite ===");
 
   // 1. Rate Limiting Sliding Window Verification

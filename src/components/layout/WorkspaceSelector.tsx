@@ -28,7 +28,7 @@ export default function WorkspaceSelector({
     <div className="relative">
       <div className="flex items-center gap-3">
         {/* Fastlane Slanted Speed-Mark Brand Icon */}
-        <div className="relative flex items-center justify-center w-8 h-8 rounded-lg bg-[#18181B] text-white shadow-xs">
+        <div className="relative flex items-center justify-center w-8 h-8 rounded-lg bg-[#171717] text-white shadow-xs">
           <svg
             width="18"
             height="18"
@@ -54,10 +54,10 @@ export default function WorkspaceSelector({
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           aria-expanded={isOpen}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E5E0D8] bg-white hover:bg-[#FAF9F6] text-xs font-semibold text-[#18181B] shadow-2xs transition-all"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E7E7E4] bg-white hover:bg-[#FAF9F6] text-xs font-semibold text-[#171717] shadow-2xs transition-all"
         >
           <span className="truncate max-w-[120px]">{currentBrand}</span>
-          <ChevronDown className="w-3.5 h-3.5 text-[#8E8B85]" />
+          <ChevronDown className="w-3.5 h-3.5 text-[#737373]" />
         </button>
       </div>
 
@@ -68,8 +68,8 @@ export default function WorkspaceSelector({
             className="fixed inset-0 z-40"
             onClick={() => setIsOpen(false)}
           />
-          <div className="absolute top-11 left-0 z-50 w-60 rounded-2xl bg-white border border-[#EFECE6] p-2 shadow-xl animate-in fade-in zoom-in-95 duration-100">
-            <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#8E8B85]">
+          <div className="absolute top-11 left-0 z-50 w-60 rounded-2xl bg-white border border-[#E7E7E4] p-2 shadow-xl animate-in fade-in zoom-in-95 duration-100">
+            <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#737373]">
               Workspaces
             </div>
 
@@ -84,38 +84,38 @@ export default function WorkspaceSelector({
                   }}
                   className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-xs transition-colors ${
                     ws.name === currentBrand
-                      ? "bg-[#FAF8F5] text-[#18181B] font-semibold"
-                      : "text-[#52525B] hover:bg-[#FAF8F5] hover:text-[#18181B]"
+                      ? "bg-[#F7F7F5] text-[#171717] font-semibold"
+                      : "text-[#737373] hover:bg-[#F7F7F5] hover:text-[#171717]"
                   }`}
                 >
                   <div>
-                    <div className="font-medium text-[#18181B]">{ws.name}</div>
-                    <div className="text-[10px] text-[#8E8B85]">
+                    <div className="font-medium text-[#171717]">{ws.name}</div>
+                    <div className="text-[10px] text-[#737373]">
                       {ws.plan} · {ws.credits} credits
                     </div>
                   </div>
                   {ws.name === currentBrand && (
-                    <Check className="w-3.5 h-3.5 text-[#D95D39]" />
+                    <Check className="w-3.5 h-3.5 text-[#6D5CE7]" />
                   )}
                 </button>
               ))}
             </div>
 
-            <div className="h-px bg-[#EFECE6] my-1.5" />
+            <div className="h-px bg-[#E7E7E4] my-1.5" />
 
             <div className="space-y-0.5">
               <button
                 type="button"
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-[#52525B] hover:bg-[#FAF8F5] hover:text-[#18181B] transition-colors"
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-[#737373] hover:bg-[#F7F7F5] hover:text-[#171717] transition-colors"
               >
-                <Plus className="w-3.5 h-3.5 text-[#8E8B85]" />
+                <Plus className="w-3.5 h-3.5 text-[#737373]" />
                 <span>Add new brand</span>
               </button>
               <button
                 type="button"
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-[#52525B] hover:bg-[#FAF8F5] hover:text-[#18181B] transition-colors"
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-[#737373] hover:bg-[#F7F7F5] hover:text-[#171717] transition-colors"
               >
-                <Settings className="w-3.5 h-3.5 text-[#8E8B85]" />
+                <Settings className="w-3.5 h-3.5 text-[#737373]" />
                 <span>Brand settings</span>
               </button>
             </div>

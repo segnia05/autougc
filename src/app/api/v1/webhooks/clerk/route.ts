@@ -35,33 +35,26 @@ interface ClerkMembershipData {
 
 export async function POST(request: NextRequest) {
   const webhookSecret = process.env.CLERK_WEBHOOK_SECRET;
-
   const rawBody = await request.text();
   const svixId = request.headers.get("svix-id");
   const svixTimestamp = request.headers.get("svix-timestamp");
   const svixSignature = request.headers.get("svix-signature");
 
+  if (!webhookSecret || !svixId || !svixTimestamp || !svixSignature) {
+    return NextResponse.json({ error: "Clerk webhook signature is required." }, { status: 400 });
+  }
+
   let payload: { type: string; data: Record<string, unknown> };
 
-  if (webhookSecret && svixId && svixTimestamp && svixSignature) {
-    try {
-      const wh = new Webhook(webhookSecret);
-      payload = wh.verify(rawBody, {
-        "svix-id": svixId,
-        "svix-timestamp": svixTimestamp,
-        "svix-signature": svixSignature,
-      }) as unknown as { type: string; data: Record<string, unknown> };
-    } catch (err) {
-      console.error("Clerk webhook signature verification error:", err);
-      return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
-    }
-  } else {
-    // Development fallback without secret
-    try {
-      payload = JSON.parse(rawBody);
-    } catch {
-      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-    }
+  try {
+    const wh = new Webhook(webhookSecret);
+    payload = wh.verify(rawBody, {
+      "svix-id": svixId,
+      "svix-timestamp": svixTimestamp,
+      "svix-signature": svixSignature,
+    }) as unknown as { type: string; data: Record<string, unknown> };
+  } catch {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
   const { type, data } = payload;

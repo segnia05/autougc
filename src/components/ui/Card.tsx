@@ -1,87 +1,124 @@
-import React from "react";
-import { cn } from "@/lib/utils";
+/**
+ * Card Component
+ * 
+ * Container component for grouping related content
+ */
 
-export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
-  hoverEffect?: boolean;
+import { HTMLAttributes, forwardRef } from "react";
+import { cn } from "@/lib/utils/cn";
+
+export interface CardProps extends HTMLAttributes<HTMLDivElement> {
+  variant?: "default" | "interactive" | "elevated";
+  padding?: "none" | "sm" | "md" | "lg";
+  hover?: boolean;
 }
 
-export function Card({ className, hoverEffect = false, children, ...props }: CardProps) {
-  return (
-    <div
-      className={cn(
-        "bg-white text-[#18181B] rounded-2xl border border-[#E5E0D8] p-6 shadow-xs",
-        hoverEffect &&
-          "transition-all duration-300 hover:border-[#D95D39]/50 hover:shadow-md hover:-translate-y-0.5",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-}
+export const Card = forwardRef<HTMLDivElement, CardProps>(
+  (
+    {
+      className,
+      variant = "default",
+      padding = "md",
+      hover = false,
+      children,
+      ...props
+    },
+    ref
+  ) => {
+    return (
+      <div
+        ref={ref}
+        className={cn(
+          "card",
+          variant === "interactive" && "cursor-pointer",
+          variant === "elevated" && "shadow-elevated",
+          hover && "card-hover",
+          padding === "none" && "p-0",
+          padding === "sm" && "p-4",
+          padding === "md" && "p-6",
+          padding === "lg" && "p-8",
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </div>
+    );
+  }
+);
 
-export function CardHeader({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div className={cn("flex flex-col gap-1.5 pb-4", className)} {...props}>
-      {children}
-    </div>
-  );
-}
+Card.displayName = "Card";
 
-export function CardTitle({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLHeadingElement>) {
-  return (
-    <h3
-      className={cn(
-        "text-lg font-semibold tracking-tight text-[#18181B] font-display",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </h3>
-  );
-}
+export interface CardHeaderProps extends HTMLAttributes<HTMLDivElement> {}
 
-export function CardDescription({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLParagraphElement>) {
-  return (
-    <p className={cn("text-sm text-[#52525B]", className)} {...props}>
-      {children}
-    </p>
-  );
-}
+export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(
+  ({ className, ...props }, ref) => {
+    return (
+      <div
+        ref={ref}
+        className={cn("flex flex-col space-y-1.5", className)}
+        {...props}
+      />
+    );
+  }
+);
 
-export function CardContent({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("pt-0", className)} {...props}>{children}</div>;
-}
+CardHeader.displayName = "CardHeader";
 
-export function CardFooter({
-  className,
-  children,
-  ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div
-      className={cn("flex items-center pt-4 border-t border-[#E5E0D8] mt-4", className)}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-}
+export interface CardTitleProps extends HTMLAttributes<HTMLHeadingElement> {}
+
+export const CardTitle = forwardRef<HTMLHeadingElement, CardTitleProps>(
+  ({ className, ...props }, ref) => {
+    return (
+      <h3
+        ref={ref}
+        className={cn("heading-3", className)}
+        {...props}
+      />
+    );
+  }
+);
+
+CardTitle.displayName = "CardTitle";
+
+export interface CardDescriptionProps extends HTMLAttributes<HTMLParagraphElement> {}
+
+export const CardDescription = forwardRef<HTMLParagraphElement, CardDescriptionProps>(
+  ({ className, ...props }, ref) => {
+    return (
+      <p
+        ref={ref}
+        className={cn("text-small text-text-secondary", className)}
+        {...props}
+      />
+    );
+  }
+);
+
+CardDescription.displayName = "CardDescription";
+
+export interface CardContentProps extends HTMLAttributes<HTMLDivElement> {}
+
+export const CardContent = forwardRef<HTMLDivElement, CardContentProps>(
+  ({ className, ...props }, ref) => {
+    return <div ref={ref} className={cn("pt-0", className)} {...props} />;
+  }
+);
+
+CardContent.displayName = "CardContent";
+
+export interface CardFooterProps extends HTMLAttributes<HTMLDivElement> {}
+
+export const CardFooter = forwardRef<HTMLDivElement, CardFooterProps>(
+  ({ className, ...props }, ref) => {
+    return (
+      <div
+        ref={ref}
+        className={cn("flex items-center pt-6", className)}
+        {...props}
+      />
+    );
+  }
+);
+
+CardFooter.displayName = "CardFooter";

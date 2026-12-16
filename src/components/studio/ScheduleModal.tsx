@@ -1,281 +1,204 @@
 "use client";
 
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal } from "@/components/ui/Modal";
-import { Button } from "@/components/ui/Button";
-import {
-  Calendar,
-  CheckCircle2,
-  Hash,
-  AlertCircle,
-  Music2,
-  Camera,
-  Play,
-} from "lucide-react";
-import { SocialPlatform } from "@/lib/social/oauth";
 
-interface ScheduleModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  defaultCaption: string;
-  defaultHashtags?: string[];
-  videoId?: string;
+type ConnectedAccount = {
+  id: string;
+  platform: "tiktok" | "instagram" | "youtube";
+  accountHandle: string;
+};
+
+function localInputValue(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function errorText(body: unknown): string {
+  if (!body || typeof body !== "object") return "The post could not be scheduled.";
+  const error = (body as { error?: unknown }).error;
+  if (typeof error === "string") return error;
+  if (error && typeof error === "object" && "message" in error && typeof (error as { message?: unknown }).message === "string") {
+    return (error as { message: string }).message;
+  }
+  return "The post could not be scheduled.";
 }
 
 export function ScheduleModal({
   isOpen,
   onClose,
   defaultCaption,
-  defaultHashtags = ["#ugc", "#viral", "#marketing", "#saas"],
-  videoId = "video_demo_1080p",
-}: ScheduleModalProps) {
-  const [selectedPlatforms, setSelectedPlatforms] = useState<SocialPlatform[]>([
-    "tiktok",
-    "instagram",
-  ]);
+  videoId,
+  returnPath = "/studio",
+  onScheduled,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  defaultCaption: string;
+  videoId?: string;
+  returnPath?: string;
+  onScheduled?: () => void;
+}) {
+  const [accounts, setAccounts] = useState<ConnectedAccount[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [caption, setCaption] = useState(defaultCaption);
   const [scheduledDateTime, setScheduledDateTime] = useState(() => {
-    // Default to tomorrow 10:00 AM
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    d.setHours(10, 0, 0, 0);
-    return d.toISOString().slice(0, 16);
+    const date = new Date();
+    date.setDate(date.getDate() + 1);
+    date.setHours(10, 0, 0, 0);
+    return localInputValue(date);
   });
+  const [loadingAccounts, setLoadingAccounts] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [isScheduled, setIsScheduled] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const togglePlatform = (p: SocialPlatform) => {
-    if (selectedPlatforms.includes(p)) {
-      if (selectedPlatforms.length > 1) {
-        setSelectedPlatforms(selectedPlatforms.filter((item) => item !== p));
-      }
-    } else {
-      setSelectedPlatforms([...selectedPlatforms, p]);
+  useEffect(() => {
+    if (!isOpen) return;
+    setCaption(defaultCaption);
+    setIsScheduled(false);
+    setErrorMessage(null);
+    setLoadingAccounts(true);
+    void fetch("/api/v1/social/accounts")
+      .then(async (response) => {
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok || !Array.isArray(body.accounts)) {
+          setAccounts([]);
+          setErrorMessage(errorText(body));
+          return;
+        }
+        const next = body.accounts as ConnectedAccount[];
+        setAccounts(next);
+        setSelectedId(next[0]?.id ?? null);
+      })
+      .catch(() => setErrorMessage("Connected accounts could not be loaded."))
+      .finally(() => setLoadingAccounts(false));
+  }, [defaultCaption, isOpen]);
+
+  async function schedule() {
+    if (!videoId) {
+      setErrorMessage("Export the video before scheduling it.");
+      return;
     }
-  };
-
-  const handleQuickTimePreset = (hoursFromNow: number) => {
-    const d = new Date(Date.now() + hoursFromNow * 3600 * 1000);
-    setScheduledDateTime(d.toISOString().slice(0, 16));
-  };
-
-  const addHashtag = (tag: string) => {
-    if (!caption.includes(tag)) {
-      setCaption((prev) => `${prev.trim()} ${tag}`);
+    if (!selectedId) {
+      setErrorMessage("Connect an account before scheduling.");
+      return;
     }
-  };
-
-  const handleScheduleSubmit = async () => {
     setIsSubmitting(true);
     setErrorMessage(null);
-
     try {
-      const res = await fetch("/api/v1/social/schedule", {
+      const response = await fetch("/api/v1/social/schedule", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           videoId,
-          platforms: selectedPlatforms,
+          socialAccountIds: [selectedId],
           scheduledFor: new Date(scheduledDateTime).toISOString(),
           caption,
+          requireApproval: false,
+          hookAngle: "reaction",
         }),
       });
-
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || "Failed to schedule post");
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok || body.success === false) {
+        throw new Error(errorText(body));
       }
-
-      setIsSuccess(true);
-      setTimeout(() => {
-        setIsSuccess(false);
-        onClose();
-      }, 2200);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Schedule failed";
-      setErrorMessage(msg);
+      setIsScheduled(true);
+      onScheduled?.();
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "The post could not be scheduled.");
     } finally {
       setIsSubmitting(false);
     }
-  };
+  }
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={() => {
-        if (!isSubmitting) {
-          setIsSuccess(false);
-          setErrorMessage(null);
-          onClose();
-        }
+        if (!isSubmitting) onClose();
       }}
-      title="Automated Multi-Platform Scheduler"
-      description="Distribute your 9:16 vertical ad across TikTok, Instagram Reels, and YouTube Shorts simultaneously."
+      title="Schedule post"
+      description="This keeps the exported video for the time you choose. It is not posted yet."
       maxWidth="lg"
     >
-      {isSuccess ? (
-        <div className="py-8 flex flex-col items-center justify-center text-center gap-3">
-          <div className="h-12 w-12 rounded-full bg-[#FFF2ED] text-[#D95D39] flex items-center justify-center border border-[#FCD4C7]">
-            <CheckCircle2 className="h-6 w-6" />
-          </div>
-          <h4 className="text-base font-bold text-[#18181B]">Scheduled for Automated Publishing!</h4>
-          <p className="text-xs text-[#52525B] max-w-sm">
-            AutoUGC background queue will render your high-res 1080x1920 MP4 and dispatch to{" "}
-            {selectedPlatforms.map((p) => p.toUpperCase()).join(", ")} at the exact scheduled time.
-          </p>
+      {isScheduled ? (
+        <div className="py-8 text-center">
+          <h4 className="text-base font-bold text-[#171717]">Saved on the schedule</h4>
+          <p className="mx-auto mt-2 max-w-sm text-sm text-[#737373]">This export has not been posted.</p>
+          <button type="button" onClick={onClose} className="mt-6 h-11 rounded-full bg-[#171717] px-5 text-sm font-semibold text-white">
+            Close
+          </button>
         </div>
       ) : (
         <div className="flex flex-col gap-5 py-2">
-          {errorMessage && (
-            <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
+          {errorMessage ? <p className="rounded-2xl bg-[#F0EEFF] px-4 py-3 text-sm text-[#C53B3B]">{errorMessage}</p> : null}
+          {!videoId ? <p className="text-sm text-[#737373]">Export the video before scheduling it.</p> : null}
 
-          {/* Platform Multi-Selector */}
           <div className="flex flex-col gap-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-[#18181B]">
-              Target Channels
-            </label>
-            <div className="grid grid-cols-3 gap-2.5">
-              {(
-                [
-                  { id: "tiktok", label: "TikTok", icon: Music2 },
-                  { id: "instagram", label: "Instagram Reels", icon: Camera },
-                  { id: "youtube", label: "YouTube Shorts", icon: Play },
-                ] as const
-              ).map((p) => {
-                const isSelected = selectedPlatforms.includes(p.id);
-                const IconComponent = p.icon;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => togglePlatform(p.id)}
-                    className={`p-3 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-                      isSelected
-                        ? "border-[#D95D39] bg-[#FFF2ED] text-[#D95D39] font-semibold"
-                        : "border-[#E5E0D8] bg-[#FAF8F5] text-[#52525B] hover:border-[#D95D39]/60"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <IconComponent className="h-4 w-4 text-[#D95D39]" />
-                      <span className="text-xs">{p.label}</span>
-                    </div>
-                    {isSelected && (
-                      <span className="h-2 w-2 rounded-full bg-[#D95D39]" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#171717]">Account</p>
+            {loadingAccounts ? <p className="text-sm text-[#737373]">Loading accounts...</p> : null}
+            {!loadingAccounts && accounts.length === 0 ? (
+              <div className="rounded-2xl bg-[#F7F7F5] p-4 text-sm text-[#737373]">
+                <p>No account is connected.</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {(["tiktok", "instagram"] as const).map((platform) => (
+                    <a
+                      key={platform}
+                      href={`/api/v1/social/connect/${platform}?return=${encodeURIComponent(returnPath)}`}
+                      className="inline-flex h-11 items-center rounded-full bg-[#171717] px-4 text-sm font-semibold text-white"
+                    >
+                      Connect {platform === "tiktok" ? "TikTok" : "Instagram"}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {accounts.map((account) => (
+              <button
+                key={account.id}
+                type="button"
+                onClick={() => setSelectedId(account.id)}
+                className={`h-12 rounded-2xl border px-4 text-left text-sm font-semibold ${selectedId === account.id ? "border-[#171717] bg-[#171717] text-white" : "border-[#E7E7E4] bg-white"}`}
+              >
+                {account.platform} · {account.accountHandle}
+              </button>
+            ))}
           </div>
 
-          {/* Schedule Date & Time Picker */}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#18181B]">
-                Publish Date & Time
-              </label>
-              <span className="text-[11px] text-[#D95D39] font-mono font-medium">
-                Auto-timezone adjusted
-              </span>
-            </div>
+          <label className="flex flex-col gap-2 text-xs font-semibold uppercase tracking-wider text-[#171717]">
+            Time
+            <input
+              type="datetime-local"
+              value={scheduledDateTime}
+              onChange={(event) => setScheduledDateTime(event.target.value)}
+              className="h-12 rounded-2xl border border-[#E7E7E4] bg-[#F7F7F5] px-3 text-sm normal-case text-[#171717]"
+            />
+          </label>
 
-            <div className="relative">
-              <input
-                type="datetime-local"
-                value={scheduledDateTime}
-                onChange={(e) => setScheduledDateTime(e.target.value)}
-                className="w-full bg-[#FAF8F5] border border-[#E5E0D8] rounded-2xl px-3 py-2 text-xs text-[#18181B] focus:outline-none focus:border-[#D95D39] transition-colors"
-              />
-            </div>
-
-            {/* Quick Timing Presets */}
-            <div className="flex items-center gap-2 pt-1 flex-wrap">
-              <span className="text-[11px] text-[#8E8B85]">Quick presets:</span>
-              <button
-                type="button"
-                onClick={() => handleQuickTimePreset(2)}
-                className="text-[11px] px-3 py-1 rounded-full bg-[#FAF8F5] border border-[#E5E0D8] hover:bg-[#FFF2ED] hover:border-[#D95D39] text-[#18181B] transition-colors cursor-pointer"
-              >
-                In 2 hours
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickTimePreset(12)}
-                className="text-[11px] px-3 py-1 rounded-full bg-[#FAF8F5] border border-[#E5E0D8] hover:bg-[#FFF2ED] hover:border-[#D95D39] text-[#18181B] transition-colors cursor-pointer"
-              >
-                Tonight (Peak UGC)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickTimePreset(24)}
-                className="text-[11px] px-3 py-1 rounded-full bg-[#FAF8F5] border border-[#E5E0D8] hover:bg-[#FFF2ED] hover:border-[#D95D39] text-[#18181B] transition-colors cursor-pointer"
-              >
-                Tomorrow 10 AM
-              </button>
-            </div>
-          </div>
-
-          {/* Caption Editor & Hashtags */}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#18181B]">
-                Social Caption & Viral Hashtags
-              </label>
-              <span className="text-[11px] font-mono text-[#8E8B85]">
-                {caption.length} / 2200 chars
-              </span>
-            </div>
-
+          <label className="flex flex-col gap-2 text-xs font-semibold uppercase tracking-wider text-[#171717]">
+            Caption
             <textarea
               value={caption}
-              onChange={(e) => setCaption(e.target.value)}
-              rows={3}
-              className="w-full bg-[#FAF8F5] border border-[#E5E0D8] rounded-2xl p-3 text-xs text-[#18181B] placeholder-[#8E8B85] focus:outline-none focus:border-[#D95D39] resize-none"
-              placeholder="Write high-retention caption with call to action..."
+              onChange={(event) => setCaption(event.target.value)}
+              rows={4}
+              maxLength={2200}
+              className="rounded-2xl border border-[#E7E7E4] bg-[#F7F7F5] p-3 text-sm normal-case text-[#171717]"
             />
+          </label>
 
-            {/* Recommended Hashtags */}
-            <div className="flex items-center gap-1.5 flex-wrap pt-1">
-              <span className="text-[11px] text-[#8E8B85] flex items-center gap-1">
-                <Hash className="h-3 w-3" /> Insert:
-              </span>
-              {defaultHashtags.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => addHashtag(tag)}
-                  className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E5E0D8] hover:border-[#D95D39] text-[#D95D39] hover:bg-[#FFF2ED] transition-colors cursor-pointer"
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex justify-end gap-3 pt-3 border-t border-[#E5E0D8]">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              disabled={isSubmitting}
-            >
+          <div className="flex justify-end gap-3 border-t border-[#E7E7E4] pt-3">
+            <button type="button" onClick={onClose} disabled={isSubmitting} className="h-11 rounded-full px-4 text-sm font-semibold">
               Cancel
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={handleScheduleSubmit}
-              isLoading={isSubmitting}
-              leftIcon={<Calendar className="h-4 w-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => void schedule()}
+              disabled={isSubmitting || !videoId || !selectedId}
+              className="h-11 rounded-full bg-[#171717] px-5 text-sm font-semibold text-white disabled:opacity-40"
             >
-              Queue & Schedule Ad
-            </Button>
+              {isSubmitting ? "Saving..." : "Schedule post"}
+            </button>
           </div>
         </div>
       )}

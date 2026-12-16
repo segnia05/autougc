@@ -13,12 +13,16 @@ export async function POST(req: NextRequest) {
     const result = await processPolarWebhook(rawBody, headers);
 
     if (!result.handled && result.error) {
-      const status = result.error.includes("signature") ? 403 : 400;
+      const status = result.error.includes("signature")
+        ? 403
+        : result.error.includes("not configured")
+          ? 503
+          : 400;
       return NextResponse.json({ error: result.error }, { status });
     }
 
     return NextResponse.json({ received: true, eventType: result.eventType }, { status: 200 });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Fatal error in Polar webhook handler:", error);
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Internal webhook error" },

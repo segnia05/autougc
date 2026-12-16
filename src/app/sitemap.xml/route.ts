@@ -3,7 +3,6 @@ import { TEMPLATES_CATALOG } from "@/lib/seo/templatesData";
 
 export async function GET() {
   const baseUrl = "https://autougc.ai";
-  const currentDate = new Date().toISOString().split("T")[0];
 
   const tools = [
     "tiktok-hook-generator",
@@ -12,8 +11,17 @@ export async function GET() {
   ];
 
   const staticUrls = [
-    { loc: `${baseUrl}/`, priority: "1.0", changefreq: "daily" },
-    { loc: `${baseUrl}/studio`, priority: "0.9", changefreq: "weekly" },
+    { loc: `${baseUrl}/`, priority: "1.0", changefreq: "weekly" },
+    { loc: `${baseUrl}/pricing`, priority: "0.9", changefreq: "weekly" },
+    { loc: `${baseUrl}/library`, priority: "0.8", changefreq: "daily" },
+    { loc: `${baseUrl}/templates`, priority: "0.8", changefreq: "weekly" },
+    { loc: `${baseUrl}/tools`, priority: "0.8", changefreq: "weekly" },
+    { loc: `${baseUrl}/blog`, priority: "0.6", changefreq: "weekly" },
+    { loc: `${baseUrl}/brands`, priority: "0.6", changefreq: "monthly" },
+    { loc: `${baseUrl}/contact`, priority: "0.4", changefreq: "yearly" },
+    { loc: `${baseUrl}/privacy`, priority: "0.2", changefreq: "yearly" },
+    { loc: `${baseUrl}/terms`, priority: "0.2", changefreq: "yearly" },
+    { loc: `${baseUrl}/cookies`, priority: "0.2", changefreq: "yearly" },
   ];
 
   const templateUrls = Object.keys(TEMPLATES_CATALOG).map((slug) => ({
@@ -36,7 +44,6 @@ ${allUrls
   .map(
     (item) => `  <url>
     <loc>${item.loc}</loc>
-    <lastmod>${currentDate}</lastmod>
     <changefreq>${item.changefreq}</changefreq>
     <priority>${item.priority}</priority>
   </url>`

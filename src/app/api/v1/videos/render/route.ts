@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getAuthContext } from "@/lib/auth/getAuthContext";
-import { deductCredit } from "@/lib/billing/credits";
+import { deductCredit, releaseRenderCredit } from "@/lib/billing/credits";
 import { checkRateLimit, createRateLimitResponse } from "@/lib/security/rateLimit";
 import { validateCsrfOrigin } from "@/lib/security/csrf";
 import { datadog } from "@/lib/observability/datadog";
@@ -12,8 +12,8 @@ import { logger } from "@/lib/observability/logger";
 import { prisma } from "@/db/client";
 import { renderUgcVideo } from "@/lib/video/renderEngine";
 import { synthesizeVoiceover } from "@/lib/audio/ttsProvider";
-import { jobQueue } from "@/lib/queue/jobQueue";
-import { registerVideoRenderWorker, VideoRenderJobData, VideoRenderJobResult } from "@/lib/video/videoWorker";
+import { saveRenderJob, kickRenderQueue } from "@/lib/video/renderQueue";
+import type { VideoRenderJobData } from "@/lib/video/videoWorker";
 
 const RenderRequestSchema = z.object({
   brandName: z.string().min(1),
@@ -102,41 +102,86 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 3. Asynchronous Render Pipeline for Zero Vercel Timeouts
-    registerVideoRenderWorker();
+    const jobData: VideoRenderJobData = {
+      videoId,
+      orgId,
+      userId,
+      planTier,
+      brandName,
+      hookText,
+      bodyText,
+      ctaText,
+      voiceId,
+      aspectRatio,
+      productImageUrl: parsed.data.productImageUrl,
+      screenshotUrl: parsed.data.screenshotUrl,
+      videoUrl: parsed.data.videoUrl,
+      characterId: parsed.data.characterId,
+      hookStickerType: parsed.data.hookStickerType,
+      showHookSticker: parsed.data.showHookSticker,
+      showCtaSticker: parsed.data.showCtaSticker,
+    };
 
     if (parsed.data.async !== false) {
-      const job = await jobQueue.enqueue<VideoRenderJobData, VideoRenderJobResult>(
-        "video_render",
-        {
-          videoId,
-          orgId,
-          userId,
-          planTier,
-          brandName,
-          hookText,
-          bodyText,
-          ctaText,
-          voiceId,
-          aspectRatio,
-          productImageUrl: parsed.data.productImageUrl,
-          screenshotUrl: parsed.data.screenshotUrl,
-          videoUrl: parsed.data.videoUrl,
-          characterId: parsed.data.characterId,
-          hookStickerType: parsed.data.hookStickerType,
-          showHookSticker: parsed.data.showHookSticker,
-          showCtaSticker: parsed.data.showCtaSticker,
-        },
-        { priority: "critical" }
-      );
+      try {
+        let project = await prisma.project.findFirst({
+          where: { organizationId: orgId },
+          orderBy: { createdAt: "desc" },
+        });
+        if (!project) {
+          project = await prisma.project.create({
+            data: {
+              organizationId: orgId,
+              createdByUserId: userId,
+              name: `${brandName} Ad Campaign`,
+              targetUrl: "https://autougc.ai",
+              brandName,
+            },
+          });
+        }
+        const script = await prisma.script.create({
+          data: {
+            projectId: project.id,
+            angleType: "problem_agitation",
+            hookText,
+            bodyText,
+            ctaText,
+            fullScriptText: `${hookText} ${bodyText} ${ctaText}`,
+            captionCopy: `${hookText} ${bodyText} #ugc #ad`,
+            hashtags: ["ugc", brandName.toLowerCase().replace(/[^a-z0-9]/g, "")],
+          },
+        });
+        await prisma.video.create({
+          data: {
+            id: videoId,
+            projectId: project.id,
+            organizationId: orgId,
+            scriptId: script.id,
+            voiceId,
+            aspectRatio,
+            hasWatermark: planTier === "free",
+            renderStatus: "queued",
+            renderJobId: videoId,
+          },
+        });
+        await saveRenderJob(jobData);
+      } catch (persistError) {
+        await releaseRenderCredit(orgId, videoId).catch(() => undefined);
+        console.error("Could not persist render job", persistError);
+        return NextResponse.json(
+          { success: false, error: { code: "QUEUE_UNAVAILABLE", message: "The render could not be queued. The credit was returned." } },
+          { status: 503 }
+        );
+      }
 
+      kickRenderQueue();
       return NextResponse.json(
         {
           success: true,
           status: "queued",
-          jobId: job.id,
+          jobId: videoId,
           videoId,
-          pollUrl: `/api/v1/videos/render/status?jobId=${job.id}`,
+          pollUrl: `/api/v1/videos/render/status?jobId=${videoId}`,
           creditsRemaining: deductRes.creditsRemaining,
         },
         { status: 202 }
@@ -154,7 +199,7 @@ export async function POST(request: NextRequest) {
         hookText,
         bodyText,
         ctaText,
-        brandColor: "#D95D39",
+        brandColor: "#C24E32",
         productImageUrl: parsed.data.productImageUrl || "/images/creator-sarah.jpg",
         screenshotUrl: parsed.data.screenshotUrl,
         videoUrl: parsed.data.videoUrl || "/videos/creator-sarah.mp4",

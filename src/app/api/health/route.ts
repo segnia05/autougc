@@ -1,93 +1,145 @@
-import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/db/client";
-import { cacheManager } from "@/lib/cache/cacheManager";
-import { jobQueue } from "@/lib/queue/jobQueue";
-import { geminiBreaker, socialDispatcherBreaker, stripeBreaker } from "@/lib/resilience/circuitBreaker";
-import { telemetry } from "@/lib/monitoring/telemetry";
+/**
+ * Health Check Endpoint
+ * 
+ * GET /api/health
+ * 
+ * Returns the health status of critical services:
+ * - Database (Postgres)
+ * - Cache (Redis)
+ * - Environment
+ * 
+ * Used for:
+ * - Production smoke tests
+ * - Deployment verification
+ * - Monitoring/alerting
+ */
+
+import { NextResponse } from 'next/server';
+import { prisma } from '@/db/client';
+import { Redis } from '@upstash/redis';
 
 /**
- * Enterprise Health Check & Uptime Monitoring Endpoint.
- *
- * Supports Kubernetes/Docker/ECS liveness and readiness probes:
- * - GET /api/health -> Full readiness diagnostic (Database, Cache, Queues, Circuit Breakers)
- * - GET /api/health?probe=liveness -> Instant liveness ping
+ * Check if database is accessible
  */
-export async function GET(request: NextRequest) {
-  const startTime = Date.now();
-  const searchParams = request.nextUrl.searchParams;
-  const isLivenessProbe = searchParams.get("probe") === "liveness";
-
-  // Fast liveness probe (Process is alive and responding)
-  if (isLivenessProbe) {
-    return NextResponse.json(
-      { status: "ok", timestamp: new Date().toISOString() },
-      { status: 200 }
-    );
+async function checkDatabase(): Promise<{
+  healthy: boolean;
+  latency?: number;
+  error?: string;
+}> {
+  const start = Date.now();
+  try {
+    await prisma.$queryRaw`SELECT 1 as health_check`;
+    const latency = Date.now() - start;
+    return { healthy: true, latency };
+  } catch (error) {
+    return {
+      healthy: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
+    };
   }
+}
 
-  // Comprehensive readiness diagnostic
-  let dbStatus: "healthy" | "degraded" | "unavailable" = "healthy";
-  let dbLatencyMs = 0;
+/**
+ * Check if Redis is accessible
+ */
+async function checkRedis(): Promise<{
+  healthy: boolean;
+  latency?: number;
+  error?: string;
+}> {
+  const start = Date.now();
+  
+  // Redis is optional (graceful degradation)
+  if (!process.env.KV_REST_API_URL || !process.env.KV_REST_API_TOKEN) {
+    return { healthy: true, error: 'Redis not configured (optional)' };
+  }
 
   try {
-    const dbStart = Date.now();
-    // Test Neon PostgreSQL connection responsiveness
-    await prisma.$queryRaw`SELECT 1`;
-    dbLatencyMs = Date.now() - dbStart;
-  } catch (dbErr) {
-    console.warn("[HEALTH_CHECK_WARNING] Database query failed or unavailable:", dbErr);
-    dbStatus = "degraded";
+    const redis = new Redis({
+      url: process.env.KV_REST_API_URL,
+      token: process.env.KV_REST_API_TOKEN,
+    });
+    
+    await redis.ping();
+    const latency = Date.now() - start;
+    return { healthy: true, latency };
+  } catch (error) {
+    return {
+      healthy: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
+    };
   }
+}
 
-  const cacheStats = cacheManager.getStats();
-  const queueMetrics = jobQueue.getMetrics();
-  const telemetrySnapshot = telemetry.getMetricsSnapshot();
+/**
+ * Check environment configuration
+ */
+function checkEnvironment(): {
+  healthy: boolean;
+  missing?: string[];
+} {
+  const required = [
+    'DATABASE_URL',
+    'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
+    'CLERK_SECRET_KEY',
+    'POLAR_ACCESS_TOKEN',
+    'ENCRYPTION_SECRET',
+  ];
 
-  const circuitBreakerStatus = {
-    geminiAi: geminiBreaker.getState(),
-    socialPublisher: socialDispatcherBreaker.getState(),
-    paymentGateway: stripeBreaker.getState(),
-    stripeBilling: stripeBreaker.getState(),
+  const missing = required.filter((key) => !process.env[key]);
+
+  return {
+    healthy: missing.length === 0,
+    ...(missing.length > 0 && { missing }),
   };
+}
 
-  const isHealthy = dbStatus === "healthy" || dbStatus === "degraded";
-  const overallStatus = dbStatus === "healthy" ? "healthy" : "degraded";
-  const totalDurationMs = Date.now() - startTime;
+/**
+ * Health check handler
+ */
+export async function GET() {
+  const timestamp = new Date().toISOString();
+  const startTime = Date.now();
 
-  const responsePayload = {
-    status: overallStatus,
-    version: "0.1.0",
-    uptimeSeconds: telemetrySnapshot.uptimeSeconds,
-    timestamp: new Date().toISOString(),
-    responseDurationMs: totalDurationMs,
+  // Run health checks in parallel
+  const [database, redis, environment] = await Promise.all([
+    checkDatabase(),
+    checkRedis(),
+    checkEnvironment(),
+  ]);
+
+  const totalLatency = Date.now() - startTime;
+
+  // Overall health: all critical systems must be healthy
+  // Redis is optional (rate limiting and caching gracefully degrade)
+  const isHealthy = database.healthy && environment.healthy;
+
+  const response = {
+    status: isHealthy ? 'healthy' : 'unhealthy',
+    timestamp,
+    uptime: process.uptime(),
+    environment: process.env.NODE_ENV || 'development',
+    version: process.env.npm_package_version || 'unknown',
     checks: {
-      database: {
-        status: dbStatus,
-        latencyMs: dbLatencyMs,
-        provider: "Neon PostgreSQL (Pooled PgBouncer)",
-      },
-      cache: {
-        status: "healthy",
-        keysCount: cacheStats.keysCount,
-        hitRatio: cacheStats.hitRatio,
-      },
-      queue: {
-        status: "healthy",
-        queueDepth: queueMetrics.queueDepth,
-        processing: queueMetrics.processing,
-        totalJobs: queueMetrics.totalJobs,
-      },
-      circuitBreakers: circuitBreakerStatus,
-      memory: telemetrySnapshot.memory,
+      database,
+      redis,
+      environment,
+    },
+    latency: {
+      total: totalLatency,
+      database: database.latency,
+      redis: redis.latency,
     },
   };
 
-  telemetry.recordRequest(totalDurationMs, isHealthy ? 200 : 503);
+  // Return 503 Service Unavailable if unhealthy
+  const status = isHealthy ? 200 : 503;
 
-  return NextResponse.json(responsePayload, {
-    status: isHealthy ? 200 : 503,
+  return NextResponse.json(response, {
+    status,
     headers: {
-      "Cache-Control": "no-store, max-age=0, must-revalidate",
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      'Content-Type': 'application/json',
     },
   });
 }

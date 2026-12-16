@@ -26,7 +26,10 @@ export interface ScrapedProductData {
 /**
  * Scrapes product data, value propositions, high-res images, and brand colors from a validated URL.
  */
-export async function scrapeUrl(targetUrl: string): Promise<ScrapedProductData> {
+export async function scrapeUrl(
+  targetUrl: string,
+  options?: { brief?: boolean },
+): Promise<ScrapedProductData> {
   const safety = validateSafeUrl(targetUrl);
   if (!safety.isValid || !safety.normalizedUrl) {
     throw new Error(safety.error || "Invalid target URL.");
@@ -41,6 +44,7 @@ export async function scrapeUrl(targetUrl: string): Promise<ScrapedProductData> 
   let html: string;
   try {
     const response = await fetch(url, {
+      redirect: "manual",
       signal: controller.signal,
       headers: {
         "User-Agent":
@@ -51,6 +55,10 @@ export async function scrapeUrl(targetUrl: string): Promise<ScrapedProductData> 
     });
 
     clearTimeout(timeoutId);
+
+    if (response.status >= 300 && response.status < 400) {
+      throw new Error("Redirects are not followed for scraped URLs.");
+    }
 
     if (!response.ok) {
       throw new Error(`Target website responded with HTTP ${response.status}`);
@@ -98,7 +106,19 @@ export async function scrapeUrl(targetUrl: string): Promise<ScrapedProductData> 
       paragraphSnippets.push(text);
     }
   });
-  const bodySnippet = paragraphSnippets.slice(0, 8).join("\n");
+  const bodySnippet = paragraphSnippets.slice(0, 3).join(" ");
+
+  if (options?.brief) {
+    return {
+      brandName,
+      pageTitle: pageTitle || brandName,
+      summary: summary || headings[0] || bodySnippet || "Product",
+      headings: headings.slice(0, 4),
+      brandColors: { primary: "", accent: "" },
+      assets: [],
+      bodySnippet,
+    };
+  }
 
   // 6. Extract High-Res Product Images & Logos
   const assets: ScrapedAssetItem[] = [];

@@ -1,16 +1,18 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { grafana } from "@/lib/observability/grafana";
+import { secretsMatch } from "@/lib/security/secretCompare";
 
-/**
- * Enterprise Prometheus & Grafana Metrics Exposition Endpoint.
- *
- * Scraped by Prometheus, Grafana Agent, or OpenTelemetry Collector.
- * Conforms strictly to OpenMetrics text format specification.
- */
-export async function GET() {
-  const metricsText = grafana.render();
+export async function GET(request: NextRequest) {
+  const configured = process.env.METRICS_TOKEN;
+  const provided = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  if (!secretsMatch(provided, configured)) {
+    return NextResponse.json(
+      { success: false, error: { code: "UNAUTHORIZED", message: "Metrics token required." } },
+      { status: 401 }
+    );
+  }
 
-  return new NextResponse(metricsText, {
+  return new NextResponse(grafana.render(), {
     status: 200,
     headers: {
       "Content-Type": "text/plain; version=0.0.4; charset=utf-8",
@@ -18,3 +20,4 @@ export async function GET() {
     },
   });
 }
+

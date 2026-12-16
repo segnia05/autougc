@@ -84,14 +84,14 @@ export default function StepBrand({
     <div className="max-w-5xl mx-auto py-6 sm:py-10 animate-in fade-in slide-in-from-bottom-3 duration-200 w-full">
       {/* Header */}
       <div className="text-center space-y-2 mb-8">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF3EF] border border-[#F3CEBE] text-[10px] font-bold tracking-widest text-[#D95D39] uppercase shadow-2xs">
-          <Sparkles className="w-3 h-3 fill-[#D95D39]" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F0EEFF] border border-[#DDD8FB] text-[10px] font-bold tracking-widest text-[#6D5CE7] uppercase shadow-2xs">
+          <Sparkles className="w-3 h-3 fill-[#6D5CE7]" />
           <span>Gemini 2.5 Flash Brand Intelligence</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#18181B]">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
           Confirm your brand profile
         </h1>
-        <p className="text-xs sm:text-sm text-[#52525B] max-w-lg mx-auto">
+        <p className="text-xs sm:text-sm text-[#737373] max-w-lg mx-auto">
           We extracted your software UI, target buyers, core value hook, and competitor landscape. Review and confirm to launch your command center.
         </p>
       </div>
@@ -99,12 +99,12 @@ export default function StepBrand({
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Form Fields (7 cols) */}
-          <div className="lg:col-span-7 fastlane-card p-6 sm:p-7 bg-white space-y-4 shadow-sm border border-[#E5E0D8]">
+          <div className="lg:col-span-7 fastlane-card p-6 sm:p-7 bg-white space-y-4 shadow-sm border border-[#E7E7E4]">
             {/* Brand Name */}
             <div className="space-y-1.5">
-              <label htmlFor="brand-name" className="text-xs font-semibold text-[#18181B] flex items-center justify-between">
+              <label htmlFor="brand-name" className="text-xs font-semibold text-[#171717] flex items-center justify-between">
                 <span>Brand Name</span>
-                <span className="text-[10px] text-[#8E8B85]">Auto-filled</span>
+                <span className="text-[10px] text-[#737373]">Auto-filled</span>
               </label>
               <input
                 id="brand-name"
@@ -117,15 +117,15 @@ export default function StepBrand({
                     setGoal(`Sell more ${e.target.value} subscriptions`);
                   }
                 }}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E0D8] bg-[#FAF8F5]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D95D39]/20 focus:border-[#D95D39] text-xs text-[#18181B] font-bold transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] text-xs text-[#171717] font-bold transition-all"
               />
             </div>
 
             {/* What It Does (1-Sentence Plain English) */}
             <div className="space-y-1.5">
-              <label htmlFor="what-it-does" className="text-xs font-semibold text-[#18181B] flex items-center justify-between">
+              <label htmlFor="what-it-does" className="text-xs font-semibold text-[#171717] flex items-center justify-between">
                 <span>What It Does (1-Sentence Plain English)</span>
-                <span className="text-[10px] text-[#D95D39] font-medium">Gemini 2.5 Flash</span>
+                <span className="text-[10px] text-[#6D5CE7] font-medium">Gemini 2.5 Flash</span>
               </label>
               <textarea
                 id="what-it-does"
@@ -134,13 +134,13 @@ export default function StepBrand({
                 value={whatItDoes}
                 onChange={(e) => setWhatItDoes(e.target.value)}
                 placeholder="e.g. An AI text humanizer that rewrites AI-generated essays to score 0% on AI detectors."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E0D8] bg-[#FAF8F5]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D95D39]/20 focus:border-[#D95D39] text-xs text-[#18181B] font-medium resize-none transition-all leading-relaxed"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] text-xs text-[#171717] font-medium resize-none transition-all leading-relaxed"
               />
             </div>
 
             {/* Target Audience */}
             <div className="space-y-1.5">
-              <label htmlFor="target-audience" className="text-xs font-semibold text-[#18181B]">
+              <label htmlFor="target-audience" className="text-xs font-semibold text-[#171717]">
                 Target Audience (End Users)
               </label>
               <input
@@ -150,13 +150,13 @@ export default function StepBrand({
                 value={audience}
                 onChange={(e) => setAudience(e.target.value)}
                 placeholder="e.g. College students, academic essay writers, and bloggers"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E0D8] bg-[#FAF8F5]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D95D39]/20 focus:border-[#D95D39] text-xs text-[#18181B] font-medium transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] text-xs text-[#171717] font-medium transition-all"
               />
             </div>
 
             {/* Core Value Proposition (USP) */}
             <div className="space-y-1.5">
-              <label htmlFor="core-usp" className="text-xs font-semibold text-[#18181B]">
+              <label htmlFor="core-usp" className="text-xs font-semibold text-[#171717]">
                 Core Value Proposition (USP)
               </label>
               <textarea
@@ -166,30 +166,30 @@ export default function StepBrand({
                 value={usp}
                 onChange={(e) => setUsp(e.target.value)}
                 placeholder="e.g. Convert AI-generated content into natural human writing that bypasses Turnitin & GPTZero."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E0D8] bg-[#FAF8F5]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D95D39]/20 focus:border-[#D95D39] text-xs text-[#18181B] font-medium resize-none transition-all leading-relaxed"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] text-xs text-[#171717] font-medium resize-none transition-all leading-relaxed"
               />
             </div>
 
             {/* Detected Competitors */}
             <div className="space-y-2 pt-1">
-              <label className="text-xs font-semibold text-[#18181B] flex items-center justify-between">
+              <label className="text-xs font-semibold text-[#171717] flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <Swords className="w-3.5 h-3.5 text-[#D95D39]" />
+                  <Swords className="w-3.5 h-3.5 text-[#6D5CE7]" />
                   <span>Detected Competitors</span>
                 </span>
-                <span className="text-[10px] text-[#8E8B85]">Click &times; to remove or add custom</span>
+                <span className="text-[10px] text-[#737373]">Click &times; to remove or add custom</span>
               </label>
-              <div className="flex flex-wrap gap-1.5 min-h-[36px] p-2 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8]">
+              <div className="flex flex-wrap gap-1.5 min-h-[36px] p-2 rounded-xl bg-[#F7F7F5] border border-[#E7E7E4]">
                 {competitors.map((comp) => (
                   <span
                     key={comp}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E5E0D8] text-xs font-semibold text-[#18181B] shadow-2xs group hover:border-[#D95D39] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E7E7E4] text-xs font-semibold text-[#171717] shadow-2xs group hover:border-[#6D5CE7] transition-colors"
                   >
                     <span>{comp}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveCompetitor(comp)}
-                      className="text-[#8E8B85] hover:text-red-600 transition-colors cursor-pointer"
+                      className="text-[#737373] hover:text-red-600 transition-colors cursor-pointer"
                       aria-label={`Remove competitor ${comp}`}
                     >
                       <X className="w-3 h-3" />
@@ -209,12 +209,12 @@ export default function StepBrand({
                       handleAddCompetitor();
                     }
                   }}
-                  className="flex-1 px-3 py-2 rounded-xl border border-[#E5E0D8] bg-[#FAF8F5]/60 text-xs text-[#18181B] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D95D39]/20 focus:border-[#D95D39] font-medium"
+                  className="flex-1 px-3 py-2 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/60 text-xs text-[#171717] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] font-medium"
                 />
                 <button
                   type="button"
                   onClick={() => handleAddCompetitor()}
-                  className="px-3.5 py-2 rounded-xl bg-[#18181B] text-white text-xs font-semibold hover:bg-black transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                  className="px-3.5 py-2 rounded-xl bg-[#171717] text-white text-xs font-semibold hover:bg-black transition-colors flex items-center gap-1 cursor-pointer shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add</span>
@@ -224,7 +224,7 @@ export default function StepBrand({
 
             {/* Primary Growth Goal */}
             <div className="space-y-1.5 pt-1">
-              <label htmlFor="primary-goal" className="text-xs font-semibold text-[#D95D39] flex items-center gap-1.5">
+              <label htmlFor="primary-goal" className="text-xs font-semibold text-[#6D5CE7] flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Primary Growth Goal</span>
               </label>
@@ -235,33 +235,33 @@ export default function StepBrand({
                 value={goal}
                 onChange={(e) => setGoal(e.target.value)}
                 placeholder="e.g. Help students and writers bypass AI detection without getting flagged"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#F3CEBE] bg-[#FDF3EF]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D95D39]/20 focus:border-[#D95D39] text-xs text-[#18181B] font-semibold transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD8FB] bg-[#F0EEFF]/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] text-xs text-[#171717] font-semibold transition-all"
               />
             </div>
           </div>
 
           {/* Right Column: Extracted Software UI Proof (5 cols) */}
-          <div className="lg:col-span-5 fastlane-card p-6 bg-white flex flex-col justify-between shadow-sm border border-[#E5E0D8] space-y-4">
+          <div className="lg:col-span-5 fastlane-card p-6 bg-white flex flex-col justify-between shadow-sm border border-[#E7E7E4] space-y-4">
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#18181B] flex items-center gap-1.5">
-                  <Globe className="w-3.5 h-3.5 text-[#D95D39]" />
+                <span className="text-xs font-bold uppercase tracking-wider text-[#171717] flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5 text-[#6D5CE7]" />
                   <span>Extracted Software UI Proof</span>
                 </span>
-                <span className="text-[10px] font-bold text-[#D95D39] px-2 py-0.5 rounded-full bg-[#FDF3EF] border border-[#F3CEBE] shadow-2xs">
+                <span className="text-[10px] font-bold text-[#6D5CE7] px-2 py-0.5 rounded-full bg-[#F0EEFF] border border-[#DDD8FB] shadow-2xs">
                   1280x720 Capture
                 </span>
               </div>
 
               {/* Browser Viewport Window Frame */}
-              <div className="rounded-2xl border border-[#E5E0D8] overflow-hidden bg-[#18181B] shadow-md">
+              <div className="rounded-2xl border border-[#E7E7E4] overflow-hidden bg-[#171717] shadow-md">
                 {/* Browser Top Navigation Bar */}
-                <div className="h-7 bg-[#27272A] px-3 flex items-center gap-1.5 border-b border-[#3F3F46]">
+                <div className="h-7 bg-[#27272A] px-3 flex items-center gap-1.5 border-b border-[#737373]">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]" />
                   <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
                   <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" />
-                  <div className="ml-2 flex-1 max-w-[200px] h-4 rounded-md bg-[#18181B]/80 px-2 flex items-center">
-                    <span className="text-[9px] text-[#A1A1AA] truncate font-mono">
+                  <div className="ml-2 flex-1 max-w-[200px] h-4 rounded-md bg-[#171717]/80 px-2 flex items-center">
+                    <span className="text-[9px] text-[#737373] truncate font-mono">
                       {brandName.toLowerCase().replace(/[^a-z0-9]/g, "")}.com
                     </span>
                   </div>
@@ -269,7 +269,7 @@ export default function StepBrand({
 
                 {/* Screenshot Display */}
                 {screenshotUrl ? (
-                  <div className="relative aspect-video w-full bg-[#18181B] group">
+                  <div className="relative aspect-video w-full bg-[#171717] group">
                     <Image
                       src={screenshotUrl}
                       alt={`${brandName} extracted UI proof`}
@@ -280,10 +280,10 @@ export default function StepBrand({
                     <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />
                   </div>
                 ) : (
-                  <div className="relative aspect-video w-full bg-[#FAF8F5] flex flex-col items-center justify-center p-4 text-center">
-                    <Sparkles className="w-8 h-8 text-[#D95D39] mb-2" />
-                    <p className="text-xs font-bold text-[#18181B]">{brandName} Live UI Mockup</p>
-                    <p className="text-[10px] text-[#8E8B85] mt-1 max-w-[220px]">
+                  <div className="relative aspect-video w-full bg-[#F7F7F5] flex flex-col items-center justify-center p-4 text-center">
+                    <Sparkles className="w-8 h-8 text-[#6D5CE7] mb-2" />
+                    <p className="text-xs font-bold text-[#171717]">{brandName} Live UI Mockup</p>
+                    <p className="text-[10px] text-[#737373] mt-1 max-w-[220px]">
                       Extracted viewport screenshot floating over video ads in Remotion.
                     </p>
                   </div>
@@ -292,8 +292,8 @@ export default function StepBrand({
             </div>
 
             {/* Explanatory Micro-Copy */}
-            <div className="pt-3 text-[11px] text-[#52525B] leading-relaxed border-t border-[#EFECE6] space-y-1.5">
-              <div className="flex items-center gap-1.5 font-semibold text-[#18181B]">
+            <div className="pt-3 text-[11px] text-[#737373] leading-relaxed border-t border-[#E7E7E4] space-y-1.5">
+              <div className="flex items-center gap-1.5 font-semibold text-[#171717]">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
                 <span>How AutoUGC uses this proof:</span>
               </div>
@@ -305,7 +305,7 @@ export default function StepBrand({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between pt-4 border-t border-[#EFECE6]">
+        <div className="flex items-center justify-between pt-4 border-t border-[#E7E7E4]">
           <button
             type="button"
             onClick={onBack}

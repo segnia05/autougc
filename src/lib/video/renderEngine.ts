@@ -1,7 +1,9 @@
 import path from "path";
+import os from "os";
 import fs from "fs";
 import { spawn } from "child_process";
 import { UgcAdCompositionProps } from "@/remotion/types";
+import type { ReactionCompositionProps } from "@/remotion/compositions/ReactionComposition";
 
 export interface RenderResult {
   outputPath: string;
@@ -12,7 +14,7 @@ export interface RenderResult {
 export async function renderUgcVideo(
   videoId: string,
   inputProps: UgcAdCompositionProps,
-  options?: { durationInFrames?: number }
+  options?: { durationInFrames?: number; compositionId?: string; width?: number; height?: number }
 ): Promise<RenderResult> {
   const outputDir = path.join(process.cwd(), "public/renders");
   if (!fs.existsSync(outputDir)) {
@@ -27,10 +29,18 @@ export async function renderUgcVideo(
     videoId,
     inputProps,
     framesToRender,
+    compositionId: options?.compositionId ?? "UgcAd",
+    width: options?.width,
+    height: options?.height,
   });
+  const payloadPath = path.join(os.tmpdir(), `autougc-render-${videoId}.json`);
+  await fs.promises.writeFile(payloadPath, payload);
 
   return new Promise((resolve, reject) => {
-    const child = spawn("node", [scriptPath, payload], {
+    const finish = () => {
+      void fs.promises.unlink(payloadPath).catch(() => undefined);
+    };
+    const child = spawn("node", [scriptPath, payloadPath], {
       cwd: process.cwd(),
       env: process.env,
       stdio: ["ignore", "pipe", "pipe"],
@@ -48,7 +58,8 @@ export async function renderUgcVideo(
     });
 
     child.on("close", (code) => {
-      if (code === 0) {
+      finish();
+      if (code === 0 && fs.existsSync(outputPath)) {
         try {
           const lines = stdout.trim().split("\n");
           const lastLine = lines[lines.length - 1];
@@ -64,34 +75,42 @@ export async function renderUgcVideo(
             }
           }
         } catch {
-          if (fs.existsSync(outputPath)) {
-            resolve({
-              outputPath,
-              publicUrl: `/renders/${videoId}.mp4`,
-              durationSeconds: Number((framesToRender / 30).toFixed(1)),
-            });
-            return;
-          }
+          resolve({
+            outputPath,
+            publicUrl: `/renders/${videoId}.mp4`,
+            durationSeconds: Number((framesToRender / 30).toFixed(1)),
+          });
+          return;
         }
       }
 
-      if (fs.existsSync(outputPath)) {
-        resolve({
-          outputPath,
-          publicUrl: `/renders/${videoId}.mp4`,
-          durationSeconds: Number((framesToRender / 30).toFixed(1)),
-        });
-      } else {
-        reject(
-          new Error(
-            `Render process exited with code ${code}: ${stderr || stdout || "Unknown error"}`
-          )
-        );
-      }
+      reject(
+        new Error(
+          `Render process exited with code ${code}: ${publicRenderError(stderr || stdout || "Unknown error")}`
+        )
+      );
     });
 
     child.on("error", (err) => {
+      finish();
       reject(err);
     });
+  });
+}
+
+function publicRenderError(text: string): string {
+  return text.replace(/https?:\/\/\S+/g, "[storage-url]").slice(0, 500);
+}
+
+export async function renderReactionVideo(
+  videoId: string,
+  inputProps: ReactionCompositionProps,
+  options: { durationInFrames: number; width: number; height: number },
+): Promise<RenderResult> {
+  return renderUgcVideo(videoId, inputProps as unknown as UgcAdCompositionProps, {
+    durationInFrames: options.durationInFrames,
+    compositionId: "ReactionOverlay",
+    width: options.width,
+    height: options.height,
   });
 }

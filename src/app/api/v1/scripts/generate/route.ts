@@ -143,6 +143,7 @@ export async function POST(request: NextRequest) {
       success: true,
       data: {
         scripts: responseScripts,
+        source: result.source,
       },
       meta: {
         timestamp: new Date().toISOString(),

@@ -11,7 +11,7 @@ interface CallToActionStickerProps {
 export const CallToActionSticker: React.FC<CallToActionStickerProps> = ({
   ctaText,
   brandName,
-  brandColor = "#D95D39",
+  brandColor = "#C24E32",
   totalDurationSeconds = 15,
 }) => {
   const frame = useCurrentFrame();

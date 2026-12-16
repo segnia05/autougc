@@ -8,12 +8,12 @@ import { db } from "../src/db/client";
 describe("Step 10: Performance Analytics (/analytics) Verification", () => {
   let testOrgId: string;
   let testProjectId: string;
-  let testTiktokAccount: any;
-  let testInstagramAccount: any;
-  let testVideo1: any;
-  let testVideo2: any;
-  let testPost1: any;
-  let testPost2: any;
+  let testTiktokAccount: { id: string } = { id: "" };
+  let testInstagramAccount: { id: string } = { id: "" };
+  let testVideo1: { id: string; scriptId: string } = { id: "", scriptId: "" };
+  let testVideo2: { id: string; scriptId: string } = { id: "", scriptId: "" };
+  let testPost1: { id: string } = { id: "" };
+  let testPost2: { id: string } = { id: "" };
 
   before(async () => {
     // 1. Retrieve organization and user

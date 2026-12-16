@@ -78,7 +78,7 @@ export const ProductDemoOverlay: React.FC<ProductDemoOverlayProps> = ({
             fontWeight: 800,
             textTransform: "uppercase",
             letterSpacing: "0.1em",
-            color: "#D95D39",
+            color: "#C24E32",
           }}
         >
           LIVE DEMO · {brandName}

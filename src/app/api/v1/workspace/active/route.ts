@@ -1,69 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthContext } from "@/lib/auth/getAuthContext";
 import { prisma } from "@/db/client";
+import { commercialProfile, weeklyRemaining } from "@/lib/billing/commercialLedger";
 
 export async function GET(req: NextRequest) {
   try {
     const authCtx = await getAuthContext(req);
-
     if (!authCtx) {
-      // Check if dev or local cookie exists
-      const onboardedCookie = req.cookies.get("autougc_onboarded")?.value;
-      const brandCookie = req.cookies.get("autougc_brand_name")?.value;
-
-      if (onboardedCookie === "true" || brandCookie) {
-        try {
-          const project = await prisma.project.findFirst({
-            where: brandCookie
-              ? { brandName: { equals: brandCookie, mode: "insensitive" } }
-              : undefined,
-            orderBy: { createdAt: "desc" },
-            include: {
-              organization: {
-                include: { subscription: true },
-              },
-              assets: { where: { assetType: "image" }, take: 1 },
-              campaigns: { take: 1 },
-            },
-          });
-
-          if (project) {
-            return NextResponse.json({
-              onboarded: true,
-              brandName: project.brandName,
-              targetUrl: project.targetUrl,
-              targetAudience: project.targetAudience || "Students and creators",
-              competitors: project.competitors || [],
-              whatItDoes: project.whatItDoes || project.summary || "",
-              summary: project.summary || "",
-              founderName: "Founder",
-              goal: project.primaryGoal || `Sell more ${project.brandName} plans`,
-              screenshotUrl: project.screenshotUrl || project.assets[0]?.url || "",
-              credits: project.organization.subscription?.creditsRemaining ?? 0,
-              planTier: project.organization.subscription?.planTier ?? "free",
-              projectId: project.id,
-              campaignId: project.campaigns[0]?.id,
-            });
-          }
-        } catch {
-          // Fallback to cookie
-        }
-
-        if (brandCookie) {
-          return NextResponse.json({
-            onboarded: true,
-            brandName: brandCookie,
-            founderName: "Founder",
-            credits: 0,
-            planTier: "free",
-            goal: `Scale paid customer acquisition for ${brandCookie}`,
-            screenshotUrl: "",
-            targetAudience: "Target audience",
-            competitors: [],
-          });
-        }
-      }
-
       return NextResponse.json({ onboarded: false }, { status: 401 });
     }
 
@@ -89,6 +32,15 @@ export async function GET(req: NextRequest) {
     });
 
     const latestProject = organization?.projects[0];
+    const profile = await commercialProfile(authCtx.orgId);
+    const weekly = profile.allowance > 0 ? await weeklyRemaining(authCtx.orgId) : null;
+    const credits = weekly ? weekly.remaining : organization?.subscription?.creditsRemaining ?? 0;
+    const planTier = profile.monthlyActive ? "monthly" : profile.launch ? "lifetime" : organization?.subscription?.planTier ?? "free";
+    const packs = await prisma.commercialEntitlement.findMany({
+      where: { organizationId: authCtx.orgId, kind: "content_pack", status: "active" },
+      select: { batch: { select: { title: true } } },
+    });
+    const packTitles = packs.map((pack) => pack.batch?.title).filter((title): title is string => Boolean(title));
 
     if (!latestProject) {
       return NextResponse.json({
@@ -96,25 +48,30 @@ export async function GET(req: NextRequest) {
         userId: authCtx.userId,
         email: authCtx.email,
         fullName: authCtx.fullName,
+        credits,
+        planTier,
+        weeklyAllowance: weekly?.allowance ?? 0,
+        packTitles,
       });
     }
 
     const screenshotUrl = latestProject.screenshotUrl || latestProject.assets[0]?.url || "";
-    const primaryGoal = latestProject.primaryGoal || `Sell more ${latestProject.brandName} plans to people who want ${latestProject.summary || "results"}`;
 
     return NextResponse.json({
       onboarded: true,
       brandName: latestProject.brandName,
       targetUrl: latestProject.targetUrl,
-      targetAudience: latestProject.targetAudience || "Target customers and writers",
+      targetAudience: latestProject.targetAudience || "",
       competitors: latestProject.competitors || [],
       whatItDoes: latestProject.whatItDoes || latestProject.summary || "",
       summary: latestProject.summary || "",
-      founderName: authCtx.fullName?.split(" ")[0] || "Founder",
-      goal: primaryGoal,
+      founderName: authCtx.fullName?.split(" ")[0] || "",
+      goal: latestProject.primaryGoal || "",
       screenshotUrl,
-      credits: organization?.subscription?.creditsRemaining ?? 0,
-      planTier: organization?.subscription?.planTier ?? "free",
+      credits,
+      planTier,
+      weeklyAllowance: weekly?.allowance ?? 0,
+      packTitles,
       projectId: latestProject.id,
       campaignId: latestProject.campaigns[0]?.id,
     });
@@ -129,18 +86,10 @@ export async function GET(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     const authCtx = await getAuthContext(req);
-    let orgId: string | null = authCtx?.orgId || req.headers.get("x-organization-id");
-
-    if (!orgId) {
-      const latestOrg = await prisma.organization.findFirst({
-        orderBy: { createdAt: "desc" },
-      });
-      orgId = latestOrg?.id ?? null;
-    }
-
-    if (!orgId) {
+    if (!authCtx) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
+    const orgId = authCtx.orgId;
 
     const body = await req.json();
     const {

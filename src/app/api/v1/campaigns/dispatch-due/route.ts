@@ -1,40 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
 import { processScheduledPostsOnce } from "@/workers/socialPublisher";
 import { checkAndDispatchPrePublishApprovals } from "@/lib/email/approvalEmailDispatcher";
-import { getAuthContext } from "@/lib/auth/getAuthContext";
+import { secretsMatch } from "@/lib/security/secretCompare";
 
 /**
- * Endpoint to trigger Just-In-Time generation and dispatch for all due scheduled posts,
- * and dispatch 1-hour pre-publish approval notification emails to founders.
- * Can be triggered via cron or manually from the dashboard.
+ * Cron entry for due posts and pre-publish approval email.
+ * A shared CRON_SECRET is required in every environment. Browser sessions cannot run it.
  */
 export async function POST(request: NextRequest) {
+  const configuredSecret = process.env.CRON_SECRET;
+  const providedSecret = request.headers.get("x-cron-secret");
+
+  if (!secretsMatch(providedSecret, configuredSecret)) {
+    return NextResponse.json(
+      { success: false, error: { code: "UNAUTHORIZED", message: "A valid cron secret is required." } },
+      { status: 401 }
+    );
+  }
+
   try {
-    const authContext = await getAuthContext(request);
-    // Allow cron or authenticated user
-    const cronSecret = request.headers.get("x-cron-secret");
-    if (!authContext && cronSecret !== process.env.CRON_SECRET && process.env.NODE_ENV === "production") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // 1. Dispatch 1-hour pre-publish approval emails to founders
     const approvalNotifications = await checkAndDispatchPrePublishApprovals();
-
-    // 2. Process and publish due posts
     const result = await processScheduledPostsOnce();
 
     return NextResponse.json({
       success: true,
-      message: `JIT worker run complete. Notified: ${approvalNotifications.notifiedCount}, Processed: ${result.processedCount}, Published: ${result.successCount}, Retrying: ${result.failureCount}`,
       approvalsDispatched: approvalNotifications.notifiedCount,
       data: result,
     });
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "JIT worker failure";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+  } catch (error) {
+    console.error("Dispatch worker failed", error);
+    return NextResponse.json(
+      { success: false, error: { code: "DISPATCH_FAILED", message: "The publisher could not finish this run." } },
+      { status: 500 }
+    );
   }
-}
-
-export async function GET(request: NextRequest) {
-  return POST(request);
 }

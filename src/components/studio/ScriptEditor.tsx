@@ -48,19 +48,19 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
   const totalWords = (hookText + " " + bodyText + " " + ctaText).trim().split(/\s+/).filter(Boolean).length;
 
   return (
-    <div className="flex flex-col gap-5 p-6 rounded-3xl bg-white border border-[#E5E0D8] shadow-2xs text-[#18181B]">
-      <div className="flex items-center justify-between border-b border-[#EFECE6] pb-3">
+    <div className="flex flex-col gap-5 p-6 rounded-3xl bg-white border border-[#E7E7E4] shadow-2xs text-[#171717]">
+      <div className="flex items-center justify-between border-b border-[#E7E7E4] pb-3">
         <div className="flex items-center gap-2">
-          <MessageSquareQuote className="h-4 w-4 text-[#D95D39]" aria-hidden="true" />
-          <h3 className="text-sm font-semibold text-[#18181B]">
+          <MessageSquareQuote className="h-4 w-4 text-[#6D5CE7]" aria-hidden="true" />
+          <h3 className="text-sm font-semibold text-[#171717]">
             Script Copy & Kinetic Pacing
           </h3>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full bg-[#FFF2ED] text-[#D95D39]">
+          <span className="text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full bg-[#F0EEFF] text-[#6D5CE7]">
             {totalWords} words
           </span>
-          <span className="text-xs font-mono text-[#8E8B85]">
+          <span className="text-xs font-mono text-[#737373]">
             ~{estimatedDuration.toFixed(1)}s
           </span>
         </div>
@@ -69,8 +69,8 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
       {/* Quick Viral Hook Presets */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-[11px] font-semibold text-[#52525B] flex items-center gap-1">
-            <Sparkles className="h-3 w-3 text-[#D95D39]" aria-hidden="true" /> One-Click Hook Templates:
+          <span className="text-[11px] font-semibold text-[#737373] flex items-center gap-1">
+            <Sparkles className="h-3 w-3 text-[#6D5CE7]" aria-hidden="true" /> One-Click Hook Templates:
           </span>
         </div>
         <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label="One-Click Hook Templates">
@@ -79,7 +79,7 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
               key={preset.name}
               type="button"
               onClick={() => onHookChange(preset.hook)}
-              className="text-[11px] px-3 py-1 rounded-full bg-[#FAF8F5] border border-[#E5E0D8] hover:bg-[#FFF2ED] hover:border-[#D95D39] text-[#18181B] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D95D39]"
+              className="text-[11px] px-3 py-1 rounded-full bg-[#F7F7F5] border border-[#E7E7E4] hover:bg-[#F0EEFF] hover:border-[#6D5CE7] text-[#171717] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D5CE7]"
             >
               {preset.name}
             </button>
@@ -90,11 +90,11 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
       {/* Hook Section (0-3s) */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between text-xs">
-          <label htmlFor="script-hook-input" className="font-bold text-[#D95D39] uppercase tracking-wider text-[11px] flex items-center gap-1">
+          <label htmlFor="script-hook-input" className="font-bold text-[#6D5CE7] uppercase tracking-wider text-[11px] flex items-center gap-1">
             <Zap className="h-3 w-3" aria-hidden="true" />
             Hook (0–3s scroll stop)
           </label>
-          <span className="text-[11px] text-[#8E8B85]">First 3-second thumb stopper</span>
+          <span className="text-[11px] text-[#737373]">First 3-second thumb stopper</span>
         </div>
         <textarea
           id="script-hook-input"
@@ -102,7 +102,7 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
           onChange={(e) => onHookChange(e.target.value)}
           rows={2}
           aria-label="Hook (0–3s scroll stop) First 3-second thumb stopper"
-          className="w-full p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#E5E0D8] text-sm text-[#18181B] focus:border-[#D95D39] focus:bg-white focus:ring-1 focus:ring-[#D95D39]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D95D39] outline-none resize-none transition-all leading-snug font-medium"
+          className="w-full p-3.5 rounded-2xl bg-[#F7F7F5] border border-[#E7E7E4] text-sm text-[#171717] focus:border-[#6D5CE7] focus:bg-white focus:ring-1 focus:ring-[#6D5CE7]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D5CE7] outline-none resize-none transition-all leading-snug font-medium"
           placeholder="Stop doing X in 2026..."
         />
       </div>
@@ -110,10 +110,10 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
       {/* Body Section (3-11s) */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between text-xs">
-          <label htmlFor="script-body-input" className="font-bold text-[#52525B] uppercase tracking-wider text-[11px]">
+          <label htmlFor="script-body-input" className="font-bold text-[#737373] uppercase tracking-wider text-[11px]">
             Body (problem & mechanism)
           </label>
-          <span className="text-[11px] text-[#8E8B85]">Problem, Demo & Solution</span>
+          <span className="text-[11px] text-[#737373]">Problem, Demo & Solution</span>
         </div>
         <textarea
           id="script-body-input"
@@ -121,7 +121,7 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
           onChange={(e) => onBodyChange(e.target.value)}
           rows={3}
           aria-label="Body (problem & mechanism) Problem, Demo and Solution"
-          className="w-full p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#E5E0D8] text-sm text-[#18181B] focus:border-[#D95D39] focus:bg-white focus:ring-1 focus:ring-[#D95D39]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D95D39] outline-none resize-none transition-all leading-snug font-medium"
+          className="w-full p-3.5 rounded-2xl bg-[#F7F7F5] border border-[#E7E7E4] text-sm text-[#171717] focus:border-[#6D5CE7] focus:bg-white focus:ring-1 focus:ring-[#6D5CE7]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D5CE7] outline-none resize-none transition-all leading-snug font-medium"
           placeholder="Here is why current solutions fail and how our tool automates it..."
         />
       </div>
@@ -129,10 +129,10 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
       {/* Call to Action Section (11-15s) */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between text-xs">
-          <label htmlFor="script-cta-input" className="font-bold text-[#52525B] uppercase tracking-wider text-[11px]">
+          <label htmlFor="script-cta-input" className="font-bold text-[#737373] uppercase tracking-wider text-[11px]">
             CTA (Call to Action)
           </label>
-          <span className="text-[11px] text-[#8E8B85]">Offer & Conversion Trigger</span>
+          <span className="text-[11px] text-[#737373]">Offer & Conversion Trigger</span>
         </div>
         <textarea
           id="script-cta-input"
@@ -140,7 +140,7 @@ export const ScriptEditor: React.FC<ScriptEditorProps> = ({
           onChange={(e) => onCtaChange(e.target.value)}
           rows={2}
           aria-label="CTA (Call to Action) Offer and Conversion Trigger"
-          className="w-full p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#E5E0D8] text-sm text-[#18181B] focus:border-[#D95D39] focus:bg-white focus:ring-1 focus:ring-[#D95D39]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D95D39] outline-none resize-none transition-all leading-snug font-medium"
+          className="w-full p-3.5 rounded-2xl bg-[#F7F7F5] border border-[#E7E7E4] text-sm text-[#171717] focus:border-[#6D5CE7] focus:bg-white focus:ring-1 focus:ring-[#6D5CE7]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D5CE7] outline-none resize-none transition-all leading-snug font-medium"
           placeholder="Click the link below and try it today..."
         />
       </div>

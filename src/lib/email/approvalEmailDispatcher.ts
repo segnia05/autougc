@@ -67,19 +67,19 @@ export async function dispatchApprovalNotification({ postId }: DispatchApprovalP
       <head>
         <meta charset="utf-8">
         <style>
-          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #FAF8F5; margin: 0; padding: 32px 16px; color: #18181B; }
+          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #F6F5F2; margin: 0; padding: 32px 16px; color: #18181B; }
           .container { max-width: 560px; margin: 0 auto; background: #FFFFFF; border-radius: 16px; border: 1px solid #E5E0D8; padding: 32px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); }
-          .badge { display: inline-block; background: #FFF9F6; color: #D95D39; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 10px; border-radius: 999px; margin-bottom: 16px; border: 1px solid #F5E2DA; }
+          .badge { display: inline-block; background: #FFF9F6; color: #C24E32; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 10px; border-radius: 999px; margin-bottom: 16px; border: 1px solid #F5E2DA; }
           h1 { font-size: 24px; font-weight: 800; color: #18181B; margin: 0 0 12px 0; letter-spacing: -0.02em; }
           p { font-size: 15px; line-height: 1.6; color: #52525B; margin: 0 0 20px 0; }
-          .video-card { background: #FAF8F5; border-radius: 14px; border: 1px solid #E5E0D8; padding: 20px; margin-bottom: 24px; text-align: center; }
-          .video-thumb { width: 100%; max-width: 220px; height: auto; border-radius: 12px; border: 2px solid #D95D39; margin: 0 auto 14px; display: block; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+          .video-card { background: #F6F5F2; border-radius: 14px; border: 1px solid #E5E0D8; padding: 20px; margin-bottom: 24px; text-align: center; }
+          .video-thumb { width: 100%; max-width: 220px; height: auto; border-radius: 12px; border: 2px solid #C24E32; margin: 0 auto 14px; display: block; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
           .caption-text { font-size: 14px; font-style: italic; color: #18181B; line-height: 1.5; margin-bottom: 12px; text-align: left; background: #FFFFFF; padding: 12px; border-radius: 10px; border: 1px solid #E5E0D8; }
           .meta-row { font-size: 13px; color: #52525B; text-align: left; }
           .meta-row strong { color: #18181B; }
           .btn-primary { display: block; text-align: center; background: #18181B; color: #FFFFFF !important; font-weight: 700; font-size: 15px; text-decoration: none; padding: 14px 24px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(24,24,27,0.15); }
-          .btn-secondary { display: block; text-align: center; background: #FAF8F5; color: #18181B !important; font-weight: 600; font-size: 14px; text-decoration: none; padding: 12px 24px; border-radius: 12px; border: 1px solid #E5E0D8; }
-          .footer { font-size: 12px; color: #8E8B85; text-align: center; margin-top: 24px; line-height: 1.5; }
+          .btn-secondary { display: block; text-align: center; background: #F6F5F2; color: #18181B !important; font-weight: 600; font-size: 14px; text-decoration: none; padding: 12px 24px; border-radius: 12px; border: 1px solid #E5E0D8; }
+          .footer { font-size: 12px; color: #6F6A64; text-align: center; margin-top: 24px; line-height: 1.5; }
         </style>
       </head>
       <body>

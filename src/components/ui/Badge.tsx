@@ -1,79 +1,66 @@
-import React from "react";
-import { cn } from "@/lib/utils";
+/**
+ * Badge Component
+ * 
+ * Small status indicators and labels
+ * - access: Library access states (included, locked, pack)
+ * - status: Processing states (pending, success, error)
+ * - plan: Membership types
+ */
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: "default" | "amber" | "emerald" | "rose" | "neutral" | "outline";
-  size?: "sm" | "md";
-  pulse?: boolean;
+import { HTMLAttributes, forwardRef } from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils/cn";
+
+const badgeVariants = cva(
+  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-caption font-medium transition-base",
+  {
+    variants: {
+      variant: {
+        // Access badges
+        included: "bg-success-light text-success-dark border border-success",
+        locked: "bg-surface-subtle text-text-secondary border border-border-default",
+        pack: "bg-info-light text-info-dark border border-info",
+        
+        // Status badges
+        success: "bg-success-light text-success-dark border border-success",
+        warning: "bg-warning-light text-warning-dark border border-warning",
+        error: "bg-error-light text-error-dark border border-error",
+        info: "bg-info-light text-info-dark border border-info",
+        pending: "bg-surface-subtle text-text-secondary border border-border-default",
+        
+        // Plan badges
+        lifetime: "bg-brand-primary text-white",
+        monthly: "bg-info text-white",
+        
+        // Default
+        default: "bg-surface-subtle text-text-primary border border-border-default",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+);
+
+export interface BadgeProps
+  extends HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof badgeVariants> {
+  icon?: React.ReactNode;
 }
 
-export function Badge({
-  className,
-  variant = "default",
-  size = "md",
-  pulse = false,
-  children,
-  ...props
-}: BadgeProps) {
-  const variantStyles = {
-    default:
-      "bg-[#FAF8F5] text-[#18181B] border-[#E5E0D8]",
-    amber:
-      "bg-[#FDF4E7] text-[#925B00] border-[#E8D4B0]",
-    emerald:
-      "bg-emerald-50 text-emerald-800 border-emerald-200",
-    rose:
-      "bg-[#FDECEC] text-[#9A2626] border-[#F1C2C2]",
-    neutral:
-      "bg-[#FAF8F5] text-[#52525B] border-[#E5E0D8]",
-    outline:
-      "bg-transparent text-[#52525B] border-[#E5E0D8]",
-  };
+export const Badge = forwardRef<HTMLDivElement, BadgeProps>(
+  ({ className, variant, icon, children, ...props }, ref) => {
+    return (
+      <div
+        ref={ref}
+        className={cn(badgeVariants({ variant }), className)}
+        {...props}
+      >
+        {icon && <span className="flex-shrink-0">{icon}</span>}
+        {children}
+      </div>
+    );
+  }
+);
 
-  const sizeStyles = {
-    sm: "px-2 py-0.5 text-[11px] gap-1",
-    md: "px-2.5 py-1 text-xs gap-1.5",
-  };
-
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center font-medium rounded-full border select-none",
-        variantStyles[variant],
-        sizeStyles[size],
-        className
-      )}
-      {...props}
-    >
-      {pulse && (
-        <span className="relative flex h-2 w-2">
-          <span
-            className={cn(
-              "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75",
-              variant === "emerald"
-                ? "bg-emerald-500"
-                : variant === "amber"
-                ? "bg-amber-500"
-                : variant === "rose"
-                ? "bg-rose-500"
-                : "bg-[#D95D39]"
-            )}
-          />
-          <span
-            className={cn(
-              "relative inline-flex rounded-full h-2 w-2",
-              variant === "emerald"
-                ? "bg-emerald-500"
-                : variant === "amber"
-                ? "bg-amber-600"
-                : variant === "rose"
-                ? "bg-rose-600"
-                : "bg-[#D95D39]"
-            )}
-          />
-        </span>
-      )}
-      {children}
-    </span>
-  );
-}
+Badge.displayName = "Badge";

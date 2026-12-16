@@ -16,30 +16,26 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/db/client";
 import { getAuthContext } from "@/lib/auth/getAuthContext";
-import { checkRateLimit, createRateLimitResponse } from "@/lib/security/rateLimit";
+import { checkRateLimit, rateLimitResponse } from "@/lib/ratelimit/middleware";
+import { socialPublishSchema } from "@/lib/validation/schemas";
+import { validateRequest, validationErrorResponse } from "@/lib/validation/middleware";
+import { CacheInvalidation } from "@/lib/cache/redis";
 import { UsageLedgerService } from "@/lib/services/UsageLedgerService";
 import { EntitlementService } from "@/lib/services/EntitlementService";
 import { getValidAccessToken } from "@/lib/social/tokenManager";
 import { publishToTikTok, isValidTikTokVideoUrl } from "@/lib/social/tiktok";
+import { publishToInstagram, isValidInstagramVideoUrl } from "@/lib/social/instagram";
 import { UsageReservationStatus } from "@prisma/client";
-
-const PublishRequestSchema = z.object({
-  videoId: z.string().uuid("Invalid video ID"),
-  socialAccountId: z.string().uuid("Invalid social account ID"),
-  caption: z
-    .string()
-    .min(1, "Caption cannot be empty")
-    .max(2200, "Caption exceeds 2200 character limit"),
-  disableDuet: z.boolean().optional(),
-  disableComment: z.boolean().optional(),
-  disableStitch: z.boolean().optional(),
-});
-
-type PublishRequest = z.infer<typeof PublishRequestSchema>;
 
 export async function POST(request: NextRequest) {
   try {
-    // 1. Authenticate user
+    // 1. Rate limiting (10 publishes per hour per user)
+    const rateLimitResult = await checkRateLimit(request, 'socialPublish');
+    if (!rateLimitResult.success) {
+      return rateLimitResponse(rateLimitResult);
+    }
+
+    // 2. Authenticate user
     const authContext = await getAuthContext(request);
     if (!authContext) {
       return NextResponse.json(
@@ -56,34 +52,14 @@ export async function POST(request: NextRequest) {
 
     const orgId = authContext.orgId;
 
-    // 2. Rate limiting (10 publishes per hour per org)
-    const publishLimit = checkRateLimit(`publish:${orgId}`, {
-      limit: 10,
-      windowSeconds: 3600,
-    });
-    if (!publishLimit.success) {
-      return createRateLimitResponse(publishLimit);
+    // 3. Validate request body
+    const validation = await validateRequest(request, socialPublishSchema);
+    if (!validation.success) {
+      return validationErrorResponse(validation.errors!);
     }
 
-    // 3. Parse and validate request
-    const body = await request.json();
-    const parsed = PublishRequestSchema.safeParse(body);
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: {
-            code: "VALIDATION_ERROR",
-            message: "Invalid request parameters",
-            details: parsed.error.format(),
-          },
-        },
-        { status: 400 }
-      );
-    }
-
-    const { videoId, socialAccountId, caption, disableDuet, disableComment, disableStitch } = parsed.data;
+    const parsed = validation.data!;
+    const { videoId, platform, caption, videoUrl } = parsed;
 
     // 4. Validate video belongs to organization and is ready
     const video = await prisma.video.findFirst({
@@ -155,18 +131,48 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 7. Check if platform is supported (Phase 8A: TikTok only)
-    if (socialAccount.platform !== "tiktok") {
+    // 7. Check if platform is supported (Phase 8A/8B: TikTok + Instagram)
+    if (socialAccount.platform !== "tiktok" && socialAccount.platform !== "instagram") {
       return NextResponse.json(
         {
           success: false,
           error: {
             code: "PLATFORM_NOT_SUPPORTED",
-            message: `Publishing to ${socialAccount.platform} is not yet supported. Currently supports: TikTok.`,
+            message: `Publishing to ${socialAccount.platform} is not yet supported. Currently supports: TikTok, Instagram.`,
           },
         },
         { status: 400 }
       );
+    }
+
+    // 7b. Instagram-specific validation
+    if (socialAccount.platform === "instagram") {
+      if (!socialAccount.platformUserId) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: {
+              code: "ACCOUNT_NOT_CONFIGURED",
+              message: "Instagram Business Account ID not found. Please reconnect your account.",
+            },
+          },
+          { status: 400 }
+        );
+      }
+
+      // Instagram requires public HTTPS URLs
+      if (!isValidInstagramVideoUrl(video.videoUrl)) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: {
+              code: "VIDEO_NOT_PUBLIC",
+              message: "Video must be publicly accessible via HTTPS to publish to Instagram.",
+            },
+          },
+          { status: 400 }
+        );
+      }
     }
 
     // 8. Check organization has active plan
@@ -304,15 +310,40 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 11. Publish to TikTok
-    const publishResult = await publishToTikTok({
-      accessToken: tokenResult.accessToken,
-      videoUrl: video.videoUrl,
-      caption,
-      disableDuet,
-      disableComment,
-      disableStitch,
-    });
+    // 11. Publish to platform (TikTok or Instagram)
+    let publishResult: any;
+    let platformPostId: string | null = null;
+    let postUrl: string | null = null;
+    let publishStatus: "processing" | "published" = "processing";
+
+    if (socialAccount.platform === "tiktok") {
+      publishResult = await publishToTikTok({
+        accessToken: tokenResult.accessToken,
+        videoUrl: video.videoUrl,
+        caption,
+        disableDuet,
+        disableComment,
+        disableStitch,
+      });
+
+      if (publishResult.success) {
+        platformPostId = publishResult.publishId || null;
+        publishStatus = "processing"; // TikTok processes async
+      }
+    } else if (socialAccount.platform === "instagram") {
+      publishResult = await publishToInstagram({
+        accessToken: tokenResult.accessToken,
+        igUserId: socialAccount.platformUserId,
+        videoUrl: video.videoUrl,
+        caption,
+      });
+
+      if (publishResult.success) {
+        platformPostId = publishResult.mediaId || null;
+        postUrl = publishResult.permalink || null;
+        publishStatus = "published"; // Instagram publishes synchronously
+      }
+    }
 
     if (!publishResult.success) {
       // Publish failed - release reservation if we created it
@@ -325,7 +356,7 @@ export async function POST(request: NextRequest) {
           success: false,
           error: {
             code: publishResult.error?.code || "PUBLISH_FAILED",
-            message: publishResult.error?.userMessage || "Failed to publish to TikTok",
+            message: publishResult.error?.userMessage || `Failed to publish to ${socialAccount.platform}`,
           },
         },
         { status: 500 }
@@ -340,8 +371,9 @@ export async function POST(request: NextRequest) {
         socialAccountId: socialAccount.id,
         caption,
         scheduledFor: new Date(), // Immediate publish
-        publishStatus: "processing", // TikTok processes async
-        platformPostId: publishResult.publishId || null,
+        publishStatus,
+        platformPostId,
+        postUrl,
         requireApproval: false,
         approvalStatus: "none",
       },
@@ -355,7 +387,10 @@ export async function POST(request: NextRequest) {
     // 14. Get updated allowance info
     const allowanceInfo = await EntitlementService.getWeeklyAllowance(orgId, "UTC");
 
-    // 15. Return success
+    // 15. Invalidate cached data (dashboard, allowance, publish history)
+    await CacheInvalidation.onPublish(orgId);
+
+    // 16. Return success
     return NextResponse.json(
       {
         success: true,

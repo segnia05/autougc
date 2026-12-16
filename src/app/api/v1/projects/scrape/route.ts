@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { scrapeUrl } from "@/lib/scraper/extractor";
 import { analyzeBrandIntelligence } from "@/lib/ai/brandAnalyzer";
-import { db } from "@/db/client";
 import { checkRateLimit, getClientIdentifier, createRateLimitResponse } from "@/lib/security/rateLimit";
 import { validateCsrfOrigin } from "@/lib/security/csrf";
 import { datadog } from "@/lib/observability/datadog";
@@ -13,6 +12,7 @@ import { logger } from "@/lib/observability/logger";
 const ScrapeRequestSchema = z.object({
   url: z.string().url("A valid URL is required (e.g. https://yourbrand.com)"),
   organizationId: z.string().min(1).optional(),
+  purpose: z.enum(["overlay", "full"]).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -53,70 +53,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { url, organizationId } = parsed.data;
+    const { url, purpose } = parsed.data;
+    const overlayOnly = purpose === "overlay";
+    const scrapedData = await scrapeUrl(url, { brief: overlayOnly });
 
-    // Execute scraping engine
-    const scrapedData = await scrapeUrl(url);
-
-    // Synthesize deep market positioning & competitor intelligence via Gemini 2.5 Flash
-    const intelligence = await analyzeBrandIntelligence({
-      brandName: scrapedData.brandName,
-      url,
-      pageTitle: scrapedData.pageTitle,
-      summary: scrapedData.summary,
-      headings: scrapedData.headings,
-      bodySnippet: scrapedData.bodySnippet,
-    });
-
-    // If an organizationId is provided and valid, persist project in PostgreSQL
-    let persistedProjectId: string | undefined;
-
-    if (organizationId) {
-      try {
-        const orgExists = await db.organization.findUnique({
-          where: { id: organizationId },
+    const intelligence = overlayOnly
+      ? null
+      : await analyzeBrandIntelligence({
+          brandName: scrapedData.brandName,
+          url,
+          pageTitle: scrapedData.pageTitle,
+          summary: scrapedData.summary,
+          headings: scrapedData.headings,
+          bodySnippet: scrapedData.bodySnippet,
         });
-
-        if (orgExists) {
-          // Get default admin or org user
-          const member = await db.organizationMember.findFirst({
-            where: { organizationId },
-          });
-
-          if (member) {
-            const project = await db.project.create({
-              data: {
-                organizationId,
-                createdByUserId: member.userId,
-                name: scrapedData.pageTitle.slice(0, 200),
-                targetUrl: url,
-                brandName: scrapedData.brandName,
-                brandLogoUrl: scrapedData.assets.find((a) => a.type === "logo")?.url,
-                primaryColor: scrapedData.brandColors.primary,
-                accentColor: scrapedData.brandColors.accent,
-                summary: scrapedData.summary.slice(0, 1000),
-              },
-            });
-            persistedProjectId = project.id;
-
-            // Batch insert scraped assets
-            if (scrapedData.assets.length > 0) {
-              await db.scrapedAsset.createMany({
-                data: scrapedData.assets.map((asset) => ({
-                  projectId: project.id,
-                  assetType: asset.type,
-                  url: asset.url,
-                  metadata: { aspectRatio: asset.aspectRatio },
-                })),
-              });
-            }
-          }
-        }
-      } catch (dbErr) {
-        // Log database failure but don't crash preview response
-        console.warn("Project persistence bypassed:", dbErr);
-      }
-    }
 
     const durationMs = Date.now() - startTime;
 
@@ -139,20 +89,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       data: {
-        projectId: persistedProjectId || `preview_${Math.random().toString(36).substring(2, 10)}`,
-        brandName: intelligence.brandName || scrapedData.brandName,
+        projectId: null,
+        brandName: intelligence?.brandName || scrapedData.brandName,
         pageTitle: scrapedData.pageTitle,
         summary: scrapedData.summary,
         headings: scrapedData.headings,
         brandColors: scrapedData.brandColors,
         assets: scrapedData.assets,
         screenshotUrl: scrapedData.screenshotUrl,
-        targetAudience: intelligence.targetAudience,
-        valueProposition: intelligence.coreUsp || scrapedData.summary,
-        whatItDoes: intelligence.whatItDoes,
-        primaryGoal: intelligence.primaryGoal,
-        category: intelligence.category,
-        competitors: intelligence.competitors,
+        targetAudience: intelligence?.targetAudience,
+        valueProposition: intelligence?.coreUsp || scrapedData.summary,
+        whatItDoes: intelligence?.whatItDoes,
+        primaryGoal: intelligence?.primaryGoal,
+        category: intelligence?.category,
+        competitors: intelligence?.competitors,
       },
       meta: {
         timestamp: new Date().toISOString(),

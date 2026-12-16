@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { secretsMatch } from "@/lib/security/secretCompare";
 import {
   releaseRegistry,
   evaluateCanaryHealth,
@@ -9,19 +10,12 @@ import { logger } from "@/lib/observability/logger";
 
 function isAuthorizedDevOpsRequest(req: NextRequest): boolean {
   const authHeader = req.headers.get("authorization");
-  const configuredSecret = process.env.DEVOPS_ROLLBACK_API_KEY || "sec_devops_CHANGE_ME_KEY";
-
-  // Allow in test/development or if valid Bearer token matches
-  if (process.env.NODE_ENV === "test" || process.env.NODE_ENV === "development" || !process.env.NODE_ENV) {
-    return true;
-  }
-
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  const configuredSecret = process.env.DEVOPS_ROLLBACK_API_KEY?.trim();
+  if (!configuredSecret || !authHeader?.startsWith("Bearer ")) {
     return false;
   }
-
   const token = authHeader.replace("Bearer ", "").trim();
-  return token === configuredSecret;
+  return secretsMatch(token, configuredSecret);
 }
 
 export async function GET(req: NextRequest) {

@@ -26,9 +26,13 @@ kubectl rollout status deployment/autougc-deployment -n "${NAMESPACE}" --timeout
 # Step 3: Record Immutable Rollback Audit Record
 echo "✍️ [Step 3/3] Emitting Rollback Audit Signature..."
 ROLLBACK_URL="http://localhost:3000/api/v1/devops/rollback"
+if [ -z "${DEVOPS_ROLLBACK_API_KEY:-}" ]; then
+  echo "DEVOPS_ROLLBACK_API_KEY is required."
+  exit 1
+fi
 curl -s -X POST "${ROLLBACK_URL}" \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer ${DEVOPS_ROLLBACK_API_KEY:-sec_devops_CHANGE_ME_KEY}" \
+  -H "Authorization: Bearer ${DEVOPS_ROLLBACK_API_KEY}" \
   -d "{\"action\":\"rollback\",\"environment\":\"${ENVIRONMENT}\",\"reason\":\"${REASON}\",\"triggeredBy\":\"cli-rollback-script\"}" \
   || echo "Warning: API audit endpoint unreachable, ensure audit is logged manually."
 

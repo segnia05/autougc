@@ -207,7 +207,7 @@ export function UpgradePaywallModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} maxWidth="xl">
-      <div className="p-6 md:p-8 space-y-7 bg-[#FAF8F5] text-[#18181B] rounded-3xl border border-[#E5E0D8] shadow-2xl">
+      <div className="p-6 md:p-8 space-y-7 bg-[#F7F7F5] text-[#171717] rounded-3xl border border-[#E7E7E4] shadow-2xl">
         {/* Header Section */}
         <div className="text-center space-y-2.5 max-w-2xl mx-auto">
           <div className="flex items-center justify-center gap-2">
@@ -215,10 +215,10 @@ export function UpgradePaywallModal({
               {headerInfo.badgeText}
             </span>
           </div>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-[#18181B] tracking-tight">
+          <h2 className="text-2xl md:text-3xl font-extrabold text-[#171717] tracking-tight">
             {headerInfo.title}
           </h2>
-          <p className="text-xs md:text-sm text-[#52525B] leading-relaxed">
+          <p className="text-xs md:text-sm text-[#737373] leading-relaxed">
             {headerInfo.description}
           </p>
         </div>
@@ -243,15 +243,15 @@ export function UpgradePaywallModal({
                 onClick={() => setSelectedPlan(plan.id)}
                 className={`relative flex flex-col justify-between p-5 rounded-2xl border transition-all cursor-pointer ${
                   plan.highlight
-                    ? "bg-white border-[#D95D39] shadow-md ring-2 ring-[#D95D39]/20"
+                    ? "bg-white border-[#6D5CE7] shadow-md ring-2 ring-[#6D5CE7]/20"
                     : isSelected
-                    ? "bg-white border-[#18181B] shadow-sm"
-                    : "bg-white/70 border-[#E5E0D8] hover:border-[#18181B]/40"
+                    ? "bg-white border-[#171717] shadow-sm"
+                    : "bg-white/70 border-[#E7E7E4] hover:border-[#171717]/40"
                 }`}
               >
                 {plan.popular && (
                   <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <span className="px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#D95D39] text-white shadow-xs flex items-center gap-1">
+                    <span className="px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#6D5CE7] text-white shadow-xs flex items-center gap-1">
                       <Sparkles className="w-3 h-3" />
                       Most Popular
                     </span>
@@ -260,9 +260,9 @@ export function UpgradePaywallModal({
 
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-base font-bold text-[#18181B]">{plan.name}</span>
+                    <span className="text-base font-bold text-[#171717]">{plan.name}</span>
                     {isCurrent && (
-                      <Badge variant="outline" className="text-[10px] border-[#E5E0D8] text-[#8E8B85]">
+                      <Badge variant="outline" className="text-[10px] border-[#E7E7E4] text-[#737373]">
                         Current Plan
                       </Badge>
                     )}
@@ -270,30 +270,30 @@ export function UpgradePaywallModal({
 
                   <div>
                     <div className="flex items-baseline gap-1">
-                      <span className="text-3xl font-extrabold text-[#18181B] tracking-tight">
+                      <span className="text-3xl font-extrabold text-[#171717] tracking-tight">
                         {plan.price}
                       </span>
-                      <span className="text-[#8E8B85] text-xs">{plan.billingPeriod}</span>
+                      <span className="text-[#737373] text-xs">{plan.billingPeriod}</span>
                     </div>
-                    <p className="text-xs text-[#D95D39] font-semibold mt-1">
+                    <p className="text-xs text-[#6D5CE7] font-semibold mt-1">
                       {plan.credits}
                     </p>
                   </div>
 
                   {/* Highlights Pill */}
-                  <div className="py-2 px-2.5 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] space-y-1 text-xs">
-                    <div className="flex items-center gap-2 text-[#52525B]">
-                      <Layers className="w-3.5 h-3.5 text-[#8E8B85] shrink-0" />
+                  <div className="py-2 px-2.5 rounded-xl bg-[#F7F7F5] border border-[#E7E7E4] space-y-1 text-xs">
+                    <div className="flex items-center gap-2 text-[#737373]">
+                      <Layers className="w-3.5 h-3.5 text-[#737373] shrink-0" />
                       <span className="text-[11px] font-medium">{plan.accounts}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-[#52525B]">
-                      <Users className="w-3.5 h-3.5 text-[#8E8B85] shrink-0" />
+                    <div className="flex items-center gap-2 text-[#737373]">
+                      <Users className="w-3.5 h-3.5 text-[#737373] shrink-0" />
                       <span className="text-[11px] font-medium">{plan.seats}</span>
                     </div>
                   </div>
 
                   {/* Features List */}
-                  <ul className="space-y-1.5 pt-1 text-xs text-[#52525B]">
+                  <ul className="space-y-1.5 pt-1 text-xs text-[#737373]">
                     {plan.features.slice(0, 5).map((feature, idx) => (
                       <li key={idx} className="flex items-start gap-1.5">
                         <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
@@ -303,7 +303,7 @@ export function UpgradePaywallModal({
                   </ul>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-[#EFECE6]">
+                <div className="pt-4 mt-4 border-t border-[#E7E7E4]">
                   <button
                     disabled={isCurrent || isLoading}
                     onClick={(e) => {
@@ -312,10 +312,10 @@ export function UpgradePaywallModal({
                     }}
                     className={`w-full py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all ${
                       isCurrent
-                        ? "bg-[#EFECE6] text-[#8E8B85] cursor-not-allowed"
+                        ? "bg-[#E7E7E4] text-[#737373] cursor-not-allowed"
                         : plan.highlight
-                        ? "bg-[#D95D39] text-white hover:bg-[#C24D2B] shadow-xs active:scale-95"
-                        : "bg-[#18181B] text-white hover:bg-black active:scale-95"
+                        ? "bg-[#6D5CE7] text-white hover:bg-[#C24D2B] shadow-xs active:scale-95"
+                        : "bg-[#171717] text-white hover:bg-black active:scale-95"
                     }`}
                   >
                     {isLoading ? (
@@ -336,7 +336,7 @@ export function UpgradePaywallModal({
         </div>
 
         {/* Footer Guarantee */}
-        <div className="pt-3 border-t border-[#E5E0D8] flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-[#8E8B85]">
+        <div className="pt-3 border-t border-[#E7E7E4] flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-[#737373]">
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
             <span>Secure Checkout & Instant Credit Allocation</span>

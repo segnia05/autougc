@@ -17,7 +17,7 @@ export interface GenerateScriptsInput {
 
 export async function generateViralScripts(
   input: GenerateScriptsInput
-): Promise<ViralScriptsResponse> {
+): Promise<ViralScriptsResponse & { source: "ai" | "template" }> {
   const apiKey = process.env.GEMINI_API_KEY;
 
   // 1. Production Google Gemini 2.5 Flash invocation
@@ -74,7 +74,7 @@ export async function generateViralScripts(
               cta: enforced.ctaText,
             };
           });
-          return { scripts: sanitizedScripts };
+          return { scripts: sanitizedScripts, source: "ai" as const };
         }
       }
     } catch (err) {
@@ -83,7 +83,7 @@ export async function generateViralScripts(
   }
 
   // 2. High-Converting Deterministic Fallback Engine (Runs when no API key is set or on API degradation)
-  return getFallbackScripts(input);
+  return { ...getFallbackScripts(input), source: "template" as const };
 }
 
 function getFallbackScripts(input: GenerateScriptsInput): ViralScriptsResponse {

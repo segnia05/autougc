@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { consumeApprovalToken } from "@/lib/campaigns/approvalTokens";
 import { prisma } from "@/db/client";
+import { hasRole, isTenantContext, requireTenant, forbiddenResponse } from "@/lib/auth/requireTenant";
 
 export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get("token");
@@ -65,6 +66,14 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const authContext = await requireTenant(request);
+    if (!isTenantContext(authContext)) {
+      return authContext;
+    }
+    if (!hasRole(authContext, "editor")) {
+      return forbiddenResponse("Viewers cannot change approval state.");
+    }
+
     const body = await request.json();
     const { scheduledPostId, action } = body;
 
@@ -75,100 +84,47 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (action !== "approve" && action !== "reject" && action !== "mark_published") {
+    if (action !== "approve" && action !== "reject") {
       return NextResponse.json(
-        { success: false, error: "Action must be 'approve', 'reject', or 'mark_published'." },
+        { success: false, error: "Action must be 'approve' or 'reject'." },
         { status: 400 }
       );
     }
 
     const newApprovalStatus = action === "reject" ? "rejected" : "approved";
-    const newPublishStatus = action === "mark_published" ? "published" : undefined;
 
-    let targetPost = await prisma.scheduledPost.findUnique({
-      where: { id: scheduledPostId },
+    const targetPost = await prisma.scheduledPost.findFirst({
+      where: { id: scheduledPostId, organizationId: authContext.orgId },
     });
 
     if (!targetPost) {
-      // Check if scheduledPostId is actually a videoId
-      targetPost = await prisma.scheduledPost.findFirst({
-        where: { videoId: scheduledPostId },
-      });
+      return NextResponse.json(
+        { success: false, error: { code: "NOT_FOUND", message: "Scheduled post not found." } },
+        { status: 404 }
+      );
     }
 
-    if (targetPost) {
-      await prisma.scheduledPost.update({
-        where: { id: targetPost.id },
-        data: {
-          approvalStatus: newApprovalStatus,
-          publishStatus: newPublishStatus,
-          approvedAt: action !== "reject" ? new Date() : undefined,
-          views: action === "mark_published" ? 1420 : undefined,
-          likes: action === "mark_published" ? 118 : undefined,
-          shares: action === "mark_published" ? 24 : undefined,
-          comments: action === "mark_published" ? 9 : undefined,
-        },
-      });
-    } else {
-      // If it's a raw video without a scheduled post yet, create one marked as published
-      const video = await prisma.video.findUnique({
-        where: { id: scheduledPostId },
-        include: { project: true, script: true },
-      });
-
-      if (video) {
-        let account = await prisma.socialAccount.findFirst({
-          where: { organizationId: video.organizationId },
-        });
-
-        if (!account) {
-          account = await prisma.socialAccount.create({
-            data: {
-              organizationId: video.organizationId,
-              platform: "tiktok",
-              platformUserId: `user_${Math.random().toString(36).substring(2, 10)}`,
-              accountHandle: `@${video.project.brandName.toLowerCase().replace(/[^a-z0-9]/g, "")}_official`,
-              accountNickname: `${video.project.brandName} TikTok`,
-              encryptedAccessToken: "vault_self_publishing_token",
-            },
-          });
-        }
-
-        const scheduledIso = new Date();
-        targetPost = await prisma.scheduledPost.create({
-          data: {
-            organizationId: video.organizationId,
-            videoId: video.id,
-            socialAccountId: account.id,
-            scheduledFor: scheduledIso,
-            localScheduledTime: "Today @ 4:15 PM EST (Peak Reach)",
-            caption: video.script?.captionCopy || `${video.script?.hookText || ""} #${video.project.brandName.toLowerCase()} #ugc`,
-            approvalStatus: newApprovalStatus,
-            publishStatus: newPublishStatus,
-            requireApproval: false,
-            approvedAt: new Date(),
-            views: action === "mark_published" ? 1420 : undefined,
-            likes: action === "mark_published" ? 118 : undefined,
-            shares: action === "mark_published" ? 24 : undefined,
-            comments: action === "mark_published" ? 9 : undefined,
-          },
-        });
-      }
-    }
+    await prisma.scheduledPost.update({
+      where: { id: targetPost.id },
+      data: {
+        approvalStatus: newApprovalStatus,
+        approvedAt: action === "approve" ? new Date() : null,
+      },
+    });
 
     return NextResponse.json({
       success: true,
-      scheduledPostId,
+      scheduledPostId: targetPost.id,
       approvalStatus: newApprovalStatus,
-      publishStatus: newPublishStatus,
-      message: `Post successfully updated.`,
     });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Dashboard approval action failed";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+  } catch (error) {
+    console.error("Approval update failed", error);
+    return NextResponse.json(
+      { success: false, error: { code: "APPROVAL_FAILED", message: "The approval could not be saved." } },
+      { status: 500 }
+    );
   }
 }
-
 function renderSuccessHtml(data: {
   postId: string;
   scheduledTime: string;
@@ -188,7 +144,7 @@ function renderSuccessHtml(data: {
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: #FAF8F5;
+      background-color: #F6F5F2;
       color: #18181B;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       min-height: 100vh;
@@ -247,7 +203,7 @@ function renderSuccessHtml(data: {
       border-radius: 18px;
       overflow: hidden;
       box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-      border: 2px solid #D95D39;
+      border: 2px solid #C24E32;
       background: #000;
     }
     video {
@@ -268,14 +224,14 @@ function renderSuccessHtml(data: {
       font-size: 12px;
       text-align: left;
     }
-    .meta-banner strong { color: #D95D39; }
+    .meta-banner strong { color: #C24E32; }
     .btn-download {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       width: 100%;
-      background: #D95D39;
+      background: #C24E32;
       color: #FFFFFF !important;
       text-decoration: none;
       font-weight: 700;
@@ -298,7 +254,7 @@ function renderSuccessHtml(data: {
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      color: #8E8B85;
+      color: #6F6A64;
       letter-spacing: 0.05em;
       margin-bottom: 6px;
     }
@@ -318,7 +274,7 @@ function renderSuccessHtml(data: {
     .btn-copy {
       background: #FFFFFF;
       border: 1px solid #E5E0D8;
-      color: #D95D39;
+      color: #C24E32;
       font-size: 12px;
       font-weight: 600;
       padding: 8px 14px;
@@ -331,13 +287,13 @@ function renderSuccessHtml(data: {
     .btn-copy:hover { background: #F0F4EC; }
     .footer-links {
       font-size: 12px;
-      color: #8E8B85;
+      color: #6F6A64;
       display: flex;
       justify-content: center;
       gap: 16px;
       margin-top: 16px;
     }
-    .footer-links a { color: #D95D39; font-weight: 600; text-decoration: none; }
+    .footer-links a { color: #C24E32; font-weight: 600; text-decoration: none; }
   </style>
 </head>
 <body>
@@ -355,11 +311,11 @@ function renderSuccessHtml(data: {
 
     <div class="meta-banner">
       <div>
-        <div style="color: #8E8B85; font-size: 11px;">Optimal Post Time:</div>
+        <div style="color: #6F6A64; font-size: 11px;">Optimal Post Time:</div>
         <strong>⏰ ${escapeHtml(data.scheduledTime)}</strong>
       </div>
       <div>
-        <div style="color: #8E8B85; font-size: 11px;">Target:</div>
+        <div style="color: #6F6A64; font-size: 11px;">Target:</div>
         <strong>${escapeHtml(data.channelHandle)}</strong>
       </div>
     </div>
@@ -411,7 +367,7 @@ function renderErrorHtml(message: string) {
   <title>AutoUGC • Link Expired</title>
   <style>
     body {
-      background-color: #FAF8F5;
+      background-color: #F6F5F2;
       color: #18181B;
       font-family: -apple-system, sans-serif;
       min-height: 100vh;
@@ -438,7 +394,7 @@ function renderErrorHtml(message: string) {
     .btn {
       display: inline-block;
       width: 100%;
-      background: #D95D39;
+      background: #C24E32;
       color: #FFFFFF;
       text-decoration: none;
       font-weight: 600;

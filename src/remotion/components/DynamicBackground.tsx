@@ -10,7 +10,7 @@ interface DynamicBackgroundProps {
 export const DynamicBackground: React.FC<DynamicBackgroundProps> = ({
   productImageUrl,
   videoUrl,
-  brandColor = "#D95D39",
+  brandColor = "#C24E32",
 }) => {
   const frame = useCurrentFrame();
 
@@ -34,7 +34,7 @@ export const DynamicBackground: React.FC<DynamicBackgroundProps> = ({
       style={{
         position: "absolute",
         inset: 0,
-        backgroundColor: "#FAF8F5",
+        backgroundColor: "#F6F5F2",
         overflow: "hidden",
       }}
     >

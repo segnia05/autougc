@@ -35,6 +35,11 @@ model Organization {
   socialAccounts     SocialAccount[]
   scheduledPosts     ScheduledPost[]
   campaigns          Campaign[]
+  libraryEntitlements LibraryEntitlement[]
+  videoProjects      VideoProject[]
+  commercialEntitlements CommercialEntitlement[]
+  usageReservations  UsageReservation[]
+  auditEvents        AuditEvent[]
 
   @@index([slug])
   @@map("organizations")
@@ -53,6 +58,7 @@ model User {
   memberships        OrganizationMember[]
   createdProjects    Project[]
   creditTransactions CreditTransaction[]
+  videoProjects      VideoProject[]
 
   @@index([email])
   @@map("users")
@@ -255,6 +261,7 @@ model Video {
   organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   script         Script          @relation(fields: [scriptId], references: [id], onDelete: Cascade)
   scheduledPosts ScheduledPost[]
+  usageReservations UsageReservation[]
 
   @@index([organizationId, renderStatus])
   @@index([organizationId, createdAt(sort: Desc)])
@@ -465,5 +472,295 @@ model IdempotencyKey {
   @@index([key, scope])
   @@index([expiresAt])
   @@map("idempotency_keys")
+}
+
+model RenderJob {
+  id             String   @id
+  organizationId String   @map("organization_id")
+  videoId        String   @unique @map("video_id")
+  status         String   @default("queued")
+  payload        Json
+  errorMessage   String?  @map("error_message")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@map("render_jobs")
+}
+
+// Shared reaction catalog. These rows are platform assets, not workspace videos.
+// Original files stay in object storage. This table stores keys and rights only.
+
+model AssetCategory {
+  id        String          @id @default(uuid())
+  slug      String          @unique
+  name      String
+  sortOrder Int             @default(0) @map("sort_order")
+  active    Boolean         @default(true)
+  createdAt DateTime        @default(now()) @map("created_at")
+  assets    ReactionAsset[]
+
+  @@map("asset_categories")
+}
+
+model AssetTag {
+  id     String             @id @default(uuid())
+  slug   String             @unique
+  name   String
+  assets ReactionAssetTag[]
+
+  @@map("asset_tags")
+}
+
+model ReactionAsset {
+  id           String             @id @default(uuid())
+  title        String
+  description  String             @default("")
+  status       String             @default("draft")
+  categoryId   String?            @map("category_id")
+  category     AssetCategory?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  durationMs   Int                @default(0) @map("duration_ms")
+  width        Int                @default(0)
+  height       Int                @default(0)
+  frameRate    Int?               @map("frame_rate")
+  fileSizeBytes Int?              @map("file_size_bytes")
+  mimeType     String?            @map("mime_type")
+  aspectRatio  String             @default("9:16") @map("aspect_ratio")
+  posterKey    String?            @map("poster_key")
+  previewKey   String?            @map("preview_key")
+  originalKey  String?            @map("original_key")
+  publishedAt  DateTime?          @map("published_at")
+  pool         AssetPool?         @map("pool")
+  createdAt    DateTime           @default(now()) @map("created_at")
+  updatedAt    DateTime           @updatedAt @map("updated_at")
+  license      AssetLicense?
+  tags         ReactionAssetTag[]
+  emotions     ReactionAssetEmotion[]
+  batchLinks   ReleaseBatchAsset[]
+  videoProjects VideoProject[]
+
+  @@index([status, publishedAt])
+  @@index([categoryId, status])
+  @@index([pool, status, publishedAt])
+  @@map("reaction_assets")
+}
+
+model ReactionAssetTag {
+  assetId String        @map("asset_id")
+  tagId   String        @map("tag_id")
+  asset   ReactionAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  tag     AssetTag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([assetId, tagId])
+  @@map("reaction_asset_tags")
+}
+
+model AssetLicense {
+  id            String        @id @default(uuid())
+  assetId       String        @unique @map("asset_id")
+  asset         ReactionAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  sourceType            String        @map("source_type")
+  rightsHolder          String        @default("") @map("rights_holder")
+  agreementRef          String        @default("") @map("agreement_ref")
+  commercialUse         Boolean       @default(false) @map("commercial_use")
+  paidAdUse             Boolean       @default(false) @map("paid_ad_use")
+  derivativeUse         Boolean       @default(false) @map("derivative_use")
+  downloadAllowed       Boolean       @default(false) @map("download_allowed")
+  redistributionAllowed Boolean       @default(false) @map("redistribution_allowed")
+  attribution           String        @default("")
+  evidenceKey           String?       @map("evidence_key")
+  expiresAt             DateTime?     @map("expires_at")
+  notes                 String        @default("")
+  createdAt             DateTime      @default(now()) @map("created_at")
+
+  @@map("asset_licenses")
+}
+
+model LibraryEntitlement {
+  id               String       @id @default(uuid())
+  organizationId   String       @map("organization_id")
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  status           String
+  provider         String       @default("polar")
+  providerOrderId  String       @unique @map("provider_order_id")
+  scope            String
+  purchasedAt      DateTime?    @map("purchased_at")
+  revokedAt        DateTime?    @map("revoked_at")
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  @@index([organizationId, status])
+  @@map("library_entitlements")
+}
+
+model VideoProject {
+  id             String        @id @default(uuid())
+  organizationId String        @map("organization_id")
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdById    String        @map("created_by_id")
+  createdBy      User          @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  type           String
+  schemaVersion  Int           @default(1) @map("schema_version")
+  title          String
+  aspectRatio    String        @default("9:16") @map("aspect_ratio")
+  width          Int           @default(1080)
+  height         Int           @default(1920)
+  durationMs     Int           @default(0) @map("duration_ms")
+  sourceAssetId  String?       @map("source_asset_id")
+  sourceAsset    ReactionAsset? @relation(fields: [sourceAssetId], references: [id], onDelete: SetNull)
+  document       Json
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@index([organizationId, updatedAt])
+  @@map("video_projects")
+}
+
+enum AssetPool {
+  launch
+  subscriber
+  batch
+}
+
+enum EntitlementKind {
+  launch_library
+  subscription_library
+  content_pack
+}
+
+enum CommercialEntitlementStatus {
+  active
+  expired
+  refunded
+}
+
+enum ReleaseBatchStatus {
+  draft
+  published
+  closed
+}
+
+enum UsageReservationStatus {
+  reserved
+  committed
+  released
+}
+
+model Emotion {
+  id        String                 @id @default(uuid())
+  slug      String                 @unique
+  name      String
+  sortOrder Int                    @default(0) @map("sort_order")
+  active    Boolean                @default(true)
+  createdAt DateTime               @default(now()) @map("created_at")
+  assets    ReactionAssetEmotion[]
+
+  @@map("emotions")
+}
+
+model ReactionAssetEmotion {
+  assetId   String        @map("asset_id")
+  emotionId String        @map("emotion_id")
+  isPrimary Boolean       @default(false) @map("is_primary")
+  asset     ReactionAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  emotion   Emotion       @relation(fields: [emotionId], references: [id], onDelete: Cascade)
+
+  @@id([assetId, emotionId])
+  @@index([emotionId])
+  @@map("reaction_asset_emotions")
+}
+
+model ReleaseBatch {
+  id             String              @id @default(uuid())
+  slug           String              @unique
+  title          String
+  status         ReleaseBatchStatus  @default(draft)
+  polarProductId String?             @unique @map("polar_product_id")
+  publishedAt    DateTime?           @map("published_at")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+  assets         ReleaseBatchAsset[]
+  entitlements   CommercialEntitlement[]
+
+  @@index([status, publishedAt])
+  @@map("release_batches")
+}
+
+model ReleaseBatchAsset {
+  batchId String        @map("batch_id")
+  assetId String        @map("asset_id")
+  batch   ReleaseBatch  @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  asset   ReactionAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@id([batchId, assetId])
+  @@index([assetId])
+  @@map("release_batch_assets")
+}
+
+model CommercialEntitlement {
+  id              String                      @id @default(uuid())
+  organizationId  String                      @map("organization_id")
+  organization    Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  kind            EntitlementKind
+  status          CommercialEntitlementStatus
+  batchId         String?                     @map("batch_id")
+  batch           ReleaseBatch?               @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  provider        String                      @default("polar")
+  providerEventId String                      @unique @map("provider_event_id")
+  periodEndsAt    DateTime?                   @map("period_ends_at")
+  purchasedAt     DateTime?                   @map("purchased_at")
+  revokedAt       DateTime?                   @map("revoked_at")
+  createdAt       DateTime                    @default(now()) @map("created_at")
+  updatedAt       DateTime                    @updatedAt @map("updated_at")
+
+  @@index([organizationId, kind, status])
+  @@map("commercial_entitlements")
+}
+
+model UsageReservation {
+  id             String                 @id @default(uuid())
+  organizationId String                 @map("organization_id")
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  videoId        String                 @map("video_id")
+  video          Video                  @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  weekKey        String                 @map("week_key")
+  timezone       String                 @default("UTC")
+  status         UsageReservationStatus
+  reason         String                 @default("")
+  createdAt      DateTime               @default(now()) @map("created_at")
+  updatedAt      DateTime               @updatedAt @map("updated_at")
+
+  @@unique([organizationId, videoId])
+  @@index([organizationId, weekKey, status])
+  @@map("usage_reservations")
+}
+
+model WebhookEvent {
+  id           String    @id @default(uuid())
+  provider     String
+  eventId      String    @map("event_id")
+  type         String
+  payloadHash  String    @map("payload_hash")
+  processedAt  DateTime? @map("processed_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@unique([provider, eventId])
+  @@map("webhook_events")
+}
+
+model AuditEvent {
+  id             String   @id @default(uuid())
+  organizationId String?  @map("organization_id")
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  actorUserId    String?  @map("actor_user_id")
+  action         String
+  targetType     String   @map("target_type")
+  targetId       String   @map("target_id")
+  metadata       Json?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, createdAt])
+  @@index([targetType, targetId])
+  @@map("audit_events")
 }
 

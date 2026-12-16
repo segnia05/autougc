@@ -1,3 +1,5 @@
+// Paddle SDK payloads are wider than the published TypeScript types used here.
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { Paddle, Environment, EventName } from "@paddle/paddle-node-sdk";
 import crypto from "crypto";
 import {
@@ -325,60 +327,49 @@ export async function processPaddleWebhook(
   }
 
   const secret = process.env.PADDLE_WEBHOOK_SECRET || "";
+  if (!secret) {
+    return {
+      handled: false,
+      provider: "paddle",
+      eventType: "unknown",
+      error: "Paddle webhook secret is not configured",
+    };
+  }
+
   let event: any;
+  try {
+    const parts = signatureHeader.split(";").reduce((acc, part) => {
+      const [k, v] = part.split("=");
+      if (k && v) acc[k.trim()] = v.trim();
+      return acc;
+    }, {} as Record<string, string>);
 
-  // Signature verification: ts=...;h1=...
-  if (secret && !secret.startsWith("pdl_whsec_test") && !secret.startsWith("whsec_mock")) {
-    try {
-      const parts = signatureHeader.split(";").reduce((acc, part) => {
-        const [k, v] = part.split("=");
-        if (k && v) acc[k.trim()] = v.trim();
-        return acc;
-      }, {} as Record<string, string>);
+    const ts = parts["ts"];
+    const h1 = parts["h1"];
+    if (!ts || !h1) {
+      throw new Error("Invalid signature header format");
+    }
 
-      const ts = parts["ts"];
-      const h1 = parts["h1"];
-
-      if (!ts || !h1) {
-        throw new Error("Invalid signature header format");
-      }
-
-      const signedPayload = `${ts}:${rawBody}`;
-      const computedHash = crypto
-        .createHmac("sha256", secret)
-        .update(signedPayload)
-        .digest("hex");
-
-      if (computedHash !== h1) {
-        return {
-          handled: false,
-          provider: "paddle",
-          eventType: "unknown",
-          error: "Paddle signature hash mismatch",
-        };
-      }
-
-      event = JSON.parse(rawBody);
-    } catch (err: any) {
+    const signedPayload = `${ts}:${rawBody}`;
+    const computedHash = crypto.createHmac("sha256", secret).update(signedPayload).digest("hex");
+    const left = Buffer.from(computedHash);
+    const right = Buffer.from(h1);
+    if (left.length !== right.length || !crypto.timingSafeEqual(left, right)) {
       return {
         handled: false,
         provider: "paddle",
         eventType: "unknown",
-        error: `Paddle verification failed: ${err.message}`,
+        error: "Paddle signature hash mismatch",
       };
     }
-  } else {
-    // Testing mode / development mock verification
-    try {
-      event = JSON.parse(rawBody);
-    } catch (err) {
-      return {
-        handled: false,
-        provider: "paddle",
-        eventType: "unknown",
-        error: "Malformed JSON body",
-      };
-    }
+    event = JSON.parse(rawBody);
+  } catch {
+    return {
+      handled: false,
+      provider: "paddle",
+      eventType: "unknown",
+      error: "Paddle verification failed",
+    };
   }
 
   const eventId = event.event_id || event.eventId || `evt_${Date.now()}`;
