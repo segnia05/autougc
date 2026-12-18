@@ -179,19 +179,19 @@ export default function SchedulePostModal({
 
         {/* 1. Target Account */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[#171717] flex items-center justify-between">
+          <label className="text-xs font-semibold text-[#F5F6F7] flex items-center justify-between">
             <span>Destination Channel</span>
             {accounts.length > 0 && (
-              <span className="text-[11px] font-normal text-[#737373]">
+              <span className="text-[11px] font-normal text-[#A4A9B1]">
                 {accounts.length} connected
               </span>
             )}
           </label>
 
           {accounts.length === 0 ? (
-            <div className="p-4 rounded-xl border border-dashed border-[#E7E7E4] bg-[#F7F7F5] text-center space-y-2">
-              <Share2 className="w-5 h-5 text-[#737373] mx-auto" />
-              <p className="text-xs text-[#171717] font-medium">
+            <div className="p-4 rounded-xl border border-dashed border-[#272B31] bg-[#171A1E] text-center space-y-2">
+              <Share2 className="w-5 h-5 text-[#A4A9B1] mx-auto" />
+              <p className="text-xs text-[#F5F6F7] font-medium">
                 No social channels connected yet
               </p>
               <button
@@ -202,7 +202,7 @@ export default function SchedulePostModal({
                 }}
                 className="btn-fastlane-black text-xs px-3 py-1.5 inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5 text-[#6D5CE7]" />
+                <Plus className="w-3.5 h-3.5 text-[#E7B66F]" />
                 <span>Connect TikTok / Instagram</span>
               </button>
             </div>
@@ -210,7 +210,7 @@ export default function SchedulePostModal({
             <select
               value={selectedAccountId || accounts[0]?.id}
               onChange={(e) => setSelectedAccountId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/60 text-xs font-medium text-[#171717] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] cursor-pointer"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#272B31] bg-[#171A1E]/60 text-xs font-medium text-[#F5F6F7] focus:bg-[#171A1E] focus:outline-none focus:ring-2 focus:ring-[#E7B66F]/20 focus:border-[#E7B66F] cursor-pointer"
             >
               {accounts.map((acc) => (
                 <option key={acc.id} value={acc.id}>
@@ -225,14 +225,14 @@ export default function SchedulePostModal({
         {/* 2. Choose Video Creative */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-[#171717]">
+            <label className="text-xs font-semibold text-[#F5F6F7]">
               Select AI UGC Ad Creative
             </label>
             <Link
               href="/studio"
-              className="text-[11px] text-[#6D5CE7] hover:underline flex items-center gap-1 font-semibold"
+              className="text-[11px] text-[#E7B66F] hover:underline flex items-center gap-1 font-semibold"
             >
-              <Sparkles className="w-3 h-3 text-[#6D5CE7]" />
+              <Sparkles className="w-3 h-3 text-[#E7B66F]" />
               <span>Or edit in Studio</span>
             </Link>
           </div>
@@ -247,11 +247,11 @@ export default function SchedulePostModal({
                   onClick={() => setSelectedVideoId(vid.id)}
                   className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
                     isSelected
-                      ? "border-[#6D5CE7] bg-[#F0EEFF] ring-2 ring-[#6D5CE7]/20 shadow-2xs"
-                      : "border-[#E7E7E4] bg-white hover:border-[#6D5CE7]/50"
+                      ? "border-[#E7B66F] bg-[#F0EEFF] ring-2 ring-[#E7B66F]/20 shadow-2xs"
+                      : "border-[#272B31] bg-[#171A1E] hover:border-[#E7B66F]/50"
                   }`}
                 >
-                  <div className="relative aspect-video rounded-lg overflow-hidden bg-black mb-2 border border-[#E7E7E4]">
+                  <div className="relative aspect-video rounded-lg overflow-hidden bg-black mb-2 border border-[#272B31]">
                     <Image
                       src={vid.thumbnailUrl}
                       alt={vid.title}
@@ -263,10 +263,10 @@ export default function SchedulePostModal({
                       {vid.duration}
                     </div>
                   </div>
-                  <div className="text-[11px] font-bold text-[#171717] truncate">
+                  <div className="text-[11px] font-bold text-[#F5F6F7] truncate">
                     {vid.title}
                   </div>
-                  <div className="text-[10px] text-[#737373] truncate">
+                  <div className="text-[10px] text-[#A4A9B1] truncate">
                     {vid.creator}
                   </div>
                 </button>
@@ -278,8 +278,8 @@ export default function SchedulePostModal({
         {/* 3. Date & Time Selection */}
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[#171717] flex items-center gap-1.5">
-              <CalendarIcon className="w-3.5 h-3.5 text-[#6D5CE7]" />
+            <label className="text-xs font-semibold text-[#F5F6F7] flex items-center gap-1.5">
+              <CalendarIcon className="w-3.5 h-3.5 text-[#E7B66F]" />
               <span>Publish Date</span>
             </label>
             <input
@@ -287,13 +287,13 @@ export default function SchedulePostModal({
               required
               value={scheduledDate}
               onChange={(e) => setScheduledDate(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/60 focus:bg-white text-xs text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#272B31] bg-[#171A1E]/60 focus:bg-[#171A1E] text-xs text-[#F5F6F7] focus:outline-none focus:ring-2 focus:ring-[#E7B66F]/20 focus:border-[#E7B66F]"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-[#171717] flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[#6D5CE7]" />
+            <label className="text-xs font-semibold text-[#F5F6F7] flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5 text-[#E7B66F]" />
               <span>Optimal Time</span>
             </label>
             <input
@@ -301,21 +301,21 @@ export default function SchedulePostModal({
               required
               value={scheduledTime}
               onChange={(e) => setScheduledTime(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/60 focus:bg-white text-xs text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#272B31] bg-[#171A1E]/60 focus:bg-[#171A1E] text-xs text-[#F5F6F7] focus:outline-none focus:ring-2 focus:ring-[#E7B66F]/20 focus:border-[#E7B66F]"
             />
           </div>
         </div>
 
         {/* 4. Hook Angle Selection */}
         <div className="space-y-1.5">
-          <label className="text-xs font-semibold text-[#171717] flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#6D5CE7]" />
+          <label className="text-xs font-semibold text-[#F5F6F7] flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-[#E7B66F]" />
             <span>Tested Viral Hook Angle</span>
           </label>
           <select
             value={hookAngle}
             onChange={(e) => setHookAngle(e.target.value)}
-            className="w-full px-3.5 py-2 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/60 focus:bg-white text-xs font-medium text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] cursor-pointer"
+            className="w-full px-3.5 py-2 rounded-xl border border-[#272B31] bg-[#171A1E]/60 focus:bg-[#171A1E] text-xs font-medium text-[#F5F6F7] focus:outline-none focus:ring-2 focus:ring-[#E7B66F]/20 focus:border-[#E7B66F] cursor-pointer"
           >
             <option value="Problem-Agitation-Solution">Problem-Agitation-Solution (High Conversions)</option>
             <option value="Direct Callout">Direct Callout (&ldquo;Stop doing this manually in 2026&rdquo;)</option>
@@ -327,10 +327,10 @@ export default function SchedulePostModal({
         {/* 5. Caption Input */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-[#171717]">
+            <label className="text-xs font-semibold text-[#F5F6F7]">
               Caption &amp; Hashtags
             </label>
-            <span className="text-[10px] text-[#737373]">
+            <span className="text-[10px] text-[#A4A9B1]">
               {caption.length} / 2200
             </span>
           </div>
@@ -338,7 +338,7 @@ export default function SchedulePostModal({
             rows={3}
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
-            className="w-full px-3.5 py-2 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/60 focus:bg-white text-xs text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] resize-none font-medium leading-relaxed"
+            className="w-full px-3.5 py-2 rounded-xl border border-[#272B31] bg-[#171A1E]/60 focus:bg-[#171A1E] text-xs text-[#F5F6F7] focus:outline-none focus:ring-2 focus:ring-[#E7B66F]/20 focus:border-[#E7B66F] resize-none font-medium leading-relaxed"
             placeholder="Write your viral caption..."
           />
         </div>
@@ -350,21 +350,21 @@ export default function SchedulePostModal({
             id="requireApprovalCheck"
             checked={requireApproval}
             onChange={(e) => setRequireApproval(e.target.checked)}
-            className="mt-0.5 w-4 h-4 rounded border-[#DDD8FB] accent-[#6D5CE7] cursor-pointer"
+            className="mt-0.5 w-4 h-4 rounded border-[#DDD8FB] accent-[#E7B66F] cursor-pointer"
           />
           <label
             htmlFor="requireApprovalCheck"
-            className="text-xs text-[#171717] leading-relaxed cursor-pointer"
+            className="text-xs text-[#F5F6F7] leading-relaxed cursor-pointer"
           >
             <span className="font-bold">Require 1-hour pre-publish email approval</span>
-            <span className="block text-[11px] text-[#737373] mt-0.5">
+            <span className="block text-[11px] text-[#A4A9B1] mt-0.5">
               AutoUGC will email you a 1-click approval button 1 hour before publishing. You can approve or make edits right on your phone or in Studio.
             </span>
           </label>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E7E7E4]">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#272B31]">
           <button
             type="button"
             onClick={onClose}
@@ -384,7 +384,7 @@ export default function SchedulePostModal({
               </>
             ) : (
               <>
-                <CalendarIcon className="w-3.5 h-3.5 text-[#6D5CE7]" />
+                <CalendarIcon className="w-3.5 h-3.5 text-[#E7B66F]" />
                 <span>Confirm &amp; Schedule</span>
               </>
             )}

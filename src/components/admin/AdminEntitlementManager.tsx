@@ -166,7 +166,7 @@ export function AdminEntitlementManager() {
   return (
     <div className="space-y-8">
       {/* Search Form */}
-      <section className="rounded-2xl border-2 border-[#E5EDF4] bg-white p-6">
+      <section className="rounded-2xl border-2 border-[#E5EDF4] bg-[#171A1E] p-6">
         <form onSubmit={searchOrganization} className="flex gap-3">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-[#64748B]" />
@@ -175,7 +175,7 @@ export function AdminEntitlementManager() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Enter Organization ID (e.g., org_...)"
-              className="w-full h-12 pl-10 pr-4 rounded-xl border-2 border-[#E5EDF4] bg-white text-sm focus:border-[#3B82F6] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20"
+              className="w-full h-12 pl-10 pr-4 rounded-xl border-2 border-[#E5EDF4] bg-[#171A1E] text-sm focus:border-[#3B82F6] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20"
               required
             />
           </div>
@@ -224,7 +224,7 @@ export function AdminEntitlementManager() {
       {searchResult && (
         <>
           {/* Status Summary */}
-          <section className="rounded-2xl border-2 border-[#E5EDF4] bg-white p-6">
+          <section className="rounded-2xl border-2 border-[#E5EDF4] bg-[#171A1E] p-6">
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="text-xl font-bold text-[#0F172A]">
@@ -266,7 +266,7 @@ export function AdminEntitlementManager() {
           </section>
 
           {/* Grant Actions */}
-          <section className="rounded-2xl border-2 border-[#E5EDF4] bg-white p-6">
+          <section className="rounded-2xl border-2 border-[#E5EDF4] bg-[#171A1E] p-6">
             <h2 className="text-lg font-bold text-[#0F172A] mb-4">Grant New Entitlement</h2>
             <div className="grid gap-3 sm:grid-cols-3">
               <button
@@ -299,7 +299,7 @@ export function AdminEntitlementManager() {
                     }
                   }}
                   disabled={loading}
-                  className="h-full px-4 rounded-xl border-2 border-[#E5EDF4] bg-white text-sm focus:border-[#10B981] focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 disabled:opacity-50"
+                  className="h-full px-4 rounded-xl border-2 border-[#E5EDF4] bg-[#171A1E] text-sm focus:border-[#10B981] focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 disabled:opacity-50"
                 >
                   <option value="">Select batch...</option>
                   {batches.filter(b => b.status === "published").map((batch) => (
@@ -313,7 +313,7 @@ export function AdminEntitlementManager() {
           </section>
 
           {/* Existing Entitlements */}
-          <section className="rounded-2xl border-2 border-[#E5EDF4] bg-white p-6">
+          <section className="rounded-2xl border-2 border-[#E5EDF4] bg-[#171A1E] p-6">
             <h2 className="text-lg font-bold text-[#0F172A] mb-4">Existing Entitlements</h2>
             {searchResult.entitlements.length === 0 ? (
               <div className="text-center py-8">

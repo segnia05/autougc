@@ -49,7 +49,7 @@ export async function POST(
     // Audit log
     await recordAudit({
       organizationId: entitlement.organizationId,
-      userId: authContext.userId,
+      actorUserId: authContext.userId,
       action: "entitlement.admin_revoked",
       targetType: "commercial_entitlement",
       targetId: id,

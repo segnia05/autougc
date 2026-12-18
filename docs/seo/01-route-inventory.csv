@@ -1,0 +1,26 @@
+pattern,example,page type,audience,intent,rendering,public or private,current index signal,canonical,in sitemap,content owner,status
+/,/,homepage,prospect,brand and product,server component plus Suspense,public,allowed in robots; root metadata only,none,yes,marketing,live
+/pricing,/pricing,membership,prospect,commercial,server component,public,allowed; unique title and description; no canonical or robots meta,none,yes,billing,live
+/library,/library,app library browser,customer,browse catalog,client component,public route but session-shaped UI,allowed; inherits root title,none,yes,product,thin for search
+/library/[id],/library/{id},clip detail,prospect or customer,one clip,server component,public when published,allowed by /library prefix; title from clip; no canonical,none,no,catalog,eligible only after a stable public policy
+/studio,/studio,editor,customer,edit,client component,Clerk session required,disallowed in robots; X-Robots-Tag on protected routes,none,no,product,private
+/projects,/projects,saved work,customer,manage projects,client component inside dashboard layout,auth.protect; not in robots allow or disallow,none,no,product,policy gap
+/dashboard,/dashboard,account home,customer,account,client component,Clerk session,disallowed; X-Robots-Tag,none,no,product,private
+/settings,/settings,account,customer,settings,dashboard layout,Clerk session,disallowed; X-Robots-Tag,none,no,product,private
+/sign-in,/sign-in,auth,prospect,sign in,server shell,public route,disallowed in robots; no noindex meta,none,no,auth,robots block is not a noindex
+/sign-up,/sign-up,auth,prospect,create account,server shell,public route,disallowed in robots; no noindex meta,none,no,auth,same gap as sign-in
+/contact,/contact,contact,prospect,support,client component,public,allowed; inherits root title,none,yes,support,live
+/terms,/terms,policy,prospect,terms,server component,public,allowed; unique title,none,yes,legal,live and rewritten to current product
+/privacy,/privacy,policy,prospect,privacy,server component,public,allowed; unique title,none,yes,legal,live and rewritten to current product
+/cookies,/cookies,policy,prospect,cookies,server component,public,allowed,none,yes,legal,live
+/retention,/retention,policy,prospect,retention,has metadata export,public and allowed,allowed,none,no,legal,not inspected line by line
+/blog,/blog,editorial index,prospect,old ad articles,client component with hardcoded articles,public,allowed; inherits root title,none,yes,legacy,not the reaction product
+/templates,/templates,legacy pSEO index,prospect,old niches,server or mixed,public,allowed,none,yes,legacy,do not scale
+/templates/[slug],/templates/{slug},legacy pSEO,prospect,old niche,server,public,canonical https://autougc.ai/templates/{slug}; emits old schema,absolute autougc.ai,yes,legacy,contains non-product claims
+/tools,/tools,legacy tools index,prospect,old generators,public,allowed,none,yes,legacy,not the reaction product
+/tools/[slug],/tools/{slug},legacy tool,prospect,old generator,server,public,canonical https://autougc.ai/tools/{slug},absolute autougc.ai,yes for three slugs,legacy,emits old schema
+/brands,/brands,legacy marketing,prospect,old brand page,public,allowed,none,yes,legacy,not the reaction product
+/campaigns,/campaigns,exports,customer,exports,client,Clerk session,disallowed; X-Robots-Tag,none,no,product,private
+/admin,/admin,admin,operator,operations,server metadata,Clerk plus admin,disallowed; page robots noindex; X-Robots-Tag,none,no,operator,private
+/onboarding,/onboarding,setup,customer,setup,client,Clerk session,disallowed; X-Robots-Tag,none,no,product,private
+/api/*,/api/v1/library,API,machine,data,route handlers,mixed,disallowed,none,no,engineering,not pages

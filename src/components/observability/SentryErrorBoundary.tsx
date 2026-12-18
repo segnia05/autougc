@@ -73,22 +73,22 @@ export class SentryErrorBoundary extends Component<Props, State> {
           aria-live="assertive"
           className="min-h-[400px] flex items-center justify-center p-6"
         >
-          <div className="max-w-md w-full bg-white rounded-2xl border border-rose-200 p-8 shadow-sm text-center">
+          <div className="max-w-md w-full bg-[#171A1E] rounded-2xl border border-rose-200 p-8 shadow-sm text-center">
             <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
               <AlertTriangle className="w-6 h-6" aria-hidden="true" />
             </div>
 
-            <h2 className="text-xl font-bold text-[#171717] mb-2">
+            <h2 className="text-xl font-bold text-[#F5F6F7] mb-2">
               Something went wrong
             </h2>
 
-            <p className="text-sm text-[#737373] mb-6 leading-relaxed">
+            <p className="text-sm text-[#A4A9B1] mb-6 leading-relaxed">
               An unexpected application error occurred. An incident diagnostic report has
               been logged to Sentry for our engineering team.
             </p>
 
             {this.state.eventId && (
-              <p className="text-xs font-mono text-neutral-400 bg-neutral-50 py-1.5 px-3 rounded-lg border border-neutral-200 mb-6">
+              <p className="text-xs font-mono text-neutral-400 bg-[#111316] py-1.5 px-3 rounded-lg border border-[#272B31] mb-6">
                 Incident ID: {this.state.eventId}
               </p>
             )}

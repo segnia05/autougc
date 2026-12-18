@@ -15,6 +15,8 @@ export interface VideoCardProps {
   description?: string;
   durationMs?: number;
   category?: string;
+  creatorName?: string;
+  fresh?: boolean;
   emotion?: string;
   available: boolean;
   lockLabel?: string | null;
@@ -36,6 +38,8 @@ export function VideoCard({
   description,
   durationMs,
   category,
+  creatorName,
+  fresh,
   emotion,
   available,
   lockLabel,
@@ -77,15 +81,12 @@ export function VideoCard({
         )}
 
         {/* Access badge */}
-        <div className="absolute top-2 left-2">
+        <div className="absolute top-2 left-2 flex gap-1.5">
+          {fresh ? <Badge variant="info">New</Badge> : null}
           {available ? (
-            <Badge variant="included" icon="✓">
-              Included
-            </Badge>
+            <Badge variant="included">Included</Badge>
           ) : (
-            <Badge variant="locked" icon="🔒">
-              Locked
-            </Badge>
+            <Badge variant="locked">Locked</Badge>
           )}
         </div>
 
@@ -96,7 +97,7 @@ export function VideoCard({
           className="absolute inset-0 flex items-center justify-center bg-text-primary/0 opacity-0 transition-all duration-200 group-hover:bg-text-primary/60 group-hover:opacity-100"
           aria-label={`Preview ${title}`}
         >
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#171A1E]">
             <svg
               className="h-6 w-6 text-brand-primary"
               fill="currentColor"
@@ -130,6 +131,9 @@ export function VideoCard({
         <h3 className="line-clamp-2 text-small font-semibold text-text-primary">
           {title}
         </h3>
+        {creatorName ? (
+          <p className="text-caption text-text-secondary">{creatorName}</p>
+        ) : null}
 
         {/* Description */}
         {description && (

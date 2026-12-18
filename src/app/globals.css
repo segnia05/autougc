@@ -1,17 +1,90 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand-primary: #e7b66f;
+  --color-brand-primary-hover: #f0c98f;
+  --color-brand-primary-active: #d4a45a;
+  --color-surface-default: #111316;
+  --color-surface-subtle: #171a1e;
+  --color-surface-hover: #1d2126;
+  --color-text-primary: #f5f6f7;
+  --color-text-secondary: #a4a9b1;
+  --color-text-tertiary: #747b85;
+  --color-border-default: #272b31;
+  --color-border-strong: #3a4048;
+  --color-error: #e07a6a;
+  --color-error-dark: #c46558;
+  --color-error-light: #2a1714;
+  --color-warning: #e7b66f;
+  --color-warning-dark: #f0c98f;
+  --color-warning-light: #241c12;
+  --color-success: #7dcea0;
+  --color-success-dark: #c8f0d8;
+  --color-success-light: #14241c;
+  --color-info: #8eb4d4;
+  --color-info-dark: #d5e6f2;
+  --color-info-light: #141c24;
+  --color-studio-accent: #e7b66f;
+  --color-studio-accent-hover: #f0c98f;
+  --color-studio-accent-active: #d4a45a;
+  --color-studio-background: #0b0c0e;
+  --color-studio-surface: #111316;
+  --color-studio-panel: #171a1e;
+  --color-studio-elevated: #1d2126;
+  --color-studio-border: #272b31;
+  --color-studio-text: #f5f6f7;
+  --color-studio-text-primary: #f5f6f7;
+  --color-studio-text-secondary: #a4a9b1;
+  --color-studio-muted: #747b85;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.5;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.4;
+  --text-body: 0.96875rem;
+  --text-body--line-height: 1.6;
+  --text-h4: 1.125rem;
+  --text-h4--line-height: 1.4;
+  --radius-button: 10px;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-card-lg: 18px;
+  --shadow-elevated: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
 @layer base {
   /* CSS Variables for font family fallbacks */
   :root {
     --font-inter: "Inter", system-ui, sans-serif;
     --font-dm-serif: "DM Serif Display", Georgia, serif;
     --font-caveat: "Caveat", cursive;
+    --color-surface-default: #111316;
+    --color-border-default: #272b31;
+    --color-border-strong: #3a4048;
+    --color-text-primary: #f5f6f7;
+    --color-text-secondary: #a4a9b1;
+    --color-success: #7dcea0;
+    --color-success-light: #14241c;
+    --color-success-dark: #c8f0d8;
+    --color-warning: #e7b66f;
+    --color-warning-light: #241c12;
+    --color-warning-dark: #f0c98f;
+    --color-error: #e07a6a;
+    --color-error-light: #2a1714;
+    --color-error-dark: #c46558;
+    --color-info: #8eb4d4;
+    --color-info-light: #141c24;
+    --color-info-dark: #d5e6f2;
+    --color-studio-background: #0b0c0e;
+    --color-studio-text-primary: #f5f6f7;
+    --color-studio-panel: #171a1e;
+    --color-studio-border: #272b31;
+    --color-studio-elevated: #1d2126;
   }
   
   /* Base typography */
   body {
-    color: #221E1B;
-    background-color: #F6F2EC;
+    color: #F5F6F7;
+    background-color: #0B0C0E;
     font-size: 15.5px;
     line-height: 1.7;
   }
@@ -37,7 +110,7 @@
   /* Focus visible styles - 2px terracotta ring */
   *:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px #B9573B;
+    box-shadow: 0 0 0 2px #E7B66F;
   }
   
   /* Disable focus ring for mouse users */
@@ -175,9 +248,14 @@
     transition: all 0.2s ease-in-out;
   }
   
-  .card-hover:hover {
+    .card-hover:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.08);
     border-color: var(--color-border-strong);
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
   }
   
   /* Studio theme */

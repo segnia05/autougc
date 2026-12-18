@@ -325,7 +325,7 @@ describe('Authorization Integration', () => {
   });
 
   describe('Cross-Tenant Isolation', () => {
-    it('should not let one org access another org's entitlements', async () => {
+    it("should not let one org access another org entitlements", async () => {
       // Lifetime org should not benefit from Monthly org's subscription
       const lifetimeCheck = await EntitlementService.getEntitlementCheck(
         lifetimeOrgId
@@ -340,7 +340,7 @@ describe('Authorization Integration', () => {
       expect(monthlyCheck.weeklyLimit).toBe(100); // Not 50
     });
 
-    it('should not let one org consume another org's allowance', async () => {
+    it("should not let one org consume another org allowance", async () => {
       // Use all of Lifetime org's allowance
       for (let i = 0; i < 50; i++) {
         const res = await UsageLedgerService.reserveAllowance(

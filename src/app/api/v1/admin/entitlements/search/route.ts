@@ -37,6 +37,7 @@ export async function GET(request: NextRequest) {
       orderBy: { purchasedAt: "desc" },
     });
 
+    const weekly = await EntitlementService.getWeeklyAllowance(organizationId);
     return NextResponse.json({
       organizationId,
       entitlements: entitlements.map((ent) => ({
@@ -49,15 +50,15 @@ export async function GET(request: NextRequest) {
         batchId: ent.batchId,
         batchTitle: ent.batch?.title || null,
         periodEndsAt: ent.periodEndsAt?.toISOString() || null,
-        purchasedAt: ent.purchasedAt.toISOString(),
+        purchasedAt: ent.purchasedAt?.toISOString() ?? null,
         revokedAt: ent.revokedAt?.toISOString() || null,
       })),
-      weeklyAllowance: entitlementCheck.weeklyAllowance,
-      weeklyUsed: entitlementCheck.weeklyUsed,
-      weeklyRemaining: entitlementCheck.weeklyRemaining,
+      weeklyAllowance: weekly.limit,
+      weeklyUsed: weekly.used,
+      weeklyRemaining: weekly.remaining,
       hasAccess: entitlementCheck.hasAccess,
-      hasLifetime: entitlementCheck.hasLifetime,
-      hasMonthly: entitlementCheck.hasMonthly,
+      hasLifetime: entitlementCheck.isLifetime,
+      hasMonthly: entitlementCheck.isMonthlyActive,
     });
   } catch (error) {
     console.error("Admin entitlement search error:", error);

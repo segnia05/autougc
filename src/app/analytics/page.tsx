@@ -67,23 +67,23 @@ export default function AnalyticsPage() {
   return (
     <AppShell title="Analytics">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <section className="rise-in overflow-hidden rounded-[2rem] border border-[#E7E7E4] bg-white shadow-[0_20px_50px_rgba(24,24,27,0.05)]">
+        <section className="rise-in overflow-hidden rounded-[2rem] border border-[#272B31] bg-[#171A1E] shadow-[0_20px_50px_rgba(24,24,27,0.05)]">
           <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6D5CE7]">Performance</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E7B66F]">Performance</p>
               <h2 className="mt-3 text-4xl font-semibold tracking-tight">Analytics</h2>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#737373]">
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#A4A9B1]">
                 Views, likes, and comments appear here only after a video is posted and the platform sends numbers back. Nothing on this page is estimated.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-[#F7F7F5] px-4 py-4">
+              <div className="rounded-2xl bg-[#171A1E] px-4 py-4">
                 <p className="text-2xl font-semibold tracking-tight">{loading ? "–" : posted}</p>
-                <p className="mt-1 text-xs font-medium text-[#737373]">Posted</p>
+                <p className="mt-1 text-xs font-medium text-[#A4A9B1]">Posted</p>
               </div>
               <div className="rounded-2xl bg-[#F0EEFF] px-4 py-4">
                 <p className="text-2xl font-semibold tracking-tight">{loading ? "–" : waiting}</p>
-                <p className="mt-1 text-xs font-medium text-[#737373]">Not posted yet</p>
+                <p className="mt-1 text-xs font-medium text-[#A4A9B1]">Not posted yet</p>
               </div>
             </div>
           </div>
@@ -91,10 +91,10 @@ export default function AnalyticsPage() {
 
         <section className="grid gap-3 sm:grid-cols-4">
           {["Views", "Likes", "Comments", "Shares"].map((label) => (
-            <article key={label} className="rounded-[1.4rem] border border-[#E7E7E4] bg-white px-5 py-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#737373]">{label}</p>
-              <p className="mt-3 text-3xl font-semibold tracking-tight text-[#171717]">—</p>
-              <p className="mt-2 text-sm text-[#737373]">Not retrieved</p>
+            <article key={label} className="rounded-[1.4rem] border border-[#272B31] bg-[#171A1E] px-5 py-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A4A9B1]">{label}</p>
+              <p className="mt-3 text-3xl font-semibold tracking-tight text-[#F5F6F7]">—</p>
+              <p className="mt-2 text-sm text-[#A4A9B1]">Not retrieved</p>
             </article>
           ))}
         </section>
@@ -112,19 +112,19 @@ export default function AnalyticsPage() {
         ) : null}
 
         {!loading && !error && posts.length === 0 ? (
-          <section className="rounded-[2rem] border border-dashed border-[#D4D4D0] bg-white px-6 py-14 text-center">
+          <section className="rounded-[2rem] border border-dashed border-[#D4D4D0] bg-[#171A1E] px-6 py-14 text-center">
             <div className="mx-auto flex h-16 items-end justify-center gap-2" aria-hidden="true">
               {[18, 28, 22, 34, 16].map((height) => (
                 <span key={height} className="w-3 rounded-t-md bg-[#E7E7E4]" style={{ height }} />
               ))}
             </div>
             <h2 className="mt-6 text-2xl font-semibold tracking-tight">No posted videos yet</h2>
-            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#737373]">
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#A4A9B1]">
               {waiting > 0
                 ? `${waiting} ${waiting === 1 ? "video is" : "videos are"} on the schedule. Metrics stay empty until a platform reports them.`
                 : "Export a clip, then schedule it. This page stays empty until a post is actually live."}
             </p>
-            <Link href="/campaigns" className="mt-6 inline-flex h-12 items-center rounded-full bg-[#171717] px-5 text-sm font-semibold text-white transition duration-200 hover:-translate-y-px hover:bg-[#171717]">
+            <Link href="/campaigns" className="mt-6 inline-flex h-12 items-center rounded-full bg-[#E7B66F] px-5 text-sm font-semibold text-[#1A1408] transition duration-200 hover:-translate-y-px hover:bg-[#F0C98F]">
               Open exports
             </Link>
           </section>
@@ -135,21 +135,21 @@ export default function AnalyticsPage() {
             {posts.map((post) => {
               const link = post.postUrl?.startsWith("https://") ? post.postUrl : null;
               return (
-                <li key={post.id} className="rounded-[1.5rem] border border-[#E7E7E4] bg-white p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(24,24,27,0.05)]">
+                <li key={post.id} className="rounded-[1.5rem] border border-[#272B31] bg-[#171A1E] p-5 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(24,24,27,0.05)]">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6D5CE7]">Posted · numbers not retrieved</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E7B66F]">Posted · numbers not retrieved</p>
                       <h2 className="mt-2 line-clamp-2 text-lg font-semibold tracking-tight">{post.caption || "Untitled export"}</h2>
-                      <p className="mt-2 text-sm text-[#737373]">
+                      <p className="mt-2 text-sm text-[#A4A9B1]">
                         {platformName(post.platform)} · {post.accountHandle} · {formatWhen(post.scheduledFor)}
                       </p>
                     </div>
                     {link ? (
-                      <a href={link} className="inline-flex h-11 items-center rounded-full border border-[#E7E7E4] px-4 text-sm font-semibold transition duration-200 hover:bg-[#F7F7F5]">
+                      <a href={link} className="inline-flex h-11 items-center rounded-full border border-[#272B31] px-4 text-sm font-semibold transition duration-200 hover:bg-[#171A1E]">
                         Open post
                       </a>
                     ) : (
-                      <p className="text-sm text-[#737373]">No public link stored</p>
+                      <p className="text-sm text-[#A4A9B1]">No public link stored</p>
                     )}
                   </div>
                 </li>

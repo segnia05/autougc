@@ -50,7 +50,6 @@ model User {
   email           String    @unique
   fullName        String?   @map("full_name")
   avatarUrl       String?   @map("avatar_url")
-  passwordHash    String?   @map("password_hash")
   emailVerifiedAt DateTime? @map("email_verified_at")
   createdAt       DateTime  @default(now()) @map("created_at")
   updatedAt       DateTime  @updatedAt @map("updated_at")
@@ -106,8 +105,8 @@ model Subscription {
   stripeSubscriptionId     String?            @unique @map("stripe_subscription_id")
   planTier                 PlanTier           @default(free) @map("plan_tier")
   status                   SubscriptionStatus @default(active)
-  creditsMonthlyAllowance  Int                @default(3) @map("credits_monthly_allowance")
-  creditsRemaining         Int                @default(3) @map("credits_remaining")
+  creditsMonthlyAllowance  Int                @default(0) @map("credits_monthly_allowance")
+  creditsRemaining         Int                @default(0) @map("credits_remaining")
   currentPeriodStart       DateTime           @default(now()) @map("current_period_start")
   currentPeriodEnd         DateTime           @map("current_period_end")
   cancelAtPeriodEnd        Boolean            @default(false) @map("cancel_at_period_end")
@@ -516,6 +515,7 @@ model ReactionAsset {
   id           String             @id @default(uuid())
   title        String
   description  String             @default("")
+  creatorName  String             @default("") @map("creator_name")
   status       String             @default("draft")
   categoryId   String?            @map("category_id")
   category     AssetCategory?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
@@ -762,5 +762,16 @@ model AuditEvent {
   @@index([organizationId, createdAt])
   @@index([targetType, targetId])
   @@map("audit_events")
+}
+
+model CommercialPolicy {
+  id             String   @id
+  weekTimezone   String   @map("week_timezone")
+  weekStartsOn   String   @map("week_starts_on")
+  weekStartsAt   String   @map("week_starts_at")
+  refundBehavior String   @map("refund_behavior")
+  decidedAt      DateTime @default(now()) @map("decided_at")
+
+  @@map("commercial_policy")
 }
 

@@ -66,15 +66,15 @@ export default function StepYou({
   return (
     <div className="max-w-xl mx-auto py-8 sm:py-12 animate-in fade-in slide-in-from-bottom-3 duration-200 w-full">
       <div className="text-center space-y-2 mb-8">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F6F7]">
           Tell us about you and your brand
         </h1>
-        <p className="text-xs sm:text-sm text-[#737373] max-w-md mx-auto">
+        <p className="text-xs sm:text-sm text-[#A4A9B1] max-w-md mx-auto">
           We analyze your live product, extract your software UI screenshot, and build your custom growth engine.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="fastlane-card p-6 sm:p-8 space-y-5 bg-white shadow-sm border border-[#E7E7E4]">
+      <form onSubmit={handleSubmit} className="fastlane-card p-6 sm:p-8 space-y-5 bg-[#171A1E] shadow-sm border border-[#272B31]">
         {error && (
           <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium animate-in fade-in">
             {error}
@@ -83,8 +83,8 @@ export default function StepYou({
 
         {/* Website URL Input */}
         <div className="space-y-1.5">
-          <label htmlFor="website-url" className="text-xs font-semibold text-[#171717] flex items-center gap-1.5">
-            <Globe className="w-3.5 h-3.5 text-[#6D5CE7]" />
+          <label htmlFor="website-url" className="text-xs font-semibold text-[#F5F6F7] flex items-center gap-1.5">
+            <Globe className="w-3.5 h-3.5 text-[#E7B66F]" />
             <span>Website URL</span>
           </label>
           <input
@@ -97,17 +97,17 @@ export default function StepYou({
               setUrl(e.target.value);
               if (error) setError(null);
             }}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] text-xs text-[#171717] font-medium transition-all"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#272B31] bg-[#171A1E]/60 focus:bg-[#171A1E] focus:outline-none focus:ring-2 focus:ring-[#E7B66F]/20 focus:border-[#E7B66F] text-xs text-[#F5F6F7] font-medium transition-all"
           />
-          <p className="text-[11px] text-[#737373]">
+          <p className="text-[11px] text-[#A4A9B1]">
             Our AI engine captures high-resolution software mockups and value propositions automatically.
           </p>
         </div>
 
         {/* Founder First Name Input */}
         <div className="space-y-1.5">
-          <label htmlFor="founder-name" className="text-xs font-semibold text-[#171717] flex items-center gap-1.5">
-            <User className="w-3.5 h-3.5 text-[#6D5CE7]" />
+          <label htmlFor="founder-name" className="text-xs font-semibold text-[#F5F6F7] flex items-center gap-1.5">
+            <User className="w-3.5 h-3.5 text-[#E7B66F]" />
             <span>Your First Name</span>
           </label>
           <input
@@ -120,21 +120,21 @@ export default function StepYou({
               setFounderName(e.target.value);
               if (error) setError(null);
             }}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] text-xs text-[#171717] font-medium transition-all"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#272B31] bg-[#171A1E]/60 focus:bg-[#171A1E] focus:outline-none focus:ring-2 focus:ring-[#E7B66F]/20 focus:border-[#E7B66F] text-xs text-[#F5F6F7] font-medium transition-all"
           />
         </div>
 
         {/* Referral Source Dropdown */}
         <div className="space-y-1.5">
-          <label htmlFor="referral-source" className="text-xs font-semibold text-[#171717] flex items-center gap-1.5">
-            <Share2 className="w-3.5 h-3.5 text-[#6D5CE7]" />
+          <label htmlFor="referral-source" className="text-xs font-semibold text-[#F5F6F7] flex items-center gap-1.5">
+            <Share2 className="w-3.5 h-3.5 text-[#E7B66F]" />
             <span>Where did you hear about us?</span>
           </label>
           <select
             id="referral-source"
             value={referralSource}
             onChange={(e) => setReferralSource(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] text-xs text-[#171717] font-medium transition-all cursor-pointer"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#272B31] bg-[#171A1E]/60 focus:bg-[#171A1E] focus:outline-none focus:ring-2 focus:ring-[#E7B66F]/20 focus:border-[#E7B66F] text-xs text-[#F5F6F7] font-medium transition-all cursor-pointer"
           >
             <option value="Twitter / X">Twitter / X</option>
             <option value="TikTok">TikTok</option>

@@ -21,8 +21,13 @@ const isPublicRoute = createRouteMatcher([
   "/terms",
   "/cookies(.*)",
   "/retention(.*)",
+  "/guides(.*)",
   "/sitemap.xml",
   "/robots.txt",
+  "/opengraph-image(.*)",
+  "/twitter-image(.*)",
+  "/icon(.*)",
+  "/apple-icon(.*)",
   "/videos(.*)",
   "/renders(.*)",
   "/images(.*)",
@@ -46,11 +51,34 @@ const isProtectedBrowserRoute = createRouteMatcher([
   "/dashboard(.*)",
   "/campaigns(.*)",
   "/studio(.*)",
+  "/projects(.*)",
   "/brand(.*)",
   "/radar(.*)",
   "/analytics(.*)",
   "/settings(.*)",
   "/admin(.*)",
+]);
+
+const noindexRoute = createRouteMatcher([
+  "/sign-in(.*)",
+  "/sign-up(.*)",
+  "/sso-callback(.*)",
+  "/onboarding(.*)",
+  "/dashboard(.*)",
+  "/campaigns(.*)",
+  "/studio(.*)",
+  "/projects(.*)",
+  "/brand(.*)",
+  "/radar(.*)",
+  "/analytics(.*)",
+  "/settings(.*)",
+  "/admin(.*)",
+  "/blog(.*)",
+  "/templates(.*)",
+  "/tools(.*)",
+  "/brands(.*)",
+  "/retention(.*)",
+  "/api/(.*)",
 ]);
 
 export default clerkMiddleware(async (auth, request) => {
@@ -68,7 +96,7 @@ export default clerkMiddleware(async (auth, request) => {
     request.method === "GET" && isTokenApprovalRoute(request);
 
   // 1. Protected browser routes require a Clerk session. Cookies and client headers are not credentials.
-  if (isProtectedBrowserRoute(request)) {
+  if (isProtectedBrowserRoute(request) && !path.startsWith("/brands")) {
     const { userId } = await auth();
     if (!userId) {
       const signInUrl = new URL("/sign-in", request.url);
@@ -76,7 +104,9 @@ export default clerkMiddleware(async (auth, request) => {
         ? `${request.nextUrl.pathname}${request.nextUrl.search}`
         : request.nextUrl.pathname;
       signInUrl.searchParams.set("redirect_url", targetPath);
-      return NextResponse.redirect(signInUrl);
+      const redirect = NextResponse.redirect(signInUrl);
+      redirect.headers.set("X-Robots-Tag", "noindex, nofollow");
+      return redirect;
     }
   } else if (!isPublicRoute(request) && !isPublicApprovalGet) {
     await auth.protect();
@@ -112,7 +142,7 @@ export default clerkMiddleware(async (auth, request) => {
   response.headers.set("x-request-id", spanContext.traceId);
   response.headers.set("x-trace-id", spanContext.traceId);
   response.headers.set("x-response-time-ms", durationMs.toString());
-  if (isProtectedBrowserRoute(request) || path.startsWith("/api/") || path.startsWith("/admin")) {
+  if (noindexRoute(request) || path.startsWith("/api/") || path.startsWith("/admin")) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
 

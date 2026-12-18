@@ -1,395 +1,107 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import AppShell from "@/components/layout/AppShell";
-import { Badge } from "@/components/ui/Badge";
-import {
-  Mail,
-  Send,
-  MessageSquare,
-  Sparkles,
-  Clock,
-  ShieldCheck,
-  CheckCircle2,
-  Copy,
-  ExternalLink,
-  HelpCircle,
-  Zap,
-  Bot,
-  AlertCircle,
-} from "lucide-react";
+import React, { useState } from "react";
+import { SiteHeader } from "@/components/marketing/site-header";
+import { SiteFooter } from "@/components/marketing/site-footer";
 
-type InquiryCategory =
-  | "ad_strategy"
-  | "custom_creator"
-  | "enterprise_bulk"
-  | "billing"
-  | "feedback";
+const categories = [
+  { id: "ad_strategy", label: "Library" },
+  { id: "custom_creator", label: "Studio" },
+  { id: "enterprise_bulk", label: "Publishing" },
+  { id: "billing", label: "Billing" },
+  { id: "feedback", label: "Something else" },
+] as const;
+
+type InquiryCategory = (typeof categories)[number]["id"];
 
 export default function ContactPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [category, setCategory] = useState<InquiryCategory>("ad_strategy");
+  const [category, setCategory] = useState<InquiryCategory>("billing");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [success, setSuccess] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const [brandName, setBrandName] = useState("");
-  const [credits, setCredits] = useState(0);
 
-  useEffect(() => {
-    fetch("/api/v1/workspace/active")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json) => {
-        if (json?.brandName) setBrandName(json.brandName);
-        if (json?.credits !== undefined) setCredits(json.credits);
-      })
-      .catch(() => {});
-  }, []);
-
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText("support@autougc.com");
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2000);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!message.trim() || !email.trim()) return;
-
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     setIsSubmitting(true);
     setErrorMessage(null);
+    setSuccess(null);
 
     try {
-      const res = await fetch("/api/v1/contact", {
+      const response = await fetch("/api/v1/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: name.trim() || "Founder",
+          name: name.trim(),
           email: email.trim(),
           category,
-          subject: subject.trim() || `Inquiry from ${brandName || "Founder"}`,
+          subject: subject.trim(),
           message: message.trim(),
         }),
       });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        setErrorMessage(data.error || "Failed to send message. Please try again.");
+      const data = await response.json();
+      if (!response.ok || !data.success) {
+        setErrorMessage(data.error || "The message could not be sent.");
         return;
       }
-
-      setIsSuccess(true);
-      setMessage("");
+      setSuccess(data.message || "Message received.");
       setSubject("");
+      setMessage("");
     } catch {
-      setErrorMessage("Network error sending your message. Please reach us at support@autougc.com.");
+      setErrorMessage("The message could not be sent. Email support@autougc.com.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <AppShell brandName={brandName} credits={credits}>
-      <div className="max-w-6xl mx-auto space-y-8 select-none pb-12">
-        {/* Header Section */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#E7E7E4] pb-6">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
-                Contact Founding Team
-              </h1>
-              <Badge variant="emerald" size="sm">
-                Live Support
-              </Badge>
-            </div>
-            <p className="text-xs text-[#737373] max-w-xl leading-relaxed">
-              Have questions about your UGC ad campaigns, custom creator actors, or scaling your video distribution? We answer every founder email personally.
-            </p>
+    <div className="flex min-h-screen flex-col bg-[#0B0C0E] text-[#F5F6F7]">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#E7B66F]">Contact</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight">Contact Tikreels.</h1>
+        <p className="mt-3 max-w-xl text-sm leading-7 text-[#A4A9B1]">
+          Questions about a plan, a clip, Studio, or a publish. This form records the message. It does not change your plan or your allowance.
+        </p>
+
+        <form onSubmit={handleSubmit} className="mt-10 space-y-5 rounded-[16px] border border-[#272B31] bg-[#171A1E] p-6 sm:p-8">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <label className="block text-sm">
+              <span className="text-[#A4A9B1]">Name</span>
+              <input required minLength={2} value={name} onChange={(event) => setName(event.target.value)} className="mt-2 h-11 w-full rounded-[10px] border border-[#272B31] bg-[#111316] px-3 text-[#F5F6F7] outline-none focus:border-[#E7B66F]" />
+            </label>
+            <label className="block text-sm">
+              <span className="text-[#A4A9B1]">Email</span>
+              <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-2 h-11 w-full rounded-[10px] border border-[#272B31] bg-[#111316] px-3 text-[#F5F6F7] outline-none focus:border-[#E7B66F]" />
+            </label>
           </div>
-
-          <div className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#F7F7F5] border border-[#E7E7E4] text-[11px] font-semibold text-[#171717]">
-            <Clock className="w-3.5 h-3.5 text-[#6D5CE7]" />
-            <span>Guaranteed reply within 2 hours</span>
-          </div>
-        </div>
-
-        {/* 2-Column Grid: Left Contact Form | Right Direct Channels & Concierge */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Column (span 7): Contact Form */}
-          <div className="lg:col-span-7 bg-white border border-[#E7E7E4] rounded-3xl p-6 sm:p-8 shadow-2xs space-y-6">
-            <div>
-              <h2 className="text-lg font-bold text-[#171717] tracking-tight">
-                Send Us a Direct Message
-              </h2>
-              <p className="text-xs text-[#737373] mt-0.5">
-                Our founders and core engineers monitor this queue 7 days a week.
-              </p>
-            </div>
-
-            {isSuccess ? (
-              <div className="p-8 rounded-2xl bg-[#F0EEFF] border border-[#DDD8FB] text-center space-y-3 animate-in fade-in duration-300">
-                <div className="w-12 h-12 rounded-full bg-[#6D5CE7] text-white flex items-center justify-center mx-auto shadow-sm">
-                  <CheckCircle2 className="w-6 h-6" />
-                </div>
-                <h3 className="text-base font-bold text-[#171717]">
-                  Message Received!
-                </h3>
-                <p className="text-xs text-[#737373] max-w-md mx-auto leading-relaxed">
-                  Thank you for reaching out. We have received your inquiry and a member of our founding team will email you back shortly.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setIsSuccess(false)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#171717] text-white text-xs font-semibold hover:bg-[#27272A] transition-colors"
-                >
-                  Send another message
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {errorMessage && (
-                  <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                    <span>{errorMessage}</span>
-                  </div>
-                )}
-
-                {/* Category Pills */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#171717]">
-                    Inquiry Topic
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      { id: "ad_strategy", label: "Ad Strategy" },
-                      { id: "custom_creator", label: "Custom Creator" },
-                      { id: "enterprise_bulk", label: "Enterprise Bulk" },
-                      { id: "billing", label: "Billing" },
-                      { id: "feedback", label: "Feedback" },
-                    ].map((cat) => (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => setCategory(cat.id as InquiryCategory)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
-                          category === cat.id
-                            ? "bg-[#171717] text-white border-[#171717]"
-                            : "bg-[#F7F7F5] text-[#737373] border-[#E7E7E4] hover:border-[#6D5CE7]"
-                        }`}
-                      >
-                        {cat.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Name & Work Email */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#171717]">
-                      Your Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Alex Vance"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/50 focus:bg-white text-xs text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7]"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-[#171717]">
-                      Work Email
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="alex@yourbrand.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/50 focus:bg-white text-xs text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7]"
-                    />
-                  </div>
-                </div>
-
-                {/* Subject */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#171717]">
-                    Subject
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Brief description of what you need..."
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/50 focus:bg-white text-xs text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7]"
-                  />
-                </div>
-
-                {/* Message */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-semibold text-[#171717]">
-                      Message
-                    </label>
-                    <span className="text-[10px] text-[#737373]">
-                      {message.length} chars
-                    </span>
-                  </div>
-                  <textarea
-                    rows={5}
-                    required
-                    placeholder="Tell us what you're trying to achieve or how we can assist..."
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/50 focus:bg-white text-xs text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] resize-none"
-                  />
-                </div>
-
-                <div className="pt-2">
-                  <button
-                    type="submit"
-                    disabled={isSubmitting || !message.trim() || !email.trim()}
-                    className="w-full py-3 px-5 rounded-2xl bg-[#171717] hover:bg-[#27272A] text-white text-xs font-bold uppercase tracking-wider shadow-sm transition-all hover:scale-[1.01] disabled:opacity-50 flex items-center justify-center gap-2"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        <span>Sending message...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-3.5 h-3.5" />
-                        <span>Send Direct Message</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-
-          {/* Right Column (span 5): Direct Concierge & Channels */}
-          <div className="lg:col-span-5 space-y-6">
-            {/* Direct Email Card */}
-            <div className="bg-[#F7F7F5] border border-[#E7E7E4] rounded-3xl p-6 shadow-2xs space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#171717] flex items-center justify-center text-white shrink-0">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#171717]">
-                    Email Us Directly
-                  </h3>
-                  <p className="text-[11px] text-[#737373]">
-                    Direct inbox for all user and partner inquiries
-                  </p>
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-white border border-[#E7E7E4] flex items-center justify-between gap-2">
-                <span className="text-xs font-mono font-semibold text-[#171717] select-all">
-                  support@autougc.com
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    className="p-1.5 rounded-lg hover:bg-[#F7F7F5] text-[#737373] transition-colors"
-                    title="Copy email"
-                  >
-                    {copiedEmail ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    ) : (
-                      <Copy className="w-4 h-4" />
-                    )}
-                  </button>
-                  <a
-                    href="mailto:support@autougc.com"
-                    className="p-1.5 rounded-lg hover:bg-[#F7F7F5] text-[#6D5CE7] transition-colors"
-                    title="Open mail client"
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                  </a>
-                </div>
-              </div>
-
-              <div className="pt-1 flex items-center gap-2 text-[11px] text-[#737373]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#6D5CE7]" />
-                <span>Enterprise SLA available on Scale Tier</span>
-              </div>
-            </div>
-
-            {/* Custom AI Creator Actor Requests */}
-            <div className="bg-white border border-[#E7E7E4] rounded-3xl p-6 shadow-2xs space-y-3">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#6D5CE7]" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#171717]">
-                  Custom Creator Avatars
-                </h3>
-              </div>
-              <p className="text-xs text-[#737373] leading-relaxed">
-                Want a proprietary AI creator actor cloned specifically for your software with custom background studio sets? Our team can train and deploy custom creator stems in 48 hours.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setCategory("custom_creator");
-                  setSubject("Custom AI Creator Actor Request");
-                  setMessage("Hi AutoUGC team, I would like to request a custom creator actor trained for our software...");
-                }}
-                className="text-xs font-semibold text-[#6D5CE7] hover:underline inline-flex items-center gap-1"
-              >
-                <span>Request custom avatar training &rarr;</span>
-              </button>
-            </div>
-
-            {/* Quick Answers / Help */}
-            <div className="bg-white border border-[#E7E7E4] rounded-3xl p-6 shadow-2xs space-y-3.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#171717]">
-                <HelpCircle className="w-4 h-4 text-[#6D5CE7]" />
-                <span>Frequently Asked</span>
-              </div>
-
-              <div className="space-y-3 text-xs">
-                <div>
-                  <h4 className="font-semibold text-[#171717]">
-                    How do 1-hour pre-publish email approvals work?
-                  </h4>
-                  <p className="text-[11px] text-[#737373] mt-0.5">
-                    Before any video publishes to your TikTok or Instagram, we email you a 1-click approval button. If you don&apos;t approve or edit, it stays paused.
-                  </p>
-                </div>
-
-                <div>
-                  <h4 className="font-semibold text-[#171717]">
-                    Can I edit the generated video scripts and voices?
-                  </h4>
-                  <p className="text-[11px] text-[#737373] mt-0.5">
-                    Yes! Click &quot;Launch Studio&quot; anytime to edit hook angles, change creator voices, customize captions, or re-render video ads.
-                  </p>
-                </div>
-
-                <div>
-                  <h4 className="font-semibold text-[#171717]">
-                    Can I connect burner / satellite TikTok accounts?
-                  </h4>
-                  <p className="text-[11px] text-[#737373] mt-0.5">
-                    Yes. On Growth (up to 5 accounts) and Scale (up to 15 accounts), you can connect multiple satellite accounts to test different viral angles.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </AppShell>
+          <label className="block text-sm">
+            <span className="text-[#A4A9B1]">Topic</span>
+            <select value={category} onChange={(event) => setCategory(event.target.value as InquiryCategory)} className="mt-2 h-11 w-full rounded-[10px] border border-[#272B31] bg-[#111316] px-3 text-[#F5F6F7] outline-none focus:border-[#E7B66F]">
+              {categories.map((item) => (
+                <option key={item.id} value={item.id}>{item.label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm">
+            <span className="text-[#A4A9B1]">Subject</span>
+            <input required minLength={3} value={subject} onChange={(event) => setSubject(event.target.value)} className="mt-2 h-11 w-full rounded-[10px] border border-[#272B31] bg-[#111316] px-3 text-[#F5F6F7] outline-none focus:border-[#E7B66F]" />
+          </label>
+          <label className="block text-sm">
+            <span className="text-[#A4A9B1]">Message</span>
+            <textarea required minLength={10} rows={6} value={message} onChange={(event) => setMessage(event.target.value)} className="mt-2 w-full rounded-[10px] border border-[#272B31] bg-[#111316] px-3 py-3 text-[#F5F6F7] outline-none focus:border-[#E7B66F]" />
+          </label>
+          {errorMessage ? <p className="text-sm text-[#E07A6A]" role="alert">{errorMessage}</p> : null}
+          {success ? <p className="text-sm text-[#7DCEA0]" role="status">{success}</p> : null}
+          <button type="submit" disabled={isSubmitting} className="inline-flex h-12 items-center rounded-full bg-[#E7B66F] px-6 text-sm font-semibold text-[#1A1408] disabled:opacity-60">
+            {isSubmitting ? "Sending" : "Send message"}
+          </button>
+        </form>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
-

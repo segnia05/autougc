@@ -89,7 +89,7 @@ async function fetchDashboardData(orgId: string) {
   const allowance = await EntitlementService.getWeeklyAllowance(orgId, "UTC");
 
   // Fetch library access details
-  const libraryAccess = await getLibraryAccess(orgId, packEntitlements);
+  const libraryAccess = await getLibraryAccess(entitlementCheck, packEntitlements);
 
   // Fetch connected social accounts
   const socialAccounts = await prisma.socialAccount.findMany({
@@ -207,50 +207,6 @@ async function fetchDashboardData(orgId: string) {
 /**
  * Format plan information for display
  */
-      allowance: {
-        remaining: allowance.remaining,
-        limit: allowance.limit,
-        used: allowance.used,
-        weekKey: allowance.weekKey,
-        resetDate: allowance.resetDate.toISOString(),
-      },
-      library: libraryAccess,
-      socialAccounts: socialAccounts.map(account => ({
-        id: account.id,
-        platform: account.platform,
-        accountHandle: account.accountHandle,
-        connectedAt: account.createdAt.toISOString(),
-        isActive: account.isActive,
-      })),
-      publishingHistory: publishingHistory.map(post => ({
-        id: post.id,
-        videoId: post.videoId,
-        platform: post.socialAccount.platform,
-        accountHandle: post.socialAccount.accountHandle,
-        caption: post.caption,
-        scheduledFor: post.scheduledFor.toISOString(),
-        publishStatus: post.publishStatus,
-        postUrl: post.postUrl,
-        platformPostId: post.platformPostId,
-      })),
-      projects: projects.map(project => ({
-        id: project.id,
-        title: project.title,
-        createdAt: project.createdAt.toISOString(),
-        updatedAt: project.updatedAt.toISOString(),
-      })),
-      videos: videos.map(video => ({
-        id: video.id,
-        renderStatus: video.renderStatus,
-        videoUrl: video.videoUrl,
-        createdAt: video.createdAt.toISOString(),
-      })),
-  };
-}
-
-/**
- * Format plan information for display
- */
 function formatPlanInfo(
   entitlementCheck: any,
   lifetimeEntitlement: any,
@@ -269,9 +225,7 @@ function formatPlanInfo(
   } else if (entitlementCheck.isMonthlyActive && subscriptionEntitlement) {
     return {
       type: "monthly" as const,
-      status: subscriptionEntitlement.periodEndsAt && new Date(subscriptionEntitlement.periodEndsAt) > new Date()
-        ? "active"
-        : "expired",
+      status: "active" as const,
       title: "Monthly Plan",
       amount: 50,
       currency: "USD",
@@ -293,45 +247,37 @@ function formatPlanInfo(
 /**
  * Get library access details including content packs
  */
-async function getLibraryAccess(orgId: string, packEntitlements: any[]) {
-  const hasLaunchLibrary = packEntitlements.some(e => e.kind === EntitlementKind.launch_library);
-  const hasSubscriberLibrary = packEntitlements.some(e => e.kind === EntitlementKind.subscription_library);
+async function getLibraryAccess(entitlementCheck: { isLifetime: boolean; hasLegacy: boolean; isMonthlyActive: boolean }, packEntitlements: any[]) {
+  const hasLaunchLibrary = entitlementCheck.isLifetime || entitlementCheck.hasLegacy;
+  const hasSubscriberLibrary = entitlementCheck.isMonthlyActive;
 
   // Get purchased packs with batch details
   const purchasedPackIds = packEntitlements
     .filter(e => e.kind === EntitlementKind.content_pack && e.batchId)
     .map(e => e.batchId);
 
-  const purchasedPacks = await prisma.releaseBatch.findMany({
-    where: {
-      id: { in: purchasedPackIds },
-    },
+  const purchasedPacks = purchasedPackIds.length === 0 ? [] : await prisma.releaseBatch.findMany({
+    where: { id: { in: purchasedPackIds } },
     select: {
       id: true,
       title: true,
       slug: true,
-      polarProductId: true,
-      _count: {
-        select: {
-          assetLinks: true,
-        },
-      },
+      _count: { select: { assets: true } },
     },
   });
 
-  const purchasedPacksWithDetails = purchasedPacks.map(pack => {
-    const entitlement = packEntitlements.find(e => e.batchId === pack.id);
+  const purchasedPacksWithDetails = purchasedPacks.map((pack) => {
+    const entitlement = packEntitlements.find((e) => e.batchId === pack.id);
     return {
       batchId: pack.id,
       title: pack.title,
       slug: pack.slug,
-      assetCount: pack._count.assetLinks,
-      purchasedAt: entitlement?.purchasedAt.toISOString(),
-      amount: 30, // Content packs are $30
+      assetCount: pack._count.assets,
+      purchasedAt: entitlement?.purchasedAt ? entitlement.purchasedAt.toISOString() : null,
+      amount: 30,
     };
   });
 
-  // Get available packs (published but not purchased)
   const availablePacks = await prisma.releaseBatch.findMany({
     where: {
       status: "published",
@@ -342,21 +288,17 @@ async function getLibraryAccess(orgId: string, packEntitlements: any[]) {
       title: true,
       slug: true,
       polarProductId: true,
-      _count: {
-        select: {
-          assetLinks: true,
-        },
-      },
+      _count: { select: { assets: true } },
     },
     orderBy: { publishedAt: "desc" },
     take: 10,
   });
 
-  const availablePacksWithDetails = availablePacks.map(pack => ({
+  const availablePacksWithDetails = availablePacks.map((pack) => ({
     batchId: pack.id,
     title: pack.title,
     slug: pack.slug,
-    assetCount: pack._count.assetLinks,
+    assetCount: pack._count.assets,
     polarProductId: pack.polarProductId,
     amount: 30,
   }));

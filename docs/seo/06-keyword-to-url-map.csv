@@ -1,0 +1,10 @@
+cluster,primary_url,status,why_this_url,do_not_create
+Licensed reaction library,/library,live when at least one clip is published,Server-rendered list of published clips. Anonymous HTML has no video file URL. The page stays noindex while the list is empty.,/reaction-video-library; /reaction-clips; emotion category URLs
+Pricing,/pricing,live,Only page whose job is the three prices and the weekly allowance.,/membership; /plans
+Rights,/terms,live,Visible rules for commercial use and no raw redistribution.,/license
+Brand,/,live,Navigational query for the product name.,/about
+Text on a reaction clip,/guides/text-on-a-reaction-clip,live,One walkthrough of the real Studio controls. It does not explain the TikTok app Text button.,/add-text-to-tiktok; /text-overlay
+Free stock clips,none,rejected,Different product and different license.,any URL
+Record-yourself reaction maker,none,rejected,Tikreels does not record the customer.,/reaction-video-maker
+TikTok Duet or Stitch,none,rejected,TikTok's feature.,/tiktok-duet; /tiktok-reaction
+AI reaction generator,none,rejected,Tikreels does not generate a face or a voice.,/ai-reaction-video

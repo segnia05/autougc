@@ -1,5 +1,6 @@
 export type AssetPool = "launch" | "subscriber" | "batch" | null;
 
+/** Week key for the stored policy: Monday 00:00 UTC. */
 export function utcWeekKey(date: Date): string {
   const utc = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
   const day = utc.getUTCDay() || 7;
@@ -9,7 +10,7 @@ export function utcWeekKey(date: Date): string {
   return `${utc.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
 
-/** Recommendation from the open-decisions note: monthly wins when both are active. Packs do not add allowance. */
+/** Monthly wins when both plans are active. Packs do not add allowance. The week boundary is commercial policy, Monday 00:00 UTC. */
 export function weeklyAllowance(input: { launch: boolean; monthlyActive: boolean }): number {
   if (input.monthlyActive) return 100;
   if (input.launch) return 50;

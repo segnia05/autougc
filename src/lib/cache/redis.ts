@@ -126,7 +126,7 @@ export class CacheService {
             match: fullPattern,
             count: 100,
           });
-          cursor = result[0];
+          cursor = Number(result[0]);
           keys.push(...result[1]);
         } while (cursor !== 0);
 
@@ -229,14 +229,8 @@ export class CacheService {
     }
 
     try {
-      const info = await redis.info('stats');
-      // Parse Redis INFO output for key count and memory usage
-      // This is a simplified version - full parsing would be more complex
-      
       return {
         enabled: true,
-        keysCount: undefined, // Would need to parse from INFO
-        memoryUsage: undefined,
       };
     } catch (error) {
       console.error('[Cache] Stats error:', error);

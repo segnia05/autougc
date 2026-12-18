@@ -24,7 +24,7 @@ export default function AppShell({
   const effectiveBrand = brandName || "Workspace";
 
   return (
-    <div className="flex min-h-screen bg-[#F4F8FC] text-[#0E1726]">
+    <div className="flex min-h-screen bg-[#0B0C0E] text-[#F5F6F7]">
       <div className="hidden shrink-0 md:block">
         <AppSidebar brandName={effectiveBrand} credits={credits ?? 0} planTier={planTier} />
       </div>
@@ -46,15 +46,15 @@ export default function AppShell({
         <div className="fixed inset-0 z-50 flex md:hidden">
           <button
             type="button"
-            className="absolute inset-0 bg-[#171717]/30"
+            className="absolute inset-0 bg-black/60"
             aria-label="Close navigation"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative z-10 h-full w-72 max-w-[85vw] bg-[#F7F7F5] shadow-xl">
+          <div className="relative z-10 h-full w-72 max-w-[85vw] bg-[#111316] shadow-xl">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E7E7E4] bg-white"
+              className="absolute right-3 top-3 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#272B31] bg-[#171A1E] text-[#F5F6F7]"
               aria-label="Close navigation menu"
             >
               <X className="h-4 w-4" />

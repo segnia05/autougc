@@ -82,14 +82,14 @@ export function StudioMockup() {
 
                 {/* Play button overlay */}
                 <div className="absolute bottom-4 left-4 right-4 bg-black/60 backdrop-blur-sm rounded-lg px-3 py-2 flex items-center gap-2">
-                  <button className="w-6 h-6 bg-white rounded-full flex items-center justify-center">
+                  <button className="w-6 h-6 bg-[#171A1E] rounded-full flex items-center justify-center">
                     <svg className="w-3 h-3 text-black" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M8 5v14l11-7z" />
                     </svg>
                   </button>
                   <div className="text-white text-xs">00:08 / 00:15</div>
-                  <div className="flex-1 h-1 bg-white/30 rounded-full overflow-hidden">
-                    <div className="h-full w-1/2 bg-white rounded-full"></div>
+                  <div className="flex-1 h-1 bg-[#171A1E]/30 rounded-full overflow-hidden">
+                    <div className="h-full w-1/2 bg-[#171A1E] rounded-full"></div>
                   </div>
                 </div>
               </div>
@@ -143,7 +143,7 @@ export function StudioMockup() {
               <label className="text-studio-text-secondary text-xs mb-1 block">Color</label>
               <div className="flex gap-2">
                 <div className="w-8 h-8 bg-brand-primary rounded border border-studio-border"></div>
-                <div className="w-8 h-8 bg-white rounded border border-studio-border"></div>
+                <div className="w-8 h-8 bg-[#171A1E] rounded border border-studio-border"></div>
                 <div className="w-8 h-8 bg-black rounded border border-studio-border"></div>
               </div>
             </div>

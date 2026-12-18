@@ -40,6 +40,8 @@ export type PublishAssetInput = {
   previewKey: string | null;
   originalKey: string | null;
   license: PublishLicenseInput | null;
+  pool: "launch" | "subscriber" | "batch" | null;
+  hasBatch: boolean;
   now: Date;
 };
 
@@ -78,6 +80,12 @@ export function publishBlockers(input: PublishAssetInput): string[] {
   }
   if (libraryObjectKind(input.originalKey ?? "") !== "original") {
     blockers.push("The reaction video must be stored before publishing.");
+  }
+  if (!input.pool) {
+    blockers.push("Choose Launch library, Monthly library, or a weekly pack.");
+  }
+  if (input.pool === "batch" && !input.hasBatch) {
+    blockers.push("A weekly pack clip must belong to one pack.");
   }
   return blockers;
 }

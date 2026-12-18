@@ -12,7 +12,6 @@ import {
   WebhookProcessingResult,
 } from "./types";
 import { prisma } from "@/db/client";
-import { grantCredits, refreshSubscriptionAllowance } from "./credits";
 import { cacheManager } from "@/lib/cache/cacheManager";
 import { applyLibraryPayment } from "./libraryEntitlement";
 import { grantCommercialEntitlement, rememberWebhook } from "./grantCommercialEntitlement";
@@ -420,11 +419,12 @@ export async function processPolarWebhook(
   let payload: any;
   try {
     const wh = new Webhook(webhookSecret);
-    payload = wh.verify(rawBody, {
+    wh.verify(rawBody, {
       "webhook-id": webhookId,
       "webhook-timestamp": timestamp,
       "webhook-signature": signature,
     });
+    payload = JSON.parse(rawBody);
   } catch {
     return {
       handled: false,
@@ -436,7 +436,7 @@ export async function processPolarWebhook(
 
   // Idempotency check using WebhookIdempotencyService
   const eventType = payload.type || "unknown";
-  const alreadyProcessed = await WebhookIdempotencyService.isProcessed("polar", webhookId);
+  const alreadyProcessed = await WebhookIdempotencyService.wasProcessed("polar", webhookId);
   if (alreadyProcessed) {
     return {
       handled: true,
@@ -469,6 +469,18 @@ export async function processPolarWebhook(
     
     if (eventType === "order.paid" || eventType === "order.refunded" || eventType === "subscription.canceled" || eventType === "subscription.cycled") {
       if (offer === "pack") {
+        const packCheck = await EntitlementService.getEntitlementCheck(String(organizationId));
+        if (eventType === "order.paid" && !packCheck.isLifetime) {
+          await WebhookIdempotencyService.checkAndRecordEvent("polar", webhookId, eventType || offer, payload);
+          return {
+            handled: true,
+            provider: "polar" as const,
+            eventType,
+            organizationId: String(organizationId),
+            skipped: true,
+            reason: "content_pack_requires_lifetime",
+          };
+        }
         await grantCommercialEntitlement({
           organizationId: String(organizationId),
           providerEventId: String(data.id),
@@ -507,17 +519,12 @@ export async function processPolarWebhook(
       }
       
       // Mark webhook as processed using WebhookIdempotencyService
-      await WebhookIdempotencyService.markProcessed("polar", webhookId, {
-        eventType: eventType || offer,
-        organizationId: String(organizationId),
-        providerEventId: String(data.id),
-        offer,
-      });
-      
+      await WebhookIdempotencyService.checkAndRecordEvent("polar", webhookId, eventType || offer || "unknown", payload);
+
       // Validate entitlement was created correctly
       if (eventType === "order.paid") {
         const check = await EntitlementService.getEntitlementCheck(String(organizationId));
-        if (!check.hasAccess && !check.hasLifetime && !check.hasMonthly) {
+        if (!check.hasAccess && !check.isLifetime && !check.isMonthlyActive) {
           console.error(`Webhook ${webhookId}: Entitlement check failed after ${offer} purchase for org ${organizationId}`);
         }
       }
@@ -559,12 +566,7 @@ export async function processPolarWebhook(
       });
       
       // Mark webhook as processed
-      await WebhookIdempotencyService.markProcessed("polar", webhookId, {
-        eventType,
-        organizationId: String(libraryOrgId),
-        providerOrderId: String(data.id),
-        libraryClass,
-      });
+      await WebhookIdempotencyService.checkAndRecordEvent("polar", webhookId, eventType || "unknown", payload);
     }
     return {
       handled: true,
@@ -574,201 +576,12 @@ export async function processPolarWebhook(
     };
   }
 
-  // Legacy subscription credit system (Starter/Growth/Scale - deprecated but kept for existing customers)
-  const orgId = data.metadata?.organizationId || data.customer?.external_id || data.external_customer_id;
-  const rawTier = data.metadata?.planTier || "starter";
-  const planTier = (["starter", "growth", "scale"].includes(rawTier) ? rawTier : "starter") as BillingTier;
-
-  // Recurring subscription cycle renewed
-  if (eventType === "subscription.cycled") {
-    if (orgId) {
-      const allowance = TIER_ALLOWANCES[planTier];
-      await refreshSubscriptionAllowance(
-        orgId,
-        planTier,
-        `polar_subscription_cycled:${data.id || webhookId}`,
-        data.id
-      );
-
-      try {
-        await prisma.subscription.updateMany({
-          where: { organizationId: orgId },
-          data: {
-            currentPeriodStart: new Date(data.current_period_start || Date.now()),
-            currentPeriodEnd: new Date(data.current_period_end || Date.now() + 30 * 86400 * 1000),
-            status: "active",
-          },
-        });
-      } catch {
-        // Handled cleanly in dev fallback
-      }
-      
-      await WebhookIdempotencyService.markProcessed("polar", webhookId, {
-        eventType,
-        organizationId: orgId,
-        planTier,
-        allowance,
-      });
-
-      return {
-        handled: true,
-        provider: "polar",
-        eventType,
-        organizationId: orgId,
-        planTier,
-        creditsResetTo: allowance,
-      };
-    }
-  }
-
-  // Order created or paid: check whether this is a subscription renewal cycle or initial/one-off order
-  if (eventType === "order.created" || eventType === "order.paid") {
-    if (orgId) {
-      const allowance = TIER_ALLOWANCES[planTier];
-      const isCycleRenewal =
-        data.billing_reason === "subscription_cycle" ||
-        data.metadata?.isRenewal === "true" ||
-        data.metadata?.isRenewal === true;
-
-      if (isCycleRenewal) {
-        // Renewal payment resets credits directly to tier allowance (e.g. 20 for starter)
-        await refreshSubscriptionAllowance(
-          orgId,
-          planTier,
-          `polar_${eventType}_renewal:${data.id || webhookId}`,
-          data.id
-        );
-        
-        await WebhookIdempotencyService.markProcessed("polar", webhookId, {
-          eventType,
-          organizationId: orgId,
-          planTier,
-          isCycleRenewal: true,
-        });
-        
-        return {
-          handled: true,
-          provider: "polar",
-          eventType,
-          organizationId: orgId,
-          planTier,
-          creditsResetTo: allowance,
-        };
-      } else {
-        await grantCredits(orgId, allowance, `polar_${eventType}:${data.id || webhookId}`, data.id);
-        
-        await WebhookIdempotencyService.markProcessed("polar", webhookId, {
-          eventType,
-          organizationId: orgId,
-          planTier,
-          isCycleRenewal: false,
-        });
-        
-        return {
-          handled: true,
-          provider: "polar",
-          eventType,
-          organizationId: orgId,
-          planTier,
-          creditsGranted: allowance,
-        };
-      }
-    }
-  }
-
-  // Initial subscription activated: set/reset balance to monthly tier quota
-  if (eventType === "subscription.created" || eventType === "subscription.active") {
-    if (orgId) {
-      const allowance = TIER_ALLOWANCES[planTier];
-      await refreshSubscriptionAllowance(
-        orgId,
-        planTier,
-        `polar_${eventType}:${data.id || webhookId}`,
-        data.id
-      );
-
-      try {
-        await prisma.subscription.upsert({
-          where: { organizationId: orgId },
-          update: {
-            planTier,
-            status: "active",
-            stripeCustomerId: data.customer_id || `polar_cust_${orgId.slice(-8)}`,
-            stripeSubscriptionId: data.id || `polar_sub_${Date.now()}`,
-            creditsMonthlyAllowance: allowance,
-            creditsRemaining: allowance,
-            currentPeriodStart: new Date(data.current_period_start || Date.now()),
-            currentPeriodEnd: new Date(data.current_period_end || Date.now() + 30 * 86400 * 1000),
-            cancelAtPeriodEnd: false,
-          },
-          create: {
-            organizationId: orgId,
-            planTier,
-            status: "active",
-            stripeCustomerId: data.customer_id || `polar_cust_${orgId.slice(-8)}`,
-            stripeSubscriptionId: data.id || `polar_sub_${Date.now()}`,
-            creditsMonthlyAllowance: allowance,
-            creditsRemaining: allowance,
-            currentPeriodStart: new Date(data.current_period_start || Date.now()),
-            currentPeriodEnd: new Date(data.current_period_end || Date.now() + 30 * 86400 * 1000),
-            cancelAtPeriodEnd: false,
-          },
-        });
-      } catch {
-        // Handled cleanly in dev fallback
-      }
-      
-      await WebhookIdempotencyService.markProcessed("polar", webhookId, {
-        eventType,
-        organizationId: orgId,
-        planTier,
-        allowance,
-      });
-
-      return {
-        handled: true,
-        provider: "polar",
-        eventType,
-        organizationId: orgId,
-        planTier,
-        creditsResetTo: allowance,
-      };
-    }
-  }
-
-  if (eventType === "subscription.canceled" || eventType === "subscription.revoked") {
-    if (orgId) {
-      await prisma.subscription.updateMany({
-        where: { organizationId: orgId },
-        data: {
-          status: "canceled",
-          cancelAtPeriodEnd: true,
-        },
-      });
-      
-      await WebhookIdempotencyService.markProcessed("polar", webhookId, {
-        eventType,
-        organizationId: orgId,
-      });
-
-      return {
-        handled: true,
-        provider: "polar",
-        eventType,
-        organizationId: orgId,
-      };
-    }
-  }
-
-  // Unknown event type - still mark as processed to prevent retry loops
-  await WebhookIdempotencyService.markProcessed("polar", webhookId, {
-    eventType: eventType || "unknown",
-    handled: false,
-  });
-
+  await WebhookIdempotencyService.checkAndRecordEvent("polar", webhookId, eventType || "ignored", payload);
   return {
     handled: true,
     provider: "polar",
-    eventType: eventType || "unhandled",
+    eventType: eventType || "ignored",
+    skipped: true,
+    reason: "legacy_credit_plans_retired",
   };
 }

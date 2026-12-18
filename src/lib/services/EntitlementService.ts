@@ -12,6 +12,7 @@
  */
 
 import { prisma } from '@/lib/db/prisma';
+import { utcWeekKey } from '@/lib/billing/commercialRules';
 import {
   AssetPool,
   EntitlementKind,
@@ -21,11 +22,14 @@ import {
 
 export interface EntitlementCheck {
   hasAccess: boolean;
+  hasLibraryAccess: boolean;
+  planType: "lifetime" | "monthly" | "none";
   reason?: string;
   allowedPools: AssetPool[];
   weeklyLimit: number;
   isLifetime: boolean;
   isMonthlyActive: boolean;
+  hasLegacy: boolean;
   purchasedBatchIds: string[];
 }
 
@@ -44,7 +48,7 @@ export class EntitlementService {
   static async checkAssetAccess(
     organizationId: string,
     assetId: string
-  ): Promise<{ hasAccess: boolean; reason?: string }> {
+  ): Promise<{ hasAccess: boolean; canAccess: boolean; reason?: string }> {
     // Get asset with pool information
     const asset = await prisma.reactionAsset.findUnique({
       where: { id: assetId },
@@ -61,7 +65,7 @@ export class EntitlementService {
     });
 
     if (!asset || asset.status !== 'published') {
-      return { hasAccess: false, reason: 'Asset not found or not published' };
+      return { hasAccess: false, canAccess: false, reason: 'Asset not found or not published' };
     }
 
     // Get organization entitlements
@@ -70,33 +74,33 @@ export class EntitlementService {
     // Check access based on pool
     switch (asset.pool) {
       case AssetPool.launch:
-        if (entitlementCheck.isLifetime) {
-          return { hasAccess: true };
+        if (entitlementCheck.isLifetime || entitlementCheck.hasLegacy) {
+          return { hasAccess: true, canAccess: true };
         }
         return {
-          hasAccess: false,
+          hasAccess: false, canAccess: false,
           reason: 'Launch library requires Lifetime plan',
         };
 
       case AssetPool.subscriber:
-        if (entitlementCheck.isMonthlyActive || entitlementCheck.isLifetime) {
-          return { hasAccess: true };
+        if (entitlementCheck.isMonthlyActive) {
+          return { hasAccess: true, canAccess: true };
         }
         return {
-          hasAccess: false,
-          reason: 'Subscriber library requires active Monthly or Lifetime plan',
+          hasAccess: false, canAccess: false,
+          reason: 'Subscriber library requires an active Monthly plan',
         };
 
       case AssetPool.batch:
         // Check if batch is owned via content pack purchase
         const batchId = asset.batchLinks[0]?.batchId;
         if (!batchId) {
-          return { hasAccess: false, reason: 'Asset batch not configured' };
+          return { hasAccess: false, canAccess: false, reason: 'Asset batch not configured' };
         }
 
         // Lifetime can purchase packs
         if (entitlementCheck.purchasedBatchIds.includes(batchId)) {
-          return { hasAccess: true };
+          return { hasAccess: true, canAccess: true };
         }
 
         // Active monthly subscriber gets published batches automatically
@@ -106,17 +110,20 @@ export class EntitlementService {
             select: { status: true },
           });
           if (batch?.status === ReleaseBatchStatus.published) {
-            return { hasAccess: true };
+            return { hasAccess: true, canAccess: true };
           }
         }
 
         return {
-          hasAccess: false,
+          hasAccess: false, canAccess: false,
           reason: 'Content pack requires purchase or active Monthly subscription',
         };
 
       default:
-        return { hasAccess: false, reason: 'Unknown asset pool' };
+        if (asset.pool === null && entitlementCheck.hasLegacy) {
+          return { hasAccess: true, canAccess: true };
+        }
+        return { hasAccess: false, canAccess: false, reason: 'Unknown asset pool' };
     }
   }
 
@@ -146,8 +153,7 @@ export class EntitlementService {
     const activeSubscription = entitlements.find(
       (e) =>
         e.kind === EntitlementKind.subscription_library &&
-        e.periodEndsAt &&
-        e.periodEndsAt > now
+        (!e.periodEndsAt || e.periodEndsAt > now)
     );
 
     const isMonthlyActive = !!activeSubscription;
@@ -156,33 +162,31 @@ export class EntitlementService {
       .filter((e) => e.kind === EntitlementKind.content_pack && e.batchId)
       .map((e) => e.batchId!);
 
-    // Determine allowed pools
+    const legacy = await prisma.libraryEntitlement.findFirst({
+      where: { organizationId, status: "active", scope: "reaction_library" },
+      select: { id: true },
+    });
+    const hasLegacy = Boolean(legacy);
+
     const allowedPools: AssetPool[] = [];
-    if (hasLifetime) {
-      allowedPools.push(AssetPool.launch);
-      allowedPools.push(AssetPool.subscriber); // Lifetime also gets subscriber content
-    }
-    if (isMonthlyActive) {
-      allowedPools.push(AssetPool.subscriber);
-    }
-    if (purchasedBatchIds.length > 0 || isMonthlyActive) {
-      allowedPools.push(AssetPool.batch);
-    }
+    if (hasLifetime) allowedPools.push(AssetPool.launch);
+    if (isMonthlyActive) allowedPools.push(AssetPool.subscriber);
+    if (purchasedBatchIds.length > 0 || isMonthlyActive) allowedPools.push(AssetPool.batch);
 
-    // Weekly limit based on plan
-    const weeklyLimit = hasLifetime ? 50 : isMonthlyActive ? 100 : 0;
+    const weeklyLimit = isMonthlyActive ? 100 : hasLifetime ? 50 : 0;
 
+    const hasAccess = allowedPools.length > 0;
     return {
-      hasAccess: allowedPools.length > 0,
+      hasAccess,
+      hasLibraryAccess: hasAccess || hasLegacy,
+      planType: isMonthlyActive ? "monthly" : hasLifetime ? "lifetime" : "none",
       allowedPools: Array.from(new Set(allowedPools)),
       weeklyLimit,
       isLifetime: hasLifetime,
       isMonthlyActive,
+      hasLegacy,
       purchasedBatchIds,
-      reason:
-        allowedPools.length === 0
-          ? 'No active plan. Purchase Lifetime or Monthly to access library.'
-          : undefined,
+      reason: hasAccess || hasLegacy ? undefined : "No active plan. Purchase Lifetime or Monthly to access library.",
     };
   }
 
@@ -209,18 +213,16 @@ export class EntitlementService {
     const weeklyLimit = entitlementCheck.weeklyLimit;
 
     // Calculate current week key
-    const weekKey = this.calculateWeekKey(new Date(), timezone);
+    const weekKey = utcWeekKey(new Date());
 
-    // Count committed reservations for this week
     const usedCount = await prisma.usageReservation.count({
       where: {
         organizationId,
         weekKey,
-        status: 'committed',
+        status: { in: ['reserved', 'committed'] },
       },
     });
 
-    // Calculate reset date (next Sunday midnight UTC)
     const resetDate = this.calculateNextReset(timezone);
 
     return {
@@ -324,48 +326,11 @@ export class EntitlementService {
     return false;
   }
 
-  /**
-   * Calculate week key for usage tracking
-   * Format: YYYY-Www (e.g., "2024-W51")
-   * Week starts Sunday
-   */
-  private static calculateWeekKey(date: Date, timezone: string): string {
-    // Convert to specified timezone
-    const dateInTz = new Date(
-      date.toLocaleString('en-US', { timeZone: timezone })
-    );
-
-    // Get the year
-    const year = dateInTz.getFullYear();
-
-    // Calculate week number (Sunday as start of week)
-    const startOfYear = new Date(year, 0, 1);
-    const startDayOfWeek = startOfYear.getDay(); // 0 = Sunday
-    const daysOffset = startDayOfWeek === 0 ? 0 : 7 - startDayOfWeek;
-    const firstSunday = new Date(year, 0, 1 + daysOffset);
-
-    const diffMs = dateInTz.getTime() - firstSunday.getTime();
-    const weekNumber = Math.floor(diffMs / (7 * 24 * 60 * 60 * 1000)) + 1;
-
-    return `${year}-W${weekNumber.toString().padStart(2, '0')}`;
-  }
-
-  /**
-   * Calculate next reset date (Sunday midnight in specified timezone)
-   */
-  private static calculateNextReset(timezone: string): Date {
+  private static calculateNextReset(_timezone: string): Date {
     const now = new Date();
-    const nowInTz = new Date(now.toLocaleString('en-US', { timeZone: timezone }));
-
-    // Find next Sunday
-    const dayOfWeek = nowInTz.getDay(); // 0 = Sunday
-    const daysUntilSunday = dayOfWeek === 0 ? 7 : 7 - dayOfWeek;
-
-    const nextSunday = new Date(nowInTz);
-    nextSunday.setDate(nextSunday.getDate() + daysUntilSunday);
-    nextSunday.setHours(0, 0, 0, 0);
-
-    return nextSunday;
+    const day = now.getUTCDay();
+    const daysUntilMonday = day === 1 ? 7 : (8 - day) % 7;
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + daysUntilMonday));
   }
 
   /**

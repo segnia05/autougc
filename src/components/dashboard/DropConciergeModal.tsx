@@ -132,12 +132,12 @@ export default function DropConciergeModal({
         </div>
       )}
 
-      <div className="relative w-full max-w-3xl bg-white border border-[#E7E7E4] rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[92vh]">
+      <div className="relative w-full max-w-3xl bg-[#171A1E] border border-[#272B31] rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[92vh]">
         {/* Close Button */}
         <button
           onClick={onClose}
           aria-label="Close Drop Concierge"
-          className="absolute top-4 right-4 z-20 p-2 rounded-full bg-white/90 md:bg-[#F7F7F5] text-[#171717] hover:bg-[#E7E7E4] transition-colors border border-[#E7E7E4] cursor-pointer"
+          className="absolute top-4 right-4 z-20 p-2 rounded-full bg-[#171A1E]/90 md:bg-[#171A1E] text-[#F5F6F7] hover:bg-[#E7E7E4] transition-colors border border-[#272B31] cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -145,7 +145,7 @@ export default function DropConciergeModal({
         {/* Left Column: 9:16 Vertical Video Player with Controls */}
         <div className="w-full md:w-5/12 bg-[#171717] p-6 flex flex-col items-center justify-between text-white shrink-0">
           <div className="w-full text-center mb-3">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-[#737373]">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[#A4A9B1]">
               {dropData.hookAngle || "Creator Video Ad"}
             </span>
             <div className="text-xs font-semibold text-white truncate mt-0.5">
@@ -170,7 +170,7 @@ export default function DropConciergeModal({
             <button
               type="button"
               onClick={handleDownloadMp4}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#6D5CE7] hover:bg-[#C24E2B] text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-md transition-transform hover:scale-[1.01] cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#E7B66F] hover:bg-[#C24E2B] text-[#1A1408] font-semibold text-xs flex items-center justify-center gap-2 shadow-md transition-transform hover:scale-[1.01] cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Download 1080p MP4</span>
@@ -179,7 +179,7 @@ export default function DropConciergeModal({
             {dropData.videoId && (
               <Link
                 href={`/studio?videoId=${dropData.videoId}`}
-                className="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-[#D4D4D8] hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 transition-colors border border-white/10"
+                className="w-full py-2 px-3 rounded-xl bg-[#171A1E]/10 hover:bg-[#171A1E]/20 text-[#D4D4D8] hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 transition-colors border border-white/10"
               >
                 <Edit2 className="w-3 h-3" />
                 <span>Customize in Studio Canvas</span>
@@ -189,35 +189,35 @@ export default function DropConciergeModal({
         </div>
 
         {/* Right Column: Drop Concierge Details, Optimal Time Badge & Viral Copy Box */}
-        <div className="w-full md:w-7/12 p-6 flex flex-col justify-between overflow-y-auto bg-[#F7F7F5]">
+        <div className="w-full md:w-7/12 p-6 flex flex-col justify-between overflow-y-auto bg-[#171A1E]">
           <div>
             {/* Header Badge */}
             <div className="flex items-center gap-2 mb-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0EEFF] text-[#6D5CE7] border border-[#DDD8FB] text-[10px] font-bold uppercase tracking-wider">
-                <Sparkles className="w-3 h-3 text-[#6D5CE7]" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F0EEFF] text-[#E7B66F] border border-[#DDD8FB] text-[10px] font-bold uppercase tracking-wider">
+                <Sparkles className="w-3 h-3 text-[#E7B66F]" />
                 Drop Concierge Package
               </span>
             </div>
 
-            <h2 className="text-lg font-bold text-[#171717] tracking-tight">
+            <h2 className="text-lg font-bold text-[#F5F6F7] tracking-tight">
               Ready to Post on Socials
             </h2>
-            <p className="text-xs text-[#737373] mt-1 leading-relaxed">
+            <p className="text-xs text-[#A4A9B1] mt-1 leading-relaxed">
               Download your 1080p vertical video, copy the pre-written caption & hashtags, and drop directly onto your TikTok or Instagram channels.
             </p>
 
             {/* Optimal Posting Time Badge: Calculated by our distribution engine for peak algorithm reach */}
-            <div className="mt-4 p-4 bg-white border border-[#E7E7E4] rounded-xl flex flex-col gap-2 shadow-2xs">
+            <div className="mt-4 p-4 bg-[#171A1E] border border-[#272B31] rounded-xl flex flex-col gap-2 shadow-2xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-[#F0EEFF] flex items-center justify-center text-[#6D5CE7]">
+                  <div className="w-7 h-7 rounded-lg bg-[#F0EEFF] flex items-center justify-center text-[#E7B66F]">
                     <Calendar className="w-3.5 h-3.5" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-mono text-[#737373] uppercase block">
+                    <span className="text-[10px] font-mono text-[#A4A9B1] uppercase block">
                       Optimal Posting Time
                     </span>
-                    <span className="text-xs font-bold text-[#171717]">
+                    <span className="text-xs font-bold text-[#F5F6F7]">
                       {dropData.optimalPostingTime || "Today at 4:15 PM EST"}
                     </span>
                   </div>
@@ -229,17 +229,17 @@ export default function DropConciergeModal({
                 </span>
               </div>
 
-              <div className="pt-2 border-t border-[#E7E7E4] text-[11px] text-[#737373] leading-tight">
+              <div className="pt-2 border-t border-[#272B31] text-[11px] text-[#A4A9B1] leading-tight">
                 Calculated by our distribution engine for peak algorithm reach.
               </div>
             </div>
 
             {/* Target Channel Info (if present) */}
             {dropData.channelHandle && (
-              <div className="mt-2.5 px-3.5 py-2 bg-white border border-[#E7E7E4] rounded-xl flex items-center justify-between text-xs">
-                <span className="text-[#737373]">Target Social Channel:</span>
-                <span className="font-semibold text-[#171717] capitalize">
-                  {dropData.targetPlatform || "tiktok"} · <strong className="text-[#6D5CE7]">{dropData.channelHandle}</strong>
+              <div className="mt-2.5 px-3.5 py-2 bg-[#171A1E] border border-[#272B31] rounded-xl flex items-center justify-between text-xs">
+                <span className="text-[#A4A9B1]">Target Social Channel:</span>
+                <span className="font-semibold text-[#F5F6F7] capitalize">
+                  {dropData.targetPlatform || "tiktok"} · <strong className="text-[#E7B66F]">{dropData.channelHandle}</strong>
                 </span>
               </div>
             )}
@@ -247,7 +247,7 @@ export default function DropConciergeModal({
             {/* Caption & Hashtags Section */}
             <div className="mt-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold text-[#171717]">
+                <span className="text-[11px] font-semibold text-[#F5F6F7]">
                   Pre-Written Caption &amp; Viral Hashtags
                 </span>
                 
@@ -255,7 +255,7 @@ export default function DropConciergeModal({
                 <button
                   type="button"
                   onClick={handleCopyCaptionOnly}
-                  className="text-xs font-semibold text-[#6D5CE7] hover:text-[#C24E2B] flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-[#E7E7E4] hover:bg-[#F0EEFF] transition-colors cursor-pointer shadow-2xs"
+                  className="text-xs font-semibold text-[#E7B66F] hover:text-[#C24E2B] flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#171A1E] border border-[#272B31] hover:bg-[#F0EEFF] transition-colors cursor-pointer shadow-2xs"
                 >
                   {copiedCaption ? (
                     <>
@@ -275,14 +275,14 @@ export default function DropConciergeModal({
                 readOnly
                 rows={4}
                 value={fullCaptionAndTags}
-                className="w-full p-3 rounded-xl border border-[#E7E7E4] bg-white text-xs text-[#171717] font-sans leading-relaxed resize-none focus:outline-none shadow-2xs"
+                className="w-full p-3 rounded-xl border border-[#272B31] bg-[#171A1E] text-xs text-[#F5F6F7] font-sans leading-relaxed resize-none focus:outline-none shadow-2xs"
               />
             </div>
 
             {/* 1-Click "Copy Hashtags" Button & Pills */}
-            <div className="mt-3 p-3 bg-white border border-[#E7E7E4] rounded-xl space-y-2">
+            <div className="mt-3 p-3 bg-[#171A1E] border border-[#272B31] rounded-xl space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-[#737373] font-mono uppercase">
+                <span className="text-[10px] text-[#A4A9B1] font-mono uppercase">
                   Viral Hashtags
                 </span>
 
@@ -290,7 +290,7 @@ export default function DropConciergeModal({
                 <button
                   type="button"
                   onClick={handleCopyHashtagsOnly}
-                  className="text-xs font-semibold text-[#6D5CE7] hover:text-[#C24E2B] flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-semibold text-[#E7B66F] hover:text-[#C24E2B] flex items-center gap-1 cursor-pointer"
                 >
                   {copiedHashtags ? (
                     <>
@@ -316,7 +316,7 @@ export default function DropConciergeModal({
                       navigator.clipboard.writeText(cleanTag);
                       showToast(`Copied ${cleanTag}`);
                     }}
-                    className="text-[10px] px-2 py-0.5 rounded-md bg-[#F7F7F5] border border-[#E7E7E4] text-[#171717] font-medium hover:border-[#6D5CE7] transition-colors cursor-pointer"
+                    className="text-[10px] px-2 py-0.5 rounded-md bg-[#171A1E] border border-[#272B31] text-[#F5F6F7] font-medium hover:border-[#E7B66F] transition-colors cursor-pointer"
                     title="Click to copy single hashtag"
                   >
                     {tag.startsWith("#") ? tag : `#${tag}`}
@@ -327,13 +327,13 @@ export default function DropConciergeModal({
           </div>
 
           {/* Footer Controls: Links & "Mark as Published" button */}
-          <div className="mt-6 pt-4 border-t border-[#E7E7E4] flex items-center justify-between gap-3">
+          <div className="mt-6 pt-4 border-t border-[#272B31] flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <a
                 href="https://www.tiktok.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[11px] text-[#737373] hover:text-[#171717] font-medium flex items-center gap-1"
+                className="text-[11px] text-[#A4A9B1] hover:text-[#F5F6F7] font-medium flex items-center gap-1"
               >
                 <span>TikTok</span>
                 <ExternalLink className="w-3 h-3" />
@@ -343,7 +343,7 @@ export default function DropConciergeModal({
                 href="https://www.instagram.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[11px] text-[#737373] hover:text-[#171717] font-medium flex items-center gap-1"
+                className="text-[11px] text-[#A4A9B1] hover:text-[#F5F6F7] font-medium flex items-center gap-1"
               >
                 <span>Instagram</span>
                 <ExternalLink className="w-3 h-3" />

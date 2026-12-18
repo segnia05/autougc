@@ -309,7 +309,7 @@ export default function ProjectsPage() {
                     aria-label={`Open ${project.title}`}
                   >
                     <div className="flex flex-col items-center gap-2">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#171A1E]">
                         <svg
                           className="h-6 w-6 text-brand-primary"
                           fill="none"

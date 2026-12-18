@@ -27,7 +27,7 @@ export function ReactionGrid() {
             {reaction.emoji}
           </div>
           {/* Play button overlay */}
-          <div className="absolute bottom-3 right-3 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center shadow-md">
+          <div className="absolute bottom-3 right-3 w-10 h-10 bg-[#171A1E]/90 rounded-full flex items-center justify-center shadow-md">
             <svg className="w-5 h-5 text-brand-primary" fill="currentColor" viewBox="0 0 24 24">
               <path d="M8 5v14l11-7z" />
             </svg>

@@ -19,7 +19,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-brand-primary text-white hover:bg-brand-primary-hover active:bg-brand-primary-active focus-visible:ring-brand-primary",
+          "bg-brand-primary text-[#1A1408] hover:bg-brand-primary-hover active:bg-brand-primary-active focus-visible:ring-brand-primary",
         secondary:
           "bg-surface-default border-2 border-brand-primary text-brand-primary hover:bg-surface-hover active:bg-surface-subtle focus-visible:ring-brand-primary",
         ghost:
@@ -126,3 +126,5 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 );
 
 Button.displayName = "Button";
+
+export default Button;

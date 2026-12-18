@@ -5,12 +5,26 @@ import { libraryObjectExists, libraryStorageStatus } from "@/lib/storage/library
 import { recordAudit } from "@/lib/audit/recordAudit";
 
 const slugSchema = z.string().trim().min(1).max(60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const creatorNameSchema = z.string().trim().min(1).max(80);
+const poolSchema = z.enum(["launch", "subscriber", "batch"]);
+
+export function catalogSlug(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+}
 
 export const createAssetSchema = z.object({
   title: z.string().trim().min(1).max(140),
   description: z.string().trim().max(2000).optional(),
   categorySlug: slugSchema.optional(),
   categoryName: z.string().trim().min(1).max(80).optional(),
+  creatorName: creatorNameSchema.optional(),
+  pool: poolSchema.optional(),
+  batchId: z.string().uuid().optional(),
   tags: z.array(slugSchema).max(12).optional(),
   durationMs: z.number().int().min(0).max(10 * 60 * 1000).optional(),
   width: z.number().int().min(0).max(8000).optional(),
@@ -25,7 +39,7 @@ export const updateAssetSchema = createAssetSchema.partial().extend({
   frameRate: z.number().int().min(1).max(120).nullable().optional(),
   fileSizeBytes: z.number().int().positive().nullable().optional(),
   mimeType: z.string().max(80).nullable().optional(),
-  pool: z.enum(["launch", "subscriber", "batch"]).nullable().optional(),
+  pool: poolSchema.nullable().optional(),
   primaryEmotionSlug: slugSchema.optional(),
   batchId: z.string().uuid().nullable().optional(),
 });
@@ -83,6 +97,9 @@ async function attachGeneratedLicense(assetId: string) {
 }
 
 export async function createLibraryAsset(input: z.infer<typeof createAssetSchema>) {
+  if (input.pool === "batch" && !input.batchId) {
+    throw new Error("A weekly pack clip needs a release batch.");
+  }
   let categoryId: string | undefined;
   if (input.categorySlug && input.categoryName) {
     const category = await prisma.assetCategory.upsert({
@@ -92,17 +109,25 @@ export async function createLibraryAsset(input: z.infer<typeof createAssetSchema
     });
     categoryId = category.id;
   }
-  const asset = await prisma.reactionAsset.create({
-    data: {
-      title: input.title,
-      description: input.description ?? "",
-      status: "draft",
-      categoryId,
-      durationMs: input.durationMs ?? 0,
-      width: input.width ?? 0,
-      height: input.height ?? 0,
-      aspectRatio: input.aspectRatio ?? "9:16",
-    },
+  const asset = await prisma.$transaction(async (tx) => {
+    const created = await tx.reactionAsset.create({
+      data: {
+        title: input.title,
+        description: input.description ?? "",
+        creatorName: input.creatorName ?? "",
+        status: "draft",
+        categoryId,
+        pool: input.pool,
+        durationMs: input.durationMs ?? 0,
+        width: input.width ?? 0,
+        height: input.height ?? 0,
+        aspectRatio: input.aspectRatio ?? "9:16",
+      },
+    });
+    if (input.pool === "batch" && input.batchId) {
+      await tx.releaseBatchAsset.create({ data: { assetId: created.id, batchId: input.batchId } });
+    }
+    return created;
   });
   if (input.tags?.length) await replaceTags(asset.id, input.tags);
   await attachGeneratedLicense(asset.id);
@@ -126,6 +151,15 @@ export async function updateLibraryAsset(id: string, input: z.infer<typeof updat
     categoryId = category.id;
   }
 
+  if (input.pool === "batch") {
+    if (!input.batchId) return { error: "A weekly pack clip needs a release batch." };
+    const batch = await prisma.releaseBatch.findUnique({ where: { id: input.batchId }, select: { id: true } });
+    if (!batch) return { error: "That release batch does not exist." };
+  }
+  if (input.pool !== undefined && input.pool !== "batch") {
+    await prisma.releaseBatchAsset.deleteMany({ where: { assetId: id } });
+  }
+
   const asset = await prisma.reactionAsset.update({
     where: { id },
     data: {
@@ -136,6 +170,7 @@ export async function updateLibraryAsset(id: string, input: z.infer<typeof updat
       width: input.width,
       height: input.height,
       aspectRatio: input.aspectRatio,
+      creatorName: input.creatorName,
       posterKey: input.posterKey,
       previewKey: input.previewKey,
       originalKey: input.originalKey,
@@ -146,15 +181,9 @@ export async function updateLibraryAsset(id: string, input: z.infer<typeof updat
     },
   });
   if (input.tags) await replaceTags(asset.id, input.tags);
-  if (input.pool && input.pool !== "batch") {
+  if (input.pool === "batch" && input.batchId) {
     await prisma.releaseBatchAsset.deleteMany({ where: { assetId: id } });
-  }
-  if (input.pool === "batch") {
-    if (!input.batchId) return { error: "A batch clip needs a release batch." };
-    const batch = await prisma.releaseBatch.findUnique({ where: { id: input.batchId }, select: { id: true } });
-    if (!batch) return { error: "That release batch does not exist." };
-    await prisma.releaseBatchAsset.deleteMany({ where: { assetId: id } });
-    await prisma.releaseBatchAsset.create({ data: { assetId: id, batchId: batch.id } });
+    await prisma.releaseBatchAsset.create({ data: { assetId: id, batchId: input.batchId } });
   }
   if (input.primaryEmotionSlug) {
     const name = input.primaryEmotionSlug.replace(/-/g, " ");
@@ -203,7 +232,7 @@ export async function publishLibraryAsset(id: string) {
   }
   const licensed = await prisma.reactionAsset.findUnique({
     where: { id },
-    include: { license: true },
+    include: { license: true, batchLinks: { select: { batchId: true } } },
   });
   if (!licensed) return { error: "Clip not found.", status: 404 as const };
 
@@ -215,6 +244,8 @@ export async function publishLibraryAsset(id: string) {
     posterKey: licensed.posterKey,
     previewKey: licensed.previewKey,
     originalKey: licensed.originalKey,
+    pool: licensed.pool,
+    hasBatch: licensed.batchLinks.length > 0,
     now: new Date(),
     license: licensed.license,
   });

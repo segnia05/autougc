@@ -16,10 +16,10 @@ export function AutoUGCLogo({
 }: AutoUGCLogoProps) {
   const content = (
     <div className={className}>
-      <span className={iconClassName} aria-hidden="true">
-        ✻
+      <span className="grid h-8 w-8 place-items-center rounded-[8px] bg-[#E7B66F] text-[#1A1408]" aria-hidden="true">
+        <svg className="ml-0.5 h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
       </span>
-      <span className={textClassName}>AutoUGC</span>
+      <span className={textClassName}>Tikreels</span>
     </div>
   );
 
@@ -28,7 +28,7 @@ export function AutoUGCLogo({
       <Link
         href={href}
         className="group focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 rounded-lg inline-flex items-center"
-        aria-label="AutoUGC Home"
+        aria-label="Tikreels home"
       >
         {content}
       </Link>

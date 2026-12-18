@@ -52,11 +52,7 @@ export async function GET(request: NextRequest) {
         videoId: job.videoId
       }
     },
-    select: {
-      status: true,
-      committedAt: true,
-      releasedAt: true
-    }
+    select: { status: true, updatedAt: true },
   });
 
   if (job.status === "completed" && video?.videoUrl) {
@@ -78,8 +74,8 @@ export async function GET(request: NextRequest) {
       },
       allowance: reservation ? {
         status: reservation.status,
-        committedAt: reservation.committedAt,
-        releasedAt: reservation.releasedAt
+        committedAt: reservation.status === "committed" ? reservation.updatedAt : null,
+        releasedAt: reservation.status === "released" ? reservation.updatedAt : null
       } : undefined
     });
   }
@@ -99,7 +95,7 @@ export async function GET(request: NextRequest) {
         error: job.errorMessage || "Rendering failed.",
         allowance: reservation ? {
           status: reservation.status,
-          releasedAt: reservation.releasedAt
+          releasedAt: reservation.status === "released" ? reservation.updatedAt : null
         } : undefined
       },
       { status: 200 }

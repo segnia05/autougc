@@ -7,6 +7,7 @@
 
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 const HERO_CLIPS = [
@@ -63,7 +64,7 @@ const HERO_CLIPS = [
 
 export function HeroCarousel() {
   return (
-    <div className="flex items-end justify-center gap-2 md:gap-3">
+    <div className="flex items-end justify-center gap-3 overflow-x-auto px-1 pb-2 md:overflow-visible">
       {HERO_CLIPS.map((clip, index) => (
         <ClipTile key={clip.id} clip={clip} index={index} />
       ))}
@@ -86,12 +87,13 @@ function ClipTile({
       style={{
         height: `${clip.height}px`,
         flex: "1 1 0%",
-        maxWidth: "180px",
+        minWidth: "132px",
+        maxWidth: "168px",
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className="relative w-full h-full rounded-card overflow-hidden shadow-soft group-hover:shadow-lift transition-shadow duration-enter">
+      <Link href="/library" className="relative block h-full w-full overflow-hidden rounded-card shadow-soft transition-shadow group-hover:shadow-lift">
         {/* Thumbnail */}
         <img
           src={clip.thumbnailUrl}
@@ -119,13 +121,13 @@ function ClipTile({
             isHovered ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <div className="w-12 h-12 rounded-full bg-white/95 flex items-center justify-center backdrop-blur-sm transform transition-transform duration-state group-hover:scale-110">
+          <div className="w-12 h-12 rounded-full bg-[#171A1E]/95 flex items-center justify-center backdrop-blur-sm transform transition-transform duration-state group-hover:scale-110">
             <svg className="w-5 h-5 text-ink ml-0.5" fill="currentColor" viewBox="0 0 24 24">
               <path d="M8 5v14l11-7z" />
             </svg>
           </div>
         </div>
-      </div>
+      </Link>
     </div>
   );
 }

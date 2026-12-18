@@ -194,7 +194,7 @@ export default function DashboardPage() {
         <section className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
           <div>
             <h2 className="text-4xl font-medium tracking-tight">Welcome back</h2>
-            <p className="mt-3 text-sm leading-6 text-[#737373]">
+            <p className="mt-3 text-sm leading-6 text-[#A4A9B1]">
               {plan.type === "none" 
                 ? "Get started with a Lifetime or Monthly plan" 
                 : "Your reaction library is ready"}
@@ -203,14 +203,14 @@ export default function DashboardPage() {
           <div className="flex gap-3">
             <Link 
               href="/library" 
-              className="inline-flex h-11 items-center rounded-lg bg-[#121A2B] px-4 text-sm font-medium text-white hover:bg-[#5B4ACB]"
+              className="inline-flex h-11 items-center rounded-full bg-[#E7B66F] px-5 text-sm font-semibold text-[#1A1408] hover:bg-[#F0C98F]"
             >
               Browse Library
             </Link>
             {plan.type === "none" && (
               <Link 
                 href="/pricing" 
-                className="inline-flex h-11 items-center rounded-lg border border-[#E7E7E4] px-4 text-sm font-medium hover:bg-[#F7F7F5]"
+                className="inline-flex h-11 items-center rounded-lg border border-[#272B31] px-4 text-sm font-medium hover:bg-[#171A1E]"
               >
                 View Plans
               </Link>
@@ -220,20 +220,20 @@ export default function DashboardPage() {
 
         {/* Social Notice */}
         {socialNotice && (
-          <div className="rounded-xl border border-[#E7E7E4] bg-[#F7F7F5] px-4 py-3 text-sm" role="status">
+          <div className="rounded-xl border border-[#272B31] bg-[#171A1E] px-4 py-3 text-sm" role="status">
             {socialNotice}
           </div>
         )}
 
         {/* Plan Overview Card */}
-        <section className="rounded-2xl border border-[#E7E7E4] bg-white p-6">
+        <section className="rounded-2xl border border-[#272B31] bg-[#171A1E] p-6">
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-2xl">{planBadge.icon}</span>
                 <h3 className="text-xl font-semibold">{plan.title}</h3>
               </div>
-              <p className="mt-1 text-sm text-[#737373]">{plan.description}</p>
+              <p className="mt-1 text-sm text-[#A4A9B1]">{plan.description}</p>
               {plan.amount && (
                 <p className="mt-2 text-lg font-medium">
                   {formatCurrency(plan.amount, plan.currency)}
@@ -243,7 +243,7 @@ export default function DashboardPage() {
             {plan.type !== "none" && (
               <Link
                 href="/pricing"
-                className="inline-flex h-10 items-center rounded-lg border border-[#E7E7E4] px-4 text-sm font-medium hover:bg-[#F7F7F5]"
+                className="inline-flex h-10 items-center rounded-lg border border-[#272B31] px-4 text-sm font-medium hover:bg-[#171A1E]"
               >
                 Manage Plan
               </Link>
@@ -253,33 +253,33 @@ export default function DashboardPage() {
 
         {/* Weekly Allowance Card */}
         {plan.type !== "none" && (
-          <section className="rounded-2xl border border-[#E7E7E4] bg-[#F7F7F5] p-6">
+          <section className="rounded-2xl border border-[#272B31] bg-[#171A1E] p-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-medium">Weekly Publishing Allowance</h3>
-              <span className="text-xs font-medium uppercase tracking-[0.12em] text-[#737373]">
+              <span className="text-xs font-medium uppercase tracking-[0.12em] text-[#A4A9B1]">
                 {allowance.weekKey}
               </span>
             </div>
             
             <div className="mt-4 flex items-baseline gap-2">
               <span className="text-5xl font-medium tabular-nums">{allowance.remaining}</span>
-              <span className="text-lg text-[#737373]">/ {allowance.limit} remaining</span>
+              <span className="text-lg text-[#A4A9B1]">/ {allowance.limit} remaining</span>
             </div>
             
-            <div className="mt-4 h-3 overflow-hidden rounded-full bg-white">
+            <div className="mt-4 h-3 overflow-hidden rounded-full bg-[#272B31]">
               <div 
                 className={`h-full transition-all ${allowanceColor}`}
                 style={{ width: `${allowancePercentage}%` }} 
               />
             </div>
             
-            <p className="mt-3 text-sm text-[#737373]">
+            <p className="mt-3 text-sm text-[#A4A9B1]">
               {allowance.used} used · Resets {formatResetDate(new Date(allowance.resetDate))}
             </p>
             
-            <div className="mt-4 rounded-lg bg-blue-50 px-4 py-3">
-              <p className="text-sm text-blue-900">
-                💡 <strong>Shared Allowance:</strong> Export + publish to TikTok + Instagram = 1 use (not 3)
+            <div className="mt-4 rounded-lg border border-[#3A3328] bg-[#17140F] px-4 py-3">
+              <p className="text-sm text-[#F0C98F]">
+                Export and a later publish of that same video count as one use.
               </p>
             </div>
           </section>
@@ -287,46 +287,46 @@ export default function DashboardPage() {
 
         {/* Library Access Card */}
         {plan.type !== "none" && (
-          <section className="rounded-2xl border border-[#E7E7E4] bg-white p-6">
+          <section className="rounded-2xl border border-[#272B31] bg-[#171A1E] p-6">
             <h3 className="text-lg font-medium">Your Library Access</h3>
             
             <div className="mt-4 space-y-3">
               {/* Launch Library */}
-              <div className="flex items-center gap-3 rounded-lg bg-[#F7F7F5] p-3">
-                <span className="text-xl">{library.hasLaunchLibrary ? "✅" : "🔒"}</span>
+              <div className="flex items-center gap-3 rounded-lg bg-[#171A1E] p-3">
+                <span className={`text-xs font-semibold uppercase tracking-[0.12em] ${library.hasLaunchLibrary ? "text-[#7DCEA0]" : "text-[#747B85]"}`}>{library.hasLaunchLibrary ? "Open" : "Locked"}</span>
                 <div className="flex-1">
                   <p className="font-medium">Launch Library</p>
-                  <p className="text-sm text-[#737373]">3,000+ reaction clips</p>
+                  <p className="text-sm text-[#A4A9B1]">Opens as clips are published</p>
                 </div>
               </div>
 
               {/* Subscriber Library */}
-              <div className="flex items-center gap-3 rounded-lg bg-[#F7F7F5] p-3">
-                <span className="text-xl">{library.hasSubscriberLibrary ? "✅" : "🔒"}</span>
+              <div className="flex items-center gap-3 rounded-lg bg-[#171A1E] p-3">
+                <span className={`text-xs font-semibold uppercase tracking-[0.12em] ${library.hasSubscriberLibrary ? "text-[#7DCEA0]" : "text-[#747B85]"}`}>{library.hasSubscriberLibrary ? "Open" : "Locked"}</span>
                 <div className="flex-1">
                   <p className="font-medium">Subscriber Library</p>
-                  <p className="text-sm text-[#737373]">
-                    1,500+ clips · {library.hasSubscriberLibrary ? "Active" : "Requires Monthly plan"}
+                  <p className="text-sm text-[#A4A9B1]">
+                    {library.hasSubscriberLibrary ? "Open while Monthly is active" : "Requires an active Monthly plan"}
                   </p>
                 </div>
               </div>
 
               {/* Purchased Packs */}
               {library.purchasedPacks.length > 0 && (
-                <div className="mt-4 pt-4 border-t border-[#E7E7E4]">
+                <div className="mt-4 pt-4 border-t border-[#272B31]">
                   <p className="font-medium mb-3">
                     Content Packs ({library.purchasedPacks.length})
                   </p>
                   {library.purchasedPacks.map(pack => (
                     <div 
                       key={pack.batchId} 
-                      className="flex items-center justify-between rounded-lg bg-[#F7F7F5] p-3 mb-2"
+                      className="flex items-center justify-between rounded-lg bg-[#171A1E] p-3 mb-2"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="text-lg">✅</span>
+                        <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#7DCEA0]">Owned</span>
                         <div>
                           <p className="text-sm font-medium">{pack.title}</p>
-                          <p className="text-xs text-[#737373]">
+                          <p className="text-xs text-[#A4A9B1]">
                             {pack.assetCount} clips · ${pack.amount}
                           </p>
                         </div>
@@ -341,23 +341,23 @@ export default function DashboardPage() {
 
               {/* Available Packs */}
               {library.availablePacks.length > 0 && plan.type === "lifetime" && (
-                <div className="mt-4 pt-4 border-t border-[#E7E7E4]">
+                <div className="mt-4 pt-4 border-t border-[#272B31]">
                   <p className="font-medium mb-3">Available for Purchase</p>
                   {library.availablePacks.map(pack => (
                     <div 
                       key={pack.batchId}
-                      className="flex items-center justify-between rounded-lg border border-[#E7E7E4] p-3 mb-2"
+                      className="flex items-center justify-between rounded-lg border border-[#272B31] p-3 mb-2"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="text-lg">🛒</span>
+                        <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#A4A9B1]">Pack</span>
                         <div>
                           <p className="text-sm font-medium">{pack.title}</p>
-                          <p className="text-xs text-[#737373]">{pack.assetCount} clips</p>
+                          <p className="text-xs text-[#A4A9B1]">{pack.assetCount} clips</p>
                         </div>
                       </div>
                       <Link
                         href="/pricing"
-                        className="inline-flex h-8 items-center rounded-lg bg-[#121A2B] px-3 text-xs font-medium text-white hover:bg-[#5B4ACB]"
+                        className="inline-flex h-8 items-center rounded-full bg-[#E7B66F] px-3 text-xs font-semibold text-[#1A1408] hover:bg-[#F0C98F]"
                       >
                         ${pack.amount}
                       </Link>
@@ -369,7 +369,7 @@ export default function DashboardPage() {
             
             <Link
               href="/library"
-              className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-lg border border-[#E7E7E4] text-sm font-medium hover:bg-[#F7F7F5]"
+              className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-lg border border-[#272B31] text-sm font-medium hover:bg-[#171A1E]"
             >
               Browse Library
             </Link>
@@ -379,28 +379,28 @@ export default function DashboardPage() {
         {/* Two Column Grid */}
         <section className="grid gap-4 lg:grid-cols-2">
           {/* Connected Accounts Card */}
-          <div className="rounded-2xl border border-[#E7E7E4] p-6">
+          <div className="rounded-2xl border border-[#272B31] p-6">
             <h3 className="text-lg font-medium">Connected Accounts</h3>
             
             <div className="mt-4 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => connect("tiktok")}
-                className="h-10 rounded-lg bg-[#171717] px-3 text-xs font-medium text-white hover:bg-[#000]"
+                className="h-10 rounded-full bg-[#E7B66F] px-4 text-xs font-semibold text-[#1A1408] hover:bg-[#F0C98F]"
               >
-                🎵 Connect TikTok
+                Connect TikTok
               </button>
               <button
                 type="button"
                 onClick={() => connect("instagram")}
-                className="h-10 rounded-lg border border-[#E7E7E4] px-3 text-xs font-medium hover:bg-[#F7F7F5]"
+                className="h-10 rounded-lg border border-[#272B31] px-3 text-xs font-medium hover:bg-[#171A1E]"
               >
-                📸 Connect Instagram
+                Connect Instagram
               </button>
             </div>
 
             {socialAccounts.length === 0 ? (
-              <p className="mt-6 text-sm text-[#737373]">
+              <p className="mt-6 text-sm text-[#A4A9B1]">
                 No accounts connected yet. Connect TikTok or Instagram to publish directly.
               </p>
             ) : (
@@ -410,13 +410,13 @@ export default function DashboardPage() {
                   return (
                     <li
                       key={account.id}
-                      className="flex items-center justify-between rounded-lg bg-[#F7F7F5] px-4 py-3"
+                      className="flex items-center justify-between rounded-lg bg-[#171A1E] px-4 py-3"
                     >
                       <div className="flex items-center gap-2">
                         <span className="text-lg">{platform.icon}</span>
                         <div>
                           <p className="text-sm font-medium">{platform.name}</p>
-                          <p className="text-xs text-[#737373]">{account.accountHandle}</p>
+                          <p className="text-xs text-[#A4A9B1]">{account.accountHandle}</p>
                         </div>
                       </div>
                       <span className="text-xs text-[#A3A3A3]">
@@ -430,16 +430,16 @@ export default function DashboardPage() {
           </div>
 
           {/* Publishing History Card */}
-          <div className="rounded-2xl border border-[#E7E7E4] p-6">
+          <div className="rounded-2xl border border-[#272B31] p-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-medium">Publishing History</h3>
               {publishingHistory.length > 0 && (
-                <span className="text-xs text-[#737373]">Last 50</span>
+                <span className="text-xs text-[#A4A9B1]">Last 50</span>
               )}
             </div>
 
             {publishingHistory.length === 0 ? (
-              <p className="mt-6 text-sm text-[#737373]">
+              <p className="mt-6 text-sm text-[#A4A9B1]">
                 Nothing published yet. Export a video and publish it to TikTok or Instagram.
               </p>
             ) : (
@@ -449,7 +449,7 @@ export default function DashboardPage() {
                   const platform = formatPlatform(post.platform);
                   
                   return (
-                    <li key={post.id} className="rounded-lg bg-[#F7F7F5] px-4 py-3">
+                    <li key={post.id} className="rounded-lg bg-[#171A1E] px-4 py-3">
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                           <span>{platform.icon}</span>
@@ -467,7 +467,7 @@ export default function DashboardPage() {
                           href={post.postUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-2 inline-flex text-xs text-[#5B4ACB] hover:underline"
+                          className="mt-2 inline-flex text-xs text-[#E7B66F] hover:underline"
                         >
                           View Post →
                         </a>
@@ -482,25 +482,24 @@ export default function DashboardPage() {
 
         {/* No Plan CTA */}
         {plan.type === "none" && (
-          <section className="rounded-2xl border-2 border-dashed border-[#E7E7E4] p-8 text-center">
+          <section className="rounded-2xl border-2 border-dashed border-[#272B31] p-8 text-center">
             <div className="mx-auto max-w-md">
-              <span className="text-5xl">🎬</span>
-              <h3 className="mt-4 text-xl font-semibold">Start Creating Reaction Videos</h3>
-              <p className="mt-2 text-sm text-[#737373]">
-                Get access to 3,000+ reaction clips and start publishing to TikTok and Instagram
+              <h3 className="mt-4 text-xl font-semibold">Start with a plan</h3>
+              <p className="mt-2 text-sm text-[#A4A9B1]">
+                Lifetime or Monthly opens the library. Export from Studio, then publish when a platform is connected.
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
                 <Link
                   href="/pricing"
-                  className="inline-flex h-11 items-center justify-center rounded-lg bg-[#121A2B] px-6 text-sm font-medium text-white hover:bg-[#5B4ACB]"
+                  className="inline-flex h-11 items-center justify-center rounded-full bg-[#E7B66F] px-6 text-sm font-semibold text-[#1A1408] hover:bg-[#F0C98F]"
                 >
-                  💎 Lifetime · $149.99
+                  Lifetime · $149.99
                 </Link>
                 <Link
                   href="/pricing"
-                  className="inline-flex h-11 items-center justify-center rounded-lg border border-[#E7E7E4] px-6 text-sm font-medium hover:bg-[#F7F7F5]"
+                  className="inline-flex h-11 items-center justify-center rounded-lg border border-[#272B31] px-6 text-sm font-medium hover:bg-[#171A1E]"
                 >
-                  🔄 Monthly · $50/mo
+                  Monthly · $50/mo
                 </Link>
               </div>
             </div>

@@ -97,42 +97,42 @@ export default function IntegrationsSettingsPage() {
         <div>
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1 text-xs text-[#737373] hover:text-[#171717] font-medium transition-colors mb-2"
+            className="inline-flex items-center gap-1 text-xs text-[#A4A9B1] hover:text-[#F5F6F7] font-medium transition-colors mb-2"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
             <span>Settings</span>
           </Link>
 
-          <h1 className="text-2xl font-bold tracking-tight text-[#171717]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#F5F6F7]">
             Integrations
           </h1>
 
-          <div className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#737373]">
-            Where AutoUGC posts · {connectedCount} of 10 connected
+          <div className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[#A4A9B1]">
+            Where Tikreels posts · {connectedCount} of 10 connected
           </div>
         </div>
 
         {/* Social Organic Publisher Cards List (Screenshot 2 Match) */}
-        <div className="fastlane-card bg-white overflow-hidden divide-y divide-[#E7E7E4]">
+        <div className="fastlane-card bg-[#171A1E] overflow-hidden divide-y divide-[#E7E7E4]">
           {channels.map((channel) => (
             <div
               key={channel.id}
-              className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-[#F7F7F5]/40 transition-colors"
+              className="p-4 sm:p-5 flex items-center justify-between gap-4 hover:bg-[#171A1E]/40 transition-colors"
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-[#F7F7F5] border border-[#E7E7E4] flex items-center justify-center text-[#171717] shadow-2xs">
+                <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-[#171A1E] border border-[#272B31] flex items-center justify-center text-[#F5F6F7] shadow-2xs">
                   {channel.iconSvg}
                 </div>
 
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[#171717]">
+                  <div className="text-xs font-semibold text-[#F5F6F7]">
                     {channel.name}
                   </div>
-                  <div className="text-[11px] text-[#737373] truncate">
+                  <div className="text-[11px] text-[#A4A9B1] truncate">
                     {channel.isConnected ? "Connected & active" : channel.subtitle}
                   </div>
                   {channel.notice && !channel.isConnected && (
-                    <div className="text-[10px] text-[#737373] mt-0.5">
+                    <div className="text-[10px] text-[#A4A9B1] mt-0.5">
                       {channel.notice}
                     </div>
                   )}
@@ -163,7 +163,7 @@ export default function IntegrationsSettingsPage() {
 
         {/* Warmed Accounts Bridge Callout (Screenshot 2 Match) */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#FFF9F6] border border-[#F5E2DA]">
-          <div className="text-xs text-[#737373]">
+          <div className="text-xs text-[#A4A9B1]">
             Ready-made accounts we run for you have their own page in Settings.
           </div>
           <button
@@ -171,29 +171,29 @@ export default function IntegrationsSettingsPage() {
             className="btn-fastlane-white text-xs px-3.5 py-1.5 h-8 self-start sm:self-center flex items-center gap-1 shadow-2xs"
           >
             <span>Warmed accounts</span>
-            <ChevronRight className="w-3.5 h-3.5 text-[#737373]" />
+            <ChevronRight className="w-3.5 h-3.5 text-[#A4A9B1]" />
           </button>
         </div>
 
         {/* ADS Section (Screenshot 2 Match) */}
         <div className="space-y-2 pt-2">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#737373]">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#A4A9B1]">
             Ads
           </div>
 
           <div
             onClick={() => setMetaConnected(!metaConnected)}
-            className="fastlane-card p-4 sm:p-5 bg-white flex items-center justify-between gap-4 cursor-pointer hover:border-[#E7E7E4] transition-all group shadow-2xs"
+            className="fastlane-card p-4 sm:p-5 bg-[#171A1E] flex items-center justify-between gap-4 cursor-pointer hover:border-[#272B31] transition-all group shadow-2xs"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-white border border-[#E7E7E4] flex items-center justify-center text-[#0668E1] shadow-2xs">
+              <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-[#171A1E] border border-[#272B31] flex items-center justify-center text-[#0668E1] shadow-2xs">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 4.5C7.3 4.5 3.5 7.9 3.5 12c0 2.4 1.3 4.6 3.3 5.9.3.2.4.6.2.9-.2.3-.6.4-.9.2-2.4-1.6-3.9-4.2-3.9-7C2.2 6.8 6.6 3 12 3s9.8 3.8 9.8 9c0 2.8-1.5 5.4-3.9 7-.3.2-.7.1-.9-.2-.2-.3-.1-.7.2-.9 2-1.3 3.3-3.5 3.3-5.9 0-4.1-3.8-7.5-8.5-7.5zm-2.7 6.3c-1.3 0-2.4 1-2.4 2.3 0 1.2 1.1 2.3 2.4 2.3 1 0 1.9-.6 2.2-1.5.1-.3.4-.5.7-.5s.6.2.7.5c.3.9 1.2 1.5 2.2 1.5 1.3 0 2.4-1 2.4-2.3 0-1.2-1.1-2.3-2.4-2.3-.9 0-1.7.5-2.1 1.3-.2.3-.5.5-.8.5s-.6-.2-.8-.5c-.4-.8-1.2-1.3-2.1-1.3z" />
                 </svg>
               </div>
 
               <div>
-                <div className="text-xs font-semibold text-[#171717] flex items-center gap-2">
+                <div className="text-xs font-semibold text-[#F5F6F7] flex items-center gap-2">
                   <span>Meta ad account</span>
                   {metaConnected && (
                     <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
@@ -201,13 +201,13 @@ export default function IntegrationsSettingsPage() {
                     </span>
                   )}
                 </div>
-                <div className="text-[11px] text-[#737373]">
-                  AutoUGC runs paid posts from it
+                <div className="text-[11px] text-[#A4A9B1]">
+                  Tikreels runs paid posts from it
                 </div>
               </div>
             </div>
 
-            <ChevronRight className="w-4 h-4 text-[#737373] group-hover:text-[#171717] transition-colors" />
+            <ChevronRight className="w-4 h-4 text-[#A4A9B1] group-hover:text-[#F5F6F7] transition-colors" />
           </div>
         </div>
       </div>

@@ -4,33 +4,35 @@ import { Footer } from "@/components/layout/Footer";
 import Link from "next/link";
 import { Cookie, Settings, CheckCircle2, FileText } from "lucide-react";
 import CookiePreferencesTrigger from "@/components/compliance/CookiePreferencesTrigger";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Cookie Policy | AutoUGC",
-  description: "AutoUGC cookie policy, ePrivacy directive compliance, cookie categorization, and consent preference management.",
-};
+export const metadata = pageMetadata({
+  title: "Tikreels Cookie Policy and Choices",
+  description: "Which cookies Tikreels uses, and how to change that choice in your browser.",
+  path: "/cookies",
+});
 
 export default function CookiePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-[#171717] selection:bg-[#6D5CE7] selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#0B0C0E] text-[#F5F6F7]">
       <Navbar />
 
       <main id="main-content" tabIndex={-1} className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-24 w-full">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F1F1EF] text-[#6D5CE7] border border-[#E7E7E4] mb-4 text-xs font-semibold uppercase tracking-wider">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#171A1E] text-[#E7B66F] border border-[#272B31] mb-4 text-xs font-semibold uppercase tracking-wider">
           <Cookie className="w-3.5 h-3.5" aria-hidden="true" />
           ePrivacy & GDPR Consent
         </div>
-        <h1 className="text-3xl sm:text-5xl font-normal tracking-tight font-[family-name:var(--font-display)] text-[#171717] mb-3">
-          Cookie Policy
+        <h1 className="text-3xl sm:text-5xl font-normal tracking-tight font-[family-name:var(--font-display)] text-[#F5F6F7] mb-3">
+          Cookie policy.
         </h1>
-        <p className="text-xs text-[#737373] font-mono mb-8">
+        <p className="text-xs text-[#A4A9B1] font-mono mb-8">
           Version 2.0 • Last Revised: October 29, 2026 • Effective Date: January 1, 2026
         </p>
 
-        <div className="bg-white border border-[#E7E7E4]/70 rounded-3xl p-8 sm:p-12 shadow-sm space-y-10 text-xs text-[#737373] leading-relaxed">
+        <div className="bg-[#171A1E] border border-[#272B31]/70 rounded-3xl p-8 sm:p-12 shadow-sm space-y-10 text-xs text-[#A4A9B1] leading-relaxed">
           {/* Section 1: Intro */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-[#171717]">
+            <h2 className="text-base font-bold text-[#F5F6F7]">
               1. What Are Cookies?
             </h2>
             <p>
@@ -42,12 +44,12 @@ export default function CookiePage() {
           </section>
 
           {/* Interactive Trigger Banner */}
-          <div className="p-6 rounded-2xl bg-[#F1F1EF]/60 border border-[#E7E7E4] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-6 rounded-2xl bg-[#171A1E]/60 border border-[#272B31] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-              <h3 className="font-bold text-[#6D5CE7] text-sm mb-1">
+              <h3 className="font-bold text-[#E7B66F] text-sm mb-1">
                 Your Privacy, Your Choice
               </h3>
-              <p className="text-xs text-[#737373]">
+              <p className="text-xs text-[#A4A9B1]">
                 You can review, modify, or withdraw your cookie consent preferences at any time.
               </p>
             </div>
@@ -56,36 +58,36 @@ export default function CookiePage() {
 
           {/* Cookie Categories */}
           <section className="space-y-4">
-            <h2 className="text-base font-bold text-[#171717]">
+            <h2 className="text-base font-bold text-[#F5F6F7]">
               2. Cookie Categories We Use
             </h2>
 
             <div className="space-y-4">
               {/* Category 1 */}
-              <div className="border border-neutral-200 rounded-xl p-4 bg-[#F7F7F5]/40">
+              <div className="border border-[#272B31] rounded-xl p-4 bg-[#171A1E]/40">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-[#171717] flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#6D5CE7]" aria-hidden="true" />
+                  <h3 className="font-bold text-[#F5F6F7] flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-[#E7B66F]" aria-hidden="true" />
                     Strictly Necessary Cookies
                   </h3>
                   <span className="text-[10px] font-mono font-semibold uppercase px-2 py-0.5 rounded bg-neutral-200 text-neutral-700">
                     Always Active
                   </span>
                 </div>
-                <p className="text-[#737373] mb-3">
+                <p className="text-[#A4A9B1] mb-3">
                   These cookies are essential for website security, Clerk multi-tenant authentication, CSRF origin verification, and load balancing. The website cannot function without these cookies.
                 </p>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-[11px] border border-neutral-200 bg-white">
-                    <thead className="bg-neutral-50 text-[#171717]">
+                  <table className="w-full text-left text-[11px] border border-[#272B31] bg-[#171A1E]">
+                    <thead className="bg-[#111316] text-[#F5F6F7]">
                       <tr>
-                        <th className="p-2 border-b border-neutral-200">Name</th>
-                        <th className="p-2 border-b border-neutral-200">Provider</th>
-                        <th className="p-2 border-b border-neutral-200">Duration</th>
-                        <th className="p-2 border-b border-neutral-200">Purpose</th>
+                        <th className="p-2 border-b border-[#272B31]">Name</th>
+                        <th className="p-2 border-b border-[#272B31]">Provider</th>
+                        <th className="p-2 border-b border-[#272B31]">Duration</th>
+                        <th className="p-2 border-b border-[#272B31]">Purpose</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-neutral-200 text-[#737373]">
+                    <tbody className="divide-y divide-neutral-200 text-[#A4A9B1]">
                       <tr>
                         <td className="p-2 font-mono">__session</td>
                         <td className="p-2">Clerk</td>
@@ -94,7 +96,7 @@ export default function CookiePage() {
                       </tr>
                       <tr>
                         <td className="p-2 font-mono">autougc_cookie_consent</td>
-                        <td className="p-2">AutoUGC</td>
+                        <td className="p-2">Tikreels</td>
                         <td className="p-2">1 Year</td>
                         <td className="p-2">Stores your cookie consent preferences</td>
                       </tr>
@@ -104,9 +106,9 @@ export default function CookiePage() {
               </div>
 
               {/* Category 2 */}
-              <div className="border border-neutral-200 rounded-xl p-4 bg-[#F7F7F5]/40">
+              <div className="border border-[#272B31] rounded-xl p-4 bg-[#171A1E]/40">
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-[#171717] flex items-center gap-1.5">
+                  <h3 className="font-bold text-[#F5F6F7] flex items-center gap-1.5">
                     <Settings className="w-4 h-4 text-emerald-600" aria-hidden="true" />
                     Analytics & Performance Cookies
                   </h3>
@@ -114,20 +116,20 @@ export default function CookiePage() {
                     Consent Required
                   </span>
                 </div>
-                <p className="text-[#737373] mb-3">
-                  Help us understand how creators navigate AutoUGC, measure video generation latency, and identify UI errors via PostHog and Datadog. All data is aggregated and anonymized.
+                <p className="text-[#A4A9B1] mb-3">
+                  Help us understand how people use Tikreels and identify errors. Data is aggregated.
                 </p>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-[11px] border border-neutral-200 bg-white">
-                    <thead className="bg-neutral-50 text-[#171717]">
+                  <table className="w-full text-left text-[11px] border border-[#272B31] bg-[#171A1E]">
+                    <thead className="bg-[#111316] text-[#F5F6F7]">
                       <tr>
-                        <th className="p-2 border-b border-neutral-200">Name</th>
-                        <th className="p-2 border-b border-neutral-200">Provider</th>
-                        <th className="p-2 border-b border-neutral-200">Duration</th>
-                        <th className="p-2 border-b border-neutral-200">Purpose</th>
+                        <th className="p-2 border-b border-[#272B31]">Name</th>
+                        <th className="p-2 border-b border-[#272B31]">Provider</th>
+                        <th className="p-2 border-b border-[#272B31]">Duration</th>
+                        <th className="p-2 border-b border-[#272B31]">Purpose</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-neutral-200 text-[#737373]">
+                    <tbody className="divide-y divide-neutral-200 text-[#A4A9B1]">
                       <tr>
                         <td className="p-2 font-mono">ph_*_posthog</td>
                         <td className="p-2">PostHog</td>
@@ -149,7 +151,7 @@ export default function CookiePage() {
 
           {/* Browser Controls */}
           <section className="space-y-3">
-            <h2 className="text-base font-bold text-[#171717]">
+            <h2 className="text-base font-bold text-[#F5F6F7]">
               3. Managing Cookies in Your Browser
             </h2>
             <p>
@@ -158,7 +160,7 @@ export default function CookiePage() {
           </section>
 
           {/* Cross Links */}
-          <section className="pt-6 border-t border-neutral-200 flex flex-wrap gap-4 text-xs font-semibold text-[#6D5CE7]">
+          <section className="pt-6 border-t border-[#272B31] flex flex-wrap gap-4 text-xs font-semibold text-[#E7B66F]">
             <Link href="/privacy" className="hover:underline flex items-center gap-1.5">
               <FileText className="w-3.5 h-3.5" aria-hidden="true" />
               Privacy Policy

@@ -54,10 +54,10 @@ export default function WorkspaceSelector({
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           aria-expanded={isOpen}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E7E7E4] bg-white hover:bg-[#FAF9F6] text-xs font-semibold text-[#171717] shadow-2xs transition-all"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#272B31] bg-[#171A1E] hover:bg-[#FAF9F6] text-xs font-semibold text-[#F5F6F7] shadow-2xs transition-all"
         >
           <span className="truncate max-w-[120px]">{currentBrand}</span>
-          <ChevronDown className="w-3.5 h-3.5 text-[#737373]" />
+          <ChevronDown className="w-3.5 h-3.5 text-[#A4A9B1]" />
         </button>
       </div>
 
@@ -68,8 +68,8 @@ export default function WorkspaceSelector({
             className="fixed inset-0 z-40"
             onClick={() => setIsOpen(false)}
           />
-          <div className="absolute top-11 left-0 z-50 w-60 rounded-2xl bg-white border border-[#E7E7E4] p-2 shadow-xl animate-in fade-in zoom-in-95 duration-100">
-            <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#737373]">
+          <div className="absolute top-11 left-0 z-50 w-60 rounded-2xl bg-[#171A1E] border border-[#272B31] p-2 shadow-xl animate-in fade-in zoom-in-95 duration-100">
+            <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#A4A9B1]">
               Workspaces
             </div>
 
@@ -84,18 +84,18 @@ export default function WorkspaceSelector({
                   }}
                   className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-left text-xs transition-colors ${
                     ws.name === currentBrand
-                      ? "bg-[#F7F7F5] text-[#171717] font-semibold"
-                      : "text-[#737373] hover:bg-[#F7F7F5] hover:text-[#171717]"
+                      ? "bg-[#171A1E] text-[#F5F6F7] font-semibold"
+                      : "text-[#A4A9B1] hover:bg-[#171A1E] hover:text-[#F5F6F7]"
                   }`}
                 >
                   <div>
-                    <div className="font-medium text-[#171717]">{ws.name}</div>
-                    <div className="text-[10px] text-[#737373]">
+                    <div className="font-medium text-[#F5F6F7]">{ws.name}</div>
+                    <div className="text-[10px] text-[#A4A9B1]">
                       {ws.plan} · {ws.credits} credits
                     </div>
                   </div>
                   {ws.name === currentBrand && (
-                    <Check className="w-3.5 h-3.5 text-[#6D5CE7]" />
+                    <Check className="w-3.5 h-3.5 text-[#E7B66F]" />
                   )}
                 </button>
               ))}
@@ -106,16 +106,16 @@ export default function WorkspaceSelector({
             <div className="space-y-0.5">
               <button
                 type="button"
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-[#737373] hover:bg-[#F7F7F5] hover:text-[#171717] transition-colors"
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-[#A4A9B1] hover:bg-[#171A1E] hover:text-[#F5F6F7] transition-colors"
               >
-                <Plus className="w-3.5 h-3.5 text-[#737373]" />
+                <Plus className="w-3.5 h-3.5 text-[#A4A9B1]" />
                 <span>Add new brand</span>
               </button>
               <button
                 type="button"
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-[#737373] hover:bg-[#F7F7F5] hover:text-[#171717] transition-colors"
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs text-[#A4A9B1] hover:bg-[#171A1E] hover:text-[#F5F6F7] transition-colors"
               >
-                <Settings className="w-3.5 h-3.5 text-[#737373]" />
+                <Settings className="w-3.5 h-3.5 text-[#A4A9B1]" />
                 <span>Brand settings</span>
               </button>
             </div>

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/db/client";
 import { hasRole, isTenantContext, requireTenant, forbiddenResponse } from "@/lib/auth/requireTenant";
 import { EntitlementService } from "@/lib/services/EntitlementService";
+import { isPlatformAdmin } from "@/lib/auth/platformAdmin";
 import { isPubliclyListable } from "@/lib/library/catalogPolicy";
 import { emptyProjectDocument } from "@/lib/library/projectDocument";
 
@@ -22,7 +23,8 @@ export async function POST(request: Request) {
 
   // Check library entitlement (Lifetime or Monthly subscription)
   const entitlement = await EntitlementService.getEntitlementCheck(authContext.orgId);
-  if (!entitlement.hasLibraryAccess) {
+  const admin = isPlatformAdmin(authContext.userId);
+  if (!admin && !entitlement.hasLibraryAccess) {
     return NextResponse.json(
       { 
         error: "Library access is required to open a clip in Studio. Upgrade to Lifetime ($149.99) or Monthly ($50/month).",
@@ -40,7 +42,7 @@ export async function POST(request: Request) {
     authContext.orgId,
     parsed.data.sourceAssetId
   );
-  if (!assetAccess.canAccess) {
+  if (!admin && !assetAccess.canAccess) {
     return NextResponse.json(
       { 
         error: assetAccess.reason || "This clip is not included in your plan.",

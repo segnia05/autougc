@@ -23,6 +23,7 @@ import { CacheInvalidation } from "@/lib/cache/redis";
 import { UsageLedgerService } from "@/lib/services/UsageLedgerService";
 import { EntitlementService } from "@/lib/services/EntitlementService";
 import { getValidAccessToken } from "@/lib/social/tokenManager";
+import { isPlatformAdmin } from "@/lib/auth/platformAdmin";
 import { publishToTikTok, isValidTikTokVideoUrl } from "@/lib/social/tiktok";
 import { publishToInstagram, isValidInstagramVideoUrl } from "@/lib/social/instagram";
 import { UsageReservationStatus } from "@prisma/client";
@@ -59,7 +60,18 @@ export async function POST(request: NextRequest) {
     }
 
     const parsed = validation.data!;
-    const { videoId, platform, caption, videoUrl } = parsed;
+    const { videoId, platform, caption, disableComment = false, disableDuet = false, disableStitch = false } = parsed;
+    const account = await prisma.socialAccount.findFirst({
+      where: { organizationId: orgId, platform, isActive: true },
+      select: { id: true },
+    });
+    const socialAccountId = account?.id;
+    if (!socialAccountId) {
+      return NextResponse.json(
+        { success: false, error: { code: "ACCOUNT_NOT_FOUND", message: "Connect a social account before publishing." } },
+        { status: 404 },
+      );
+    }
 
     // 4. Validate video belongs to organization and is ready
     const video = await prisma.video.findFirst({
@@ -93,6 +105,29 @@ export async function POST(request: NextRequest) {
         },
         { status: 400 }
       );
+    }
+
+    const renderJob = await prisma.renderJob.findFirst({
+      where: { videoId: video.id, organizationId: orgId },
+      select: { payload: true },
+    });
+    const sourceProjectId = renderJob?.payload && typeof renderJob.payload === "object" && "projectId" in renderJob.payload
+      ? String((renderJob.payload as { projectId?: string }).projectId || "")
+      : "";
+    if (sourceProjectId) {
+      const sourceProject = await prisma.videoProject.findFirst({
+        where: { id: sourceProjectId, organizationId: orgId },
+        select: { sourceAssetId: true },
+      });
+      if (sourceProject?.sourceAssetId && !isPlatformAdmin(authContext.userId)) {
+        const sourceAccess = await EntitlementService.checkAssetAccess(orgId, sourceProject.sourceAssetId);
+        if (!sourceAccess.canAccess) {
+          return NextResponse.json(
+            { success: false, error: { code: "PLAN_REQUIRED", message: sourceAccess.reason || "This clip is not included in your plan." } },
+            { status: 403 },
+          );
+        }
+      }
     }
 
     // 5. Validate video URL is public HTTPS (required by TikTok)

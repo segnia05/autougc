@@ -117,23 +117,23 @@ export function Modal({
         aria-describedby={description ? "modal-description" : undefined}
         tabIndex={-1}
         className={cn(
-          "relative w-full max-h-[92vh] flex flex-col bg-white border border-[#E7E7E4] rounded-2xl shadow-xl p-6 text-[#171717] z-10 animate-in zoom-in-95 duration-200 overflow-hidden focus:outline-none",
+          "relative w-full max-h-[92vh] flex flex-col bg-[#171A1E] border border-[#272B31] rounded-2xl shadow-xl p-6 text-[#F5F6F7] z-10 animate-in zoom-in-95 duration-200 overflow-hidden focus:outline-none",
           maxWidthStyles[maxWidth],
           className
         )}
       >
-        <div className="flex items-start justify-between pb-3 shrink-0 border-b border-[#E7E7E4]">
+        <div className="flex items-start justify-between pb-3 shrink-0 border-b border-[#272B31]">
           <div className="flex flex-col gap-1 pr-4">
             {title && (
               <h3
                 id="modal-title"
-                className="text-lg font-semibold tracking-tight font-display text-[#171717]"
+                className="text-lg font-semibold tracking-tight font-display text-[#F5F6F7]"
               >
                 {title}
               </h3>
             )}
             {description && (
-              <p id="modal-description" className="text-xs text-[#737373]">
+              <p id="modal-description" className="text-xs text-[#A4A9B1]">
                 {description}
               </p>
             )}
@@ -141,7 +141,7 @@ export function Modal({
           <button
             onClick={onClose}
             type="button"
-            className="p-1.5 rounded-full text-[#737373] hover:text-[#171717] hover:bg-[#F1F1EF] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D5CE7] focus-visible:ring-offset-2"
+            className="p-1.5 rounded-full text-[#A4A9B1] hover:text-[#F5F6F7] hover:bg-[#171A1E] transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E7B66F] focus-visible:ring-offset-2"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" aria-hidden="true" />

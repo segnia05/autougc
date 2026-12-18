@@ -15,13 +15,13 @@ type Operations = {
 function CountGrid({ title, values }: { title: string; values: Record<string, number> }) {
   const entries = Object.entries(values);
   return (
-    <section className="rounded-[1.6rem] border border-[#E7E7E4] bg-white p-5">
+    <section className="rounded-[1.6rem] border border-[#272B31] bg-[#171A1E] p-5">
       <h2 className="text-sm font-semibold">{title}</h2>
-      {entries.length === 0 ? <p className="mt-3 text-sm text-[#737373]">None yet.</p> : null}
+      {entries.length === 0 ? <p className="mt-3 text-sm text-[#A4A9B1]">None yet.</p> : null}
       <dl className="mt-4 grid grid-cols-2 gap-3">
         {entries.map(([label, count]) => (
-          <div key={label} className="rounded-2xl bg-[#F7F7F5] px-4 py-3">
-            <dt className="text-xs uppercase tracking-[0.12em] text-[#737373]">{label}</dt>
+          <div key={label} className="rounded-2xl bg-[#171A1E] px-4 py-3">
+            <dt className="text-xs uppercase tracking-[0.12em] text-[#A4A9B1]">{label}</dt>
             <dd className="mt-1 text-2xl font-semibold tracking-tight">{count}</dd>
           </div>
         ))}
@@ -86,17 +86,17 @@ export function AdminOperations() {
         <CountGrid title="Clips by status" values={data?.inventory.byStatus ?? {}} />
         <CountGrid title="Clips by pool" values={data?.inventory.byPool ?? {}} />
       </div>
-      <section className="rounded-[1.6rem] border border-[#E7E7E4] bg-white p-5">
+      <section className="rounded-[1.6rem] border border-[#272B31] bg-[#171A1E] p-5">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="text-sm font-semibold">Release batches</h2>
-            <p className="mt-1 text-sm text-[#737373]">A batch stays private until it is published. Pack checkout needs a Polar product on the batch.</p>
+            <p className="mt-1 text-sm text-[#A4A9B1]">A batch stays private until it is published. Pack checkout needs a Polar product on the batch.</p>
           </div>
-          <p className="text-sm text-[#737373]">This week {data?.weekKey ?? "—"} · {data?.usage.map((row) => `${row.count} ${row.status}`).join(", ") || "no allowance rows"}</p>
+          <p className="text-sm text-[#A4A9B1]">This week {data?.weekKey ?? "—"} · {data?.usage.map((row) => `${row.count} ${row.status}`).join(", ") || "no allowance rows"}</p>
         </div>
         <form onSubmit={createBatch} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
-          <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Batch title" className="rounded-xl border border-[#E7E7E4] px-3 py-2 text-sm" required />
-          <input value={slug} onChange={(event) => setSlug(event.target.value)} placeholder="2026-12" className="rounded-xl border border-[#E7E7E4] px-3 py-2 text-sm" required />
+          <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Batch title" className="rounded-xl border border-[#272B31] px-3 py-2 text-sm" required />
+          <input value={slug} onChange={(event) => setSlug(event.target.value)} placeholder="2026-12" className="rounded-xl border border-[#272B31] px-3 py-2 text-sm" required />
           <button type="submit" className="rounded-xl bg-[#171717] px-4 py-2 text-sm font-semibold text-white">Create batch</button>
         </form>
         <ul className="mt-4 divide-y divide-[#F1F1EF]">
@@ -104,42 +104,42 @@ export function AdminOperations() {
             <li key={batch.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm font-semibold">{batch.title}</p>
-                <p className="text-sm text-[#737373]">{batch.slug} · {batch.status} · {batch.assetCount} clips · {batch.packConfigured ? "pack product set" : "no pack product"}</p>
+                <p className="text-sm text-[#A4A9B1]">{batch.slug} · {batch.status} · {batch.assetCount} clips · {batch.packConfigured ? "pack product set" : "no pack product"}</p>
               </div>
               {batch.status === "draft" ? (
-                <button type="button" onClick={() => void publishBatch(batch.id)} className="h-10 rounded-full border border-[#E7E7E4] px-4 text-sm font-semibold">Publish batch</button>
+                <button type="button" onClick={() => void publishBatch(batch.id)} className="h-10 rounded-full border border-[#272B31] px-4 text-sm font-semibold">Publish batch</button>
               ) : null}
             </li>
           ))}
         </ul>
       </section>
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-[1.6rem] border border-[#E7E7E4] bg-white p-5">
+        <section className="rounded-[1.6rem] border border-[#272B31] bg-[#171A1E] p-5">
           <h2 className="text-sm font-semibold">Failed renders</h2>
-          {(data?.renderFailures.length ?? 0) === 0 ? <p className="mt-3 text-sm text-[#737373]">No failed renders.</p> : null}
+          {(data?.renderFailures.length ?? 0) === 0 ? <p className="mt-3 text-sm text-[#A4A9B1]">No failed renders.</p> : null}
           <ul className="mt-3 space-y-3">
             {data?.renderFailures.map((job) => (
-              <li key={job.id} className="text-sm leading-relaxed text-[#737373]">{job.message}</li>
+              <li key={job.id} className="text-sm leading-relaxed text-[#A4A9B1]">{job.message}</li>
             ))}
           </ul>
         </section>
-        <section className="rounded-[1.6rem] border border-[#E7E7E4] bg-white p-5">
+        <section className="rounded-[1.6rem] border border-[#272B31] bg-[#171A1E] p-5">
           <h2 className="text-sm font-semibold">Failed posts</h2>
-          {(data?.publishFailures.length ?? 0) === 0 ? <p className="mt-3 text-sm text-[#737373]">No failed posts.</p> : null}
+          {(data?.publishFailures.length ?? 0) === 0 ? <p className="mt-3 text-sm text-[#A4A9B1]">No failed posts.</p> : null}
           <ul className="mt-3 space-y-3">
             {data?.publishFailures.map((post) => (
-              <li key={post.id} className="text-sm leading-relaxed text-[#737373]">{post.platform} {post.handle}: {post.message}</li>
+              <li key={post.id} className="text-sm leading-relaxed text-[#A4A9B1]">{post.platform} {post.handle}: {post.message}</li>
             ))}
           </ul>
         </section>
       </div>
-      <section className="rounded-[1.6rem] border border-[#E7E7E4] bg-white p-5">
+      <section className="rounded-[1.6rem] border border-[#272B31] bg-[#171A1E] p-5">
         <h2 className="text-sm font-semibold">Content pack purchases</h2>
-        <p className="mt-1 text-sm text-[#737373]">Organization ids only. Payment card details are not stored here.</p>
-        {(data?.packs.length ?? 0) === 0 ? <p className="mt-3 text-sm text-[#737373]">No packs have been purchased.</p> : null}
+        <p className="mt-1 text-sm text-[#A4A9B1]">Organization ids only. Payment card details are not stored here.</p>
+        {(data?.packs.length ?? 0) === 0 ? <p className="mt-3 text-sm text-[#A4A9B1]">No packs have been purchased.</p> : null}
         <ul className="mt-3 space-y-2">
           {data?.packs.map((pack) => (
-            <li key={`${pack.organizationId}-${pack.batchTitle}`} className="text-sm text-[#737373]">{pack.batchTitle} · {pack.status} · {pack.organizationId}</li>
+            <li key={`${pack.organizationId}-${pack.batchTitle}`} className="text-sm text-[#A4A9B1]">{pack.batchTitle} · {pack.status} · {pack.organizationId}</li>
           ))}
         </ul>
       </section>

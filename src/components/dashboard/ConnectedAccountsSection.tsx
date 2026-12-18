@@ -53,21 +53,21 @@ export default function ConnectedAccountsSection({
   };
 
   return (
-    <div className="bg-white border border-[#E7E7E4] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+    <div className="bg-[#171A1E] border border-[#272B31] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
       {/* Header & Fleet Capacity Indicator */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[#E7E7E4]">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[#272B31]">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
-            <h2 className="text-base font-bold text-[#171717]">
+            <h2 className="text-base font-bold text-[#F5F6F7]">
               Connected Social Accounts
             </h2>
             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-              isAtCapacity ? "bg-[#F0EEFF] text-[#6D5CE7] border border-[#DDD8FB]" : "bg-[#F7F7F5] text-[#171717] border border-[#E7E7E4]"
+              isAtCapacity ? "bg-[#F0EEFF] text-[#E7B66F] border border-[#DDD8FB]" : "bg-[#171A1E] text-[#F5F6F7] border border-[#272B31]"
             }`}>
               {accounts.length} / {maxAccountsAllowed} Active
             </span>
           </div>
-          <p className="text-xs text-[#737373]">
+          <p className="text-xs text-[#A4A9B1]">
             {accounts.length} of {maxAccountsAllowed} accounts on this {planTier} workspace.
           </p>
         </div>
@@ -96,15 +96,15 @@ export default function ConnectedAccountsSection({
 
       {/* Accounts List / Empty State */}
       {accounts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#E7E7E4] bg-[#F7F7F5]/60 p-8 text-center space-y-3">
-          <div className="w-10 h-10 rounded-full bg-white border border-[#E7E7E4] flex items-center justify-center text-[#6D5CE7] mx-auto shadow-2xs">
+        <div className="rounded-2xl border border-dashed border-[#272B31] bg-[#171A1E]/60 p-8 text-center space-y-3">
+          <div className="w-10 h-10 rounded-full bg-[#171A1E] border border-[#272B31] flex items-center justify-center text-[#E7B66F] mx-auto shadow-2xs">
             <Share2 className="w-5 h-5" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-sm font-bold text-[#171717]">
+            <h3 className="text-sm font-bold text-[#F5F6F7]">
               No social accounts connected yet
             </h3>
-            <p className="text-xs text-[#737373] max-w-md mx-auto">
+            <p className="text-xs text-[#A4A9B1] max-w-md mx-auto">
               Connect TikTok or Instagram with the platform sign-in. A typed handle is not a connected account. You can still download an exported video without connecting one.
             </p>
           </div>
@@ -132,7 +132,7 @@ export default function ConnectedAccountsSection({
             return (
               <div
                 key={acc.id}
-                className="p-4 rounded-2xl border border-[#E7E7E4] bg-[#F7F7F5]/50 hover:bg-white hover:border-[#6D5CE7] transition-all flex flex-col justify-between gap-3 group shadow-2xs"
+                className="p-4 rounded-2xl border border-[#272B31] bg-[#171A1E]/50 hover:bg-[#171A1E] hover:border-[#E7B66F] transition-all flex flex-col justify-between gap-3 group shadow-2xs"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2.5">
@@ -144,10 +144,10 @@ export default function ConnectedAccountsSection({
                       {isTikTok ? <TikTokIcon className="w-4 h-4" /> : <InstagramIcon className="w-4 h-4" />}
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-[#171717] line-clamp-1">
+                      <div className="text-xs font-bold text-[#F5F6F7] line-clamp-1">
                         {acc.accountHandle}
                       </div>
-                      <div className="text-[10px] text-[#737373] line-clamp-1">
+                      <div className="text-[10px] text-[#A4A9B1] line-clamp-1">
                         {acc.accountNickname || (acc.isBurner ? "Burner Satellite" : "Official Brand")}
                       </div>
                     </div>
@@ -157,13 +157,13 @@ export default function ConnectedAccountsSection({
                     type="button"
                     onClick={() => handleDisconnect(acc.id)}
                     aria-label={`Disconnect ${acc.accountHandle}`}
-                    className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-[#737373] hover:text-red-600 hover:bg-red-50 transition-all cursor-pointer"
+                    className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-[#A4A9B1] hover:text-red-600 hover:bg-red-50 transition-all cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
-                <div className="flex items-center pt-2 border-t border-[#E7E7E4] text-[10px]">
+                <div className="flex items-center pt-2 border-t border-[#272B31] text-[10px]">
                   <div className="flex items-center gap-1 text-emerald-700 font-semibold">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     <span>Connected</span>

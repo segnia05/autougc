@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function AdminEntitlementsPage() {
   return (
-    <main className="mx-auto min-h-screen max-w-7xl bg-white px-6 py-16 text-[#0F172A]">
+    <main className="mx-auto min-h-screen max-w-7xl bg-[#171A1E] px-6 py-16 text-[#0F172A]">
       <div className="mb-8">
         <h1 className="text-4xl font-bold tracking-tight">Entitlement Management</h1>
         <p className="mt-3 max-w-3xl text-lg text-[#64748B]">

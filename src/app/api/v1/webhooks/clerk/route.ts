@@ -48,11 +48,12 @@ export async function POST(request: NextRequest) {
 
   try {
     const wh = new Webhook(webhookSecret);
-    payload = wh.verify(rawBody, {
+    wh.verify(rawBody, {
       "svix-id": svixId,
       "svix-timestamp": svixTimestamp,
       "svix-signature": svixSignature,
-    }) as unknown as { type: string; data: Record<string, unknown> };
+    });
+    payload = JSON.parse(rawBody) as { type: string; data: Record<string, unknown> };
   } catch {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }

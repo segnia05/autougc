@@ -31,9 +31,7 @@ export const createProjectSchema = z.object({
   layers: z
     .array(
       z.object({
-        type: z.enum(['reaction', 'content', 'webcam'], {
-          errorMap: () => ({ message: 'Invalid layer type' }),
-        }),
+        type: z.enum(['reaction', 'content', 'webcam']),
         position: z.object({
           x: z.number().min(0).max(1920),
           y: z.number().min(0).max(1080),
@@ -81,9 +79,7 @@ export const updateProjectSchema = z.object({
  */
 export const socialPublishSchema = z
   .object({
-    platform: z.enum(['tiktok', 'instagram'], {
-      errorMap: () => ({ message: 'Platform must be tiktok or instagram' }),
-    }),
+    platform: z.enum(['tiktok', 'instagram']),
     videoId: uuidSchema,
     caption: z
       .string()
@@ -124,12 +120,8 @@ export const socialPublishSchema = z
  */
 export const renderRequestSchema = z.object({
   projectId: uuidSchema,
-  format: z.enum(['mp4', 'webm'], {
-    errorMap: () => ({ message: 'Format must be mp4 or webm' }),
-  }),
-  quality: z.enum(['low', 'medium', 'high', 'ultra'], {
-    errorMap: () => ({ message: 'Invalid quality setting' }),
-  }),
+  format: z.enum(['mp4', 'webm']),
+  quality: z.enum(['low', 'medium', 'high', 'ultra']),
   resolution: z.enum(['720p', '1080p', '1440p', '4k']).optional(),
   fps: z.number().int().min(24).max(60).optional(),
 });
@@ -170,7 +162,7 @@ export const adminPackCreateSchema = z.object({
  */
 export const polarWebhookSchema = z.object({
   type: z.string(),
-  data: z.record(z.unknown()),
+  data: z.record(z.string(), z.unknown()),
 });
 
 /**

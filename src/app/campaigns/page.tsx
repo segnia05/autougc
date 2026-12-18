@@ -42,9 +42,9 @@ function statusLabel(video: ExportVideo): string {
 
 function statusClass(label: string): string {
   if (label === "Posted" || label === "Exported") return "bg-[#171717] text-white";
-  if (label === "Scheduled" || label === "Posting") return "bg-[#F0EEFF] text-[#6D5CE7]";
+  if (label === "Scheduled" || label === "Posting") return "bg-[#F0EEFF] text-[#E7B66F]";
   if (label === "Not posted" || label === "Export failed") return "bg-[#F0EEFF] text-[#C53B3B]";
-  return "bg-[#F7F7F5] text-[#737373]";
+  return "bg-[#171A1E] text-[#A4A9B1]";
 }
 
 function matches(video: ExportVideo, filter: Filter, query: string): boolean {
@@ -136,39 +136,39 @@ export default function ExportsPage() {
   return (
     <AppShell title="Exports">
       <div className="flex flex-col gap-8">
-        <section className="overflow-hidden rounded-[2rem] border border-[#E7E7E4] bg-white shadow-[0_20px_50px_rgba(24,24,27,0.05)]">
+        <section className="overflow-hidden rounded-[2rem] border border-[#272B31] bg-[#171A1E] shadow-[0_20px_50px_rgba(24,24,27,0.05)]">
           <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.4fr_0.8fr] lg:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#6D5CE7]">Workspace</p>
-              <p className="mt-3 text-4xl font-semibold tracking-tight text-[#171717]">Your exports</p>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#737373]">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E7B66F]">Workspace</p>
+              <p className="mt-3 text-4xl font-semibold tracking-tight text-[#F5F6F7]">Your exports</p>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#A4A9B1]">
                 Finished reaction videos from Studio. Download a file, open it again, or put it on the schedule. A scheduled video is not live until it says Posted.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 lg:justify-end">
-              <Link href="/library" className="inline-flex h-12 items-center rounded-full bg-[#171717] px-5 text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-px hover:bg-[#171717]">
+              <Link href="/library" className="inline-flex h-12 items-center rounded-full bg-[#E7B66F] px-5 text-sm font-semibold text-[#1A1408] shadow-sm transition duration-200 hover:-translate-y-px hover:bg-[#F0C98F]">
                 Choose a clip
               </Link>
-              <Link href="/studio" className="inline-flex h-12 items-center rounded-full border border-[#E7E7E4] bg-[#F7F7F5] px-5 text-sm font-semibold text-[#171717] transition duration-200 hover:-translate-y-px hover:bg-white">
+              <Link href="/studio" className="inline-flex h-12 items-center rounded-full border border-[#272B31] bg-[#171A1E] px-5 text-sm font-semibold text-[#F5F6F7] transition duration-200 hover:-translate-y-px hover:bg-[#171A1E]">
                 Open Studio
               </Link>
             </div>
           </div>
-          <div className="grid grid-cols-3 border-t border-[#E7E7E4]">
+          <div className="grid grid-cols-3 border-t border-[#272B31]">
             {[
               ["Exported", counts.exported],
               ["Scheduled", counts.scheduled],
               ["Posted", counts.posted],
             ].map(([label, value]) => (
-              <div key={String(label)} className="border-[#E7E7E4] px-6 py-5 not-last:border-r">
-                <p className="text-2xl font-semibold tracking-tight text-[#171717]">{loading ? "–" : value}</p>
-                <p className="mt-1 text-xs font-medium text-[#737373]">{label}</p>
+              <div key={String(label)} className="border-[#272B31] px-6 py-5 not-last:border-r">
+                <p className="text-2xl font-semibold tracking-tight text-[#F5F6F7]">{loading ? "–" : value}</p>
+                <p className="mt-1 text-xs font-medium text-[#A4A9B1]">{label}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <div className="flex flex-col gap-3 rounded-[1.5rem] border border-[#E7E7E4] bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-[1.5rem] border border-[#272B31] bg-[#171A1E] p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div className="flex gap-1 overflow-x-auto" role="tablist" aria-label="Filter exports">
             {filters.map(([id, label, count]) => (
               <button
@@ -177,7 +177,7 @@ export default function ExportsPage() {
                 role="tab"
                 aria-selected={filter === id}
                 onClick={() => setFilter(id)}
-                className={`h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition duration-200 ${filter === id ? "bg-[#171717] text-white" : "text-[#737373] hover:bg-[#F7F7F5]"}`}
+                className={`h-10 shrink-0 rounded-full px-4 text-sm font-semibold transition duration-200 ${filter === id ? "bg-[#171717] text-white" : "text-[#A4A9B1] hover:bg-[#171A1E]"}`}
               >
                 {label}
                 <span className="ml-2 text-xs opacity-70">{count}</span>
@@ -189,12 +189,12 @@ export default function ExportsPage() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search title or caption"
             aria-label="Search exports"
-            className="h-11 w-full rounded-full border border-[#E7E7E4] bg-[#F7F7F5] px-4 text-sm text-[#171717] outline-none placeholder:text-[#737373] focus:border-[#6D5CE7] sm:max-w-xs"
+            className="h-11 w-full rounded-full border border-[#272B31] bg-[#171A1E] px-4 text-sm text-[#F5F6F7] outline-none placeholder:text-[#A4A9B1] focus:border-[#E7B66F] sm:max-w-xs"
           />
         </div>
 
         {notice ? (
-          <p className="rounded-2xl border border-[#E7E7E4] bg-white px-4 py-3 text-sm text-[#737373]" role="status">
+          <p className="rounded-2xl border border-[#272B31] bg-[#171A1E] px-4 py-3 text-sm text-[#A4A9B1]" role="status">
             {notice}
           </p>
         ) : null}
@@ -208,7 +208,7 @@ export default function ExportsPage() {
         {loading ? (
           <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
             {[0, 1, 2].map((item) => (
-              <li key={item} className="overflow-hidden rounded-[1.6rem] border border-[#E7E7E4] bg-white">
+              <li key={item} className="overflow-hidden rounded-[1.6rem] border border-[#272B31] bg-[#171A1E]">
                 <div className="aspect-[9/16] animate-pulse bg-[#E7E7E4]" />
                 <div className="space-y-3 p-5">
                   <div className="h-4 w-24 animate-pulse rounded-full bg-[#E7E7E4]" />
@@ -221,15 +221,15 @@ export default function ExportsPage() {
         ) : null}
 
         {!loading && !error && visible.length === 0 ? (
-          <section className="rounded-[2rem] border border-dashed border-[#D4D4D0] bg-white px-6 py-16 text-center">
-            <div className="mx-auto mb-6 aspect-[9/16] w-24 rounded-[1.4rem] border border-[#E7E7E4] bg-[#171717] shadow-[0_16px_40px_rgba(24,24,27,0.12)]" />
+          <section className="rounded-[2rem] border border-dashed border-[#D4D4D0] bg-[#171A1E] px-6 py-16 text-center">
+            <div className="mx-auto mb-6 aspect-[9/16] w-24 rounded-[1.4rem] border border-[#272B31] bg-[#171717] shadow-[0_16px_40px_rgba(24,24,27,0.12)]" />
             <h2 className="text-2xl font-semibold tracking-tight">No exports in this view</h2>
-            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#737373]">
+            <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#A4A9B1]">
               {videos.length === 0
                 ? "Pick a reaction clip, write the line in Studio, and export it. The file will show up here."
                 : "Nothing matches this filter. Try All, or clear the search."}
             </p>
-            <Link href="/library" className="mt-6 inline-flex h-12 items-center rounded-full bg-[#171717] px-5 text-sm font-semibold text-white">
+            <Link href="/library" className="mt-6 inline-flex h-12 items-center rounded-full bg-[#E7B66F] px-5 text-sm font-semibold text-[#1A1408]">
               Browse the library
             </Link>
           </section>
@@ -240,7 +240,7 @@ export default function ExportsPage() {
             {visible.map((video) => {
               const label = statusLabel(video);
               return (
-                <li key={video.id} className="flex flex-col overflow-hidden rounded-[1.6rem] border border-[#E7E7E4] bg-white shadow-[0_12px_32px_rgba(24,24,27,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(24,24,27,0.07)]">
+                <li key={video.id} className="flex flex-col overflow-hidden rounded-[1.6rem] border border-[#272B31] bg-[#171A1E] shadow-[0_12px_32px_rgba(24,24,27,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(24,24,27,0.07)]">
                   <div className="relative bg-[#171717]">
                     {video.renderStatus === "completed" && video.videoUrl ? (
                       <video
@@ -264,32 +264,32 @@ export default function ExportsPage() {
                   <div className="flex flex-1 flex-col gap-3 p-5">
                     <div>
                       <h2 className="line-clamp-1 text-lg font-semibold tracking-tight">{video.projectName}</h2>
-                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[#737373]">{video.caption || "No caption yet."}</p>
+                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[#A4A9B1]">{video.caption || "No caption yet."}</p>
                     </div>
-                    <p className="text-xs font-medium text-[#737373]">
+                    <p className="text-xs font-medium text-[#A4A9B1]">
                       {Math.max(1, Math.round(video.durationSeconds))}s · {video.aspectRatio} · {formatWhen(video.createdAt)}
                     </p>
                     {video.errorMessage ? <p className="text-sm text-[#C53B3B]">{video.errorMessage}</p> : null}
                     {video.scheduledSlot ? (
-                      <p className="rounded-2xl bg-[#F7F7F5] px-3 py-2 text-sm text-[#737373]">
+                      <p className="rounded-2xl bg-[#171A1E] px-3 py-2 text-sm text-[#A4A9B1]">
                         {platformName(video.scheduledSlot.platform)} · {video.scheduledSlot.accountHandle}
-                        <span className="mt-1 block text-xs text-[#737373]">{formatWhen(video.scheduledSlot.scheduledFor)}</span>
+                        <span className="mt-1 block text-xs text-[#A4A9B1]">{formatWhen(video.scheduledSlot.scheduledFor)}</span>
                         {video.scheduledSlot.errorLog ? <span className="mt-1 block text-xs text-[#C53B3B]">{video.scheduledSlot.errorLog}</span> : null}
                       </p>
                     ) : null}
                     <div className="mt-auto flex flex-wrap gap-2 pt-2">
                       {video.renderStatus === "completed" && video.videoUrl ? (
-                        <a href={video.videoUrl} className="inline-flex h-11 items-center rounded-full bg-[#171717] px-4 text-sm font-semibold text-white transition duration-200 hover:-translate-y-px hover:bg-[#171717]">
+                        <a href={video.videoUrl} className="inline-flex h-11 items-center rounded-full bg-[#E7B66F] px-4 text-sm font-semibold text-[#1A1408] transition duration-200 hover:-translate-y-px hover:bg-[#F0C98F]">
                           Download
                         </a>
                       ) : null}
                       {video.studioProjectId ? (
-                        <Link href={`/studio?project=${video.studioProjectId}`} className="inline-flex h-11 items-center rounded-full border border-[#E7E7E4] px-4 text-sm font-semibold transition duration-200 hover:-translate-y-px hover:bg-[#F7F7F5]">
+                        <Link href={`/studio?project=${video.studioProjectId}`} className="inline-flex h-11 items-center rounded-full border border-[#272B31] px-4 text-sm font-semibold transition duration-200 hover:-translate-y-px hover:bg-[#171A1E]">
                           Studio
                         </Link>
                       ) : null}
                       {video.renderStatus === "completed" && video.scheduledSlot?.publishStatus !== "published" ? (
-                        <button type="button" onClick={() => setScheduling(video)} className="inline-flex h-11 items-center rounded-full border border-[#E7E7E4] px-4 text-sm font-semibold transition duration-200 hover:-translate-y-px hover:bg-[#F7F7F5]">
+                        <button type="button" onClick={() => setScheduling(video)} className="inline-flex h-11 items-center rounded-full border border-[#272B31] px-4 text-sm font-semibold transition duration-200 hover:-translate-y-px hover:bg-[#171A1E]">
                           Schedule
                         </button>
                       ) : null}

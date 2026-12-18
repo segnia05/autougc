@@ -33,7 +33,7 @@ describe("Step 11: Contact Us (/contact) Verification", () => {
 
       const json = await res.json();
       assert.strictEqual(json.success, true);
-      assert.ok(json.message.includes("2 hours"), "Must confirm 2-hour SLA response");
+      assert.ok(json.message.includes("Message received"), "Must confirm the message was received");
     }
   });
 

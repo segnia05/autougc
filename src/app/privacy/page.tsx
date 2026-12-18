@@ -1,106 +1,49 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { pageMetadata } from "@/lib/seo/metadata";
+
+export const metadata = pageMetadata({
+  title: "Tikreels Privacy Policy for Accounts",
+  description: "What Tikreels stores for your account, projects, connected TikTok or Instagram account, and payments.",
+  path: "/privacy",
+});
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-[#171717] flex flex-col font-sans selection:bg-[#6D5CE7] selection:text-white">
+    <div className="min-h-screen bg-[#0B0C0E] text-[#F5F6F7] flex flex-col">
       <Navbar />
+      <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 py-16">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#E7B66F]">Privacy</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight">Privacy policy.</h1>
+        <p className="mt-3 text-sm text-[#A4A9B1]">Last updated December 18, 2026.</p>
 
-      <main id="main-content" className="flex-1 py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
-        <div className="space-y-4 mb-12 border-b border-[#E7E7E4]/60 pb-8">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-[#6D5CE7] bg-[#6D5CE7]/10 px-3 py-1 rounded-full">
-            Legal & Compliance
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black text-[#171717] tracking-tight">
-            Privacy Policy
-          </h1>
-          <p className="text-xs text-[#737373]">
-            Effective Date: January 1, 2026 &bull; Last Updated: November 1, 2026
-          </p>
-        </div>
-
-        <div className="space-y-8 text-sm text-[#737373] leading-relaxed">
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-[#171717]">
-              1. Information We Collect
-            </h2>
-            <p>
-              AutoUGC (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;) operates an autonomous video ad generation platform. When you interact with our website and application, we collect information you provide directly to us:
-            </p>
-            <ul className="list-disc pl-5 space-y-1 text-[#737373]">
-              <li>Product URLs submitted for autonomous parsing and script generation.</li>
-              <li>Account registration details (email address, brand name).</li>
-              <li>OAuth authorization tokens for scheduling to TikTok, Instagram Reels, and YouTube Shorts.</li>
-              <li>Payment and billing information processed securely via our Merchant of Record partners (Polar.sh / Paddle.com). We do not store raw credit card numbers.</li>
-            </ul>
+        <div className="mt-10 space-y-8 text-sm leading-7 text-[#A4A9B1]">
+          <section>
+            <h2 className="text-base font-semibold text-[#F5F6F7]">Account</h2>
+            <p className="mt-2">Sign-in is handled by Clerk. Tikreels stores the account identifier, email, organization, plan, and weekly allowance needed to run the library and Studio.</p>
           </section>
-
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-[#171717]">
-              2. How We Use Your Data
-            </h2>
-            <p>
-              We process product details and submitted media strictly to render vertical video advertisements requested by your account. Specifically:
-            </p>
-            <ul className="list-disc pl-5 space-y-1 text-[#737373]">
-              <li>Extracting product images, titles, and review snippets to synthesize scripts.</li>
-              <li>Generating voiceovers and kinetic subtitle timing tracks via neural synthesis.</li>
-              <li>Publishing rendered video MP4 assets directly to your connected social channels when explicitly scheduled.</li>
-              <li>We do not sell, rent, or monetize your brand assets or customer data to third-party ad networks.</li>
-            </ul>
+          <section>
+            <h2 className="text-base font-semibold text-[#F5F6F7]">Projects</h2>
+            <p className="mt-2">When you edit a clip, Tikreels stores the project, the words you placed, and the export status. Studio does not create a voice track.</p>
           </section>
-
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-[#171717]">
-              3. Social Network APIs & Permissions
-            </h2>
-            <p>
-              AutoUGC utilizes official developer APIs for TikTok, Meta (Instagram Graph API), and Google (YouTube Data API). Our access is limited strictly to video upload and scheduling permissions authorized during OAuth connection. You can revoke access at any time via your connected platform security settings.
-            </p>
+          <section>
+            <h2 className="text-base font-semibold text-[#F5F6F7]">Connected accounts</h2>
+            <p className="mt-2">If you connect TikTok or Instagram, Tikreels stores the connection required to schedule a post. YouTube posting from Tikreels is not available. You can disconnect an account from settings.</p>
           </section>
-
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-[#171717]">
-              4. Data Retention & Security
-            </h2>
-            <p>
-              Rendered video compositions and temporary audio synthesis stems are retained in encrypted cloud storage for 30 days to facilitate re-downloading and editing, after which they are permanently purged. All data in transit is encrypted using TLS 1.3.
-            </p>
+          <section>
+            <h2 className="text-base font-semibold text-[#F5F6F7]">Payments</h2>
+            <p className="mt-2">When checkout is configured, the payment provider processes the card. Tikreels stores the plan, the amount, and the payment event. It does not store card numbers. Opening the checkout page does not create a plan.</p>
           </section>
-
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-[#171717]">
-              5. Enterprise Sub-Processor Directory
-            </h2>
-            <p>
-              Under GDPR Article 28, AutoUGC engages vetted third-party data sub-processors under strict Data Processing Agreements (DPAs):
-            </p>
-            <ul className="list-disc pl-5 space-y-1 text-[#737373]">
-              <li><strong>Clerk Inc.</strong> — Identity verification, multi-tenant session authentication, and MFA.</li>
-              <li><strong>Polar.sh / Paddle.com / Stripe Inc.</strong> — PCI-DSS Level 1 compliant Merchant of Record (MoR) billing platforms and worldwide sales tax/VAT remittance.</li>
-              <li><strong>Neon Inc.</strong> — Serverless multi-region PostgreSQL primary relational database.</li>
-              <li><strong>Google LLC</strong> — Gemini AI infrastructure for automated script and video creative synthesis.</li>
-            </ul>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-[#171717]">
-              6. Data Protection Officer (DPO) & Contact
-            </h2>
-            <p>
-              For GDPR Article 15–22 inquiries, data access/erasure requests, or to contact our appointed Data Protection Officer, please email:{" "}
-              <a href="mailto:dpo@autougc.ai" className="text-[#6D5CE7] font-semibold hover:underline">
-                dpo@autougc.ai
-              </a>{" "}
-              or our legal compliance team at{" "}
-              <a href="mailto:privacy@autougc.ai" className="text-[#6D5CE7] font-semibold hover:underline">
-                privacy@autougc.ai
-              </a>.
+          <section>
+            <h2 className="text-base font-semibold text-[#F5F6F7]">Contact</h2>
+            <p className="mt-2">
+              Privacy questions can go to{" "}
+              <a className="text-[#E7B66F] underline" href="mailto:support@autougc.com">support@autougc.com</a>
+              {" "}or the contact form. Tikreels does not sell account data.
             </p>
           </section>
         </div>
       </main>
-
       <Footer />
     </div>
   );

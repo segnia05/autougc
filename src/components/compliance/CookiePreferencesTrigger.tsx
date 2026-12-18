@@ -15,7 +15,7 @@ export default function CookiePreferencesTrigger() {
     <Button
       variant="outline"
       onClick={handleOpenPreferences}
-      className="text-xs flex items-center gap-1.5 shrink-0 bg-white"
+      className="text-xs flex items-center gap-1.5 shrink-0 bg-[#171A1E]"
     >
       <Sliders className="w-3.5 h-3.5" aria-hidden="true" />
       Customize Preferences

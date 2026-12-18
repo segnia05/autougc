@@ -1,4 +1,5 @@
 import {
+  isFreshRelease,
   isPubliclyListable,
   parseCatalogPage,
   publicCardOmitsStorageKeys,
@@ -68,5 +69,9 @@ const selected = publicCatalogSelect();
 assert(!("originalKey" in selected), "Public cards must not select original storage keys.");
 assert(!("previewKey" in selected), "Public cards must not select preview storage keys.");
 assert(publicCardOmitsStorageKeys(), "Public card fields must omit storage keys.");
+const published = new Date("2026-12-10T00:00:00.000Z");
+assert(isFreshRelease(published, new Date("2026-12-16T00:00:00.000Z")), "A clip published within seven days is new.");
+assert(!isFreshRelease(published, new Date("2026-12-18T00:00:00.000Z")), "A clip older than seven days is not labeled new.");
+assert(!isFreshRelease(null, published), "An unpublished clip is not labeled new.");
 
 console.log("library catalog policy checks passed");

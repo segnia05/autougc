@@ -31,6 +31,14 @@ export function parseCatalogPage(search: URLSearchParams): CatalogPageQuery {
   };
 }
 
+export const NEW_RELEASE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function isFreshRelease(publishedAt: Date | null, now: Date): boolean {
+  if (!publishedAt) return false;
+  const age = now.getTime() - publishedAt.getTime();
+  return age >= 0 && age <= NEW_RELEASE_WINDOW_MS;
+}
+
 export function isPubliclyListable(input: {
   status: string;
   commercialUse: boolean;
@@ -71,6 +79,8 @@ export function publicCatalogSelect() {
     description: true,
     durationMs: true,
     aspectRatio: true,
+    creatorName: true,
+    publishedAt: true,
     category: { select: { slug: true, name: true } },
     pool: true,
     tags: { select: { tag: { select: { slug: true, name: true } } } },

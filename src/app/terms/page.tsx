@@ -1,91 +1,50 @@
 import React from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Terms of Service | AutoUGC",
-  description: "AutoUGC commercial terms of service, commercial video rights, and subscription rules.",
-};
+export const metadata = pageMetadata({
+  title: "Tikreels Terms of Service",
+  description: "Rules for using reaction clips to market a SaaS or app, including the weekly limit and refunds.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-[#171717] selection:bg-[#6D5CE7] selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#0B0C0E] text-[#F5F6F7]">
       <Navbar />
-
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 pt-16 pb-24 w-full">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F1F1EF] text-[#6D5CE7] border border-[#E7E7E4] mb-4 text-xs font-semibold uppercase tracking-wider">
-          Legal & Compliance
-        </div>
-        <h1 className="text-3xl sm:text-5xl font-normal tracking-tight font-[family-name:var(--font-display)] text-[#171717] mb-3">
-          Terms of Service
-        </h1>
-        <p className="text-xs text-[#737373] font-mono mb-8">
-          Last updated: October 2026 • Effective Date: January 1, 2026
-        </p>
+        <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#E7B66F]">Terms</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight">Terms of service.</h1>
+        <p className="mt-3 text-sm text-[#A4A9B1]">Last updated December 18, 2026.</p>
 
-        <div className="bg-white border border-[#E7E7E4]/70 rounded-3xl p-8 sm:p-12 shadow-sm space-y-8 text-xs text-[#737373] leading-relaxed">
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-[#171717]">
-              1. Acceptance of Terms
-            </h2>
-            <p>
-              By accessing or using AutoUGC (&ldquo;Service&rdquo;), you agree to be bound by these Terms of Service. If you do not agree with any portion of these terms, you may not access or use the Service.
-            </p>
+        <div className="mt-10 space-y-8 rounded-[16px] border border-[#272B31] bg-[#171A1E] p-8 text-sm leading-7 text-[#A4A9B1]">
+          <section>
+            <h2 className="text-base font-semibold text-[#F5F6F7]">The service</h2>
+            <p className="mt-2">Tikreels gives people marketing a SaaS, a website, or an app a library of reaction clips and a Studio for the words on the clip. You export a vertical video and post it. Tikreels does not add a voice track.</p>
           </section>
-
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-[#171717]">
-              2. Commercial Usage Rights & Video Ownership
-            </h2>
-            <p>
-              Upon rendering and exporting video content generated using active paid subscription credits, you are granted an irrevocable, perpetual, worldwide, royalty-free commercial license and full Commercial Usage Rights to deploy, distribute, monetize, and run paid advertisements using the rendered video files.
-            </p>
-            <p>
-              You warrant that you own or possess necessary authorization to utilize any product URLs, trademarks, and brand assets submitted to the Service for parsing.
-            </p>
+          <section>
+            <h2 className="text-base font-semibold text-[#F5F6F7]">Plans</h2>
+            <p className="mt-2">Lifetime is $149.99 once and opens the launch library as clips are published, with 50 exports or publishes a week. Monthly is $50 and opens the subscriber library while the plan is active, with 100 a week. If both are active, the allowance is 100. A $30 release pack is for Lifetime customers, unlocks that release only, and does not add weekly uses.</p>
           </section>
-
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-[#171717]">
-              3. Subscription Billing, 14-Day Money-Back Guarantee & Cancellation
-            </h2>
-            <p>
-              Paid subscription plans are billed on a recurring monthly or annual basis in accordance with the tier selected at checkout. We provide an unconditional <strong>14-Day Money-Back Guarantee</strong> for all new subscribers who have generated fewer than 3 videos during their initial billing cycle.
-            </p>
-            <p>
-              You may cancel your subscription at any time via the billing management portal. Cancellations take effect at the end of the current billing cycle, with full access preserved until that date.
-            </p>
+          <section>
+            <h2 className="text-base font-semibold text-[#F5F6F7]">Allowance</h2>
+            <p className="mt-2">Browsing, previewing, editing, and saving do not use the allowance. An export uses one. Publishing that same finished file does not use a second. A failed render or publish returns the use. The week resets Monday at 00:00 UTC. Opening checkout does not grant a plan. A plan is granted only after a verified payment event.</p>
           </section>
-
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-[#171717]">
-              4. 99.9% Uptime Service Level Agreement (SLA)
-            </h2>
-            <p>
-              AutoUGC commits to maintaining a <strong>99.9%</strong> monthly infrastructure availability across our core video rendering and distribution platform. In the event of documented downtime exceeding this threshold, active paid subscribers are eligible for prorated service billing credits.
-            </p>
+          <section>
+            <h2 className="text-base font-semibold text-[#F5F6F7]">Refunds</h2>
+            <p className="mt-2">A refund ends future access to the library. Videos you already exported, and allowance uses already committed, stay as they are.</p>
           </section>
-
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-[#171717]">
-              5. Prohibited Uses
-            </h2>
-            <p>
-              You agree not to use the Service to generate misleading, fraudulent, defamatory, or unlawful video advertising content, nor to violate any advertising policies established by third-party distribution platforms including TikTok, Meta, and Google.
-            </p>
+          <section>
+            <h2 className="text-base font-semibold text-[#F5F6F7]">Posting</h2>
+            <p className="mt-2">You can download the MP4. Scheduling inside Tikreels works for a connected TikTok or Instagram account when that connection is configured and the file has a public URL. YouTube posting from Tikreels is not available.</p>
           </section>
-
-          <section className="space-y-3">
-            <h2 className="text-base font-bold text-[#171717]">
-              6. Limitation of Liability
-            </h2>
-            <p>
-              AutoUGC provides the Service on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis. In no event shall AutoUGC be liable for any indirect, incidental, or consequential damages resulting from the use or inability to use the Service.
-            </p>
+          <section>
+            <h2 className="text-base font-semibold text-[#F5F6F7]">Your content</h2>
+            <p className="mt-2">You are responsible for the words you place on a clip and for the accounts you connect. Do not use Tikreels for unlawful, misleading, or abusive content.</p>
           </section>
         </div>
       </main>
-
       <Footer />
     </div>
   );

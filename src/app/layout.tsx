@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, DM_Serif_Display, Caveat } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
+import { siteOrigin } from "@/lib/seo/site";
 import "./globals.css";
 
 const inter = Inter({
@@ -24,9 +25,9 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
-  title: "tikreels — Find your reaction. Make it yours.",
-  description: "Thousands of professionally shot reaction clips, ready for your words. Add text overlays in the Studio and export vertical videos built for TikTok, Reels and Shorts.",
-  keywords: ["reaction videos", "video editing", "content creation", "studio", "tikreels"],
+  metadataBase: new URL(siteOrigin()),
+  title: "Reaction Videos to Scale a SaaS to $20k — Tikreels",
+  description: "Post reaction videos for your SaaS, website, or app. Add your offer and export an MP4. Lifetime is $149.99. Monthly is $50. For a path to $20k a month.",
 };
 
 export default function RootLayout({

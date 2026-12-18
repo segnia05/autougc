@@ -1,113 +1,69 @@
-/**
- * Public Header Component
- * 
- * Main navigation for editorial pages
- */
-
 "use client";
 
 import Link from "next/link";
 import { useState } from "react";
 
+const links = [
+  { href: "/library", label: "Library" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/projects", label: "Projects" },
+];
+
 export function PublicHeader() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur-sm border-b border-hairline">
-      <div className="max-w-container mx-auto px-4 md:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 rounded-full bg-ink flex items-center justify-center transition-transform group-hover:scale-105 duration-state">
-              <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </div>
-            <span className="text-[20px] font-normal text-ink">tikreels.</span>
-          </Link>
+    <header className="sticky top-0 z-40 border-b border-hairline bg-paper/95 backdrop-blur-md">
+      <div className="mx-auto flex h-[72px] max-w-container items-center justify-between px-4 md:px-6 lg:px-8">
+        <Link href="/" className="flex items-center gap-2.5 text-ink">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-white">
+            <svg className="ml-0.5 h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </span>
+          <span className="text-[22px] font-medium tracking-[-0.03em]">tikreels<span className="text-terracotta">.</span></span>
+        </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            <Link
-              href="/library"
-              className="text-body-sm text-body hover:text-ink transition-colors duration-state"
-            >
-              Library
+        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 md:flex" aria-label="Primary">
+          {links.map((link) => (
+            <Link key={link.href} href={link.href} className="text-[15px] text-body transition-colors hover:text-ink">
+              {link.label}
             </Link>
-            <Link
-              href="/pricing"
-              className="text-body-sm text-body hover:text-ink transition-colors duration-state"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="#how-it-works"
-              className="text-body-sm text-body hover:text-ink transition-colors duration-state"
-            >
-              How it works
-            </Link>
-            <Link
-              href="/projects"
-              className="text-body-sm text-body hover:text-ink transition-colors duration-state"
-            >
-              Projects
-            </Link>
-          </nav>
+          ))}
+        </nav>
 
-          {/* Desktop Actions */}
-          <div className="hidden md:flex items-center">
-            <Link
-              href="/dashboard"
-              className="px-6 py-2 bg-ink text-white rounded-pill text-body-sm font-medium hover:bg-opacity-90 transition-all duration-state"
-            >
+        <Link href="/dashboard" className="hidden rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#3A342F] md:inline-flex">
+          Open dashboard
+        </Link>
+
+        <button
+          type="button"
+          className="rounded-full p-2 text-ink md:hidden"
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          onClick={() => setOpen((value) => !value)}
+        >
+          <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+          <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
+        </button>
+      </div>
+      {open ? (
+        <nav id="mobile-nav" className="border-t border-hairline px-4 py-4 md:hidden" aria-label="Mobile">
+          <div className="flex flex-col gap-3">
+            {links.map((link) => (
+              <Link key={link.href} href={link.href} className="py-1 text-[15px] text-ink" onClick={() => setOpen(false)}>
+                {link.label}
+              </Link>
+            ))}
+            <Link href="/dashboard" className="mt-2 rounded-full bg-ink px-5 py-2.5 text-center text-sm font-medium text-white" onClick={() => setOpen(false)}>
               Open dashboard
             </Link>
           </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 hover:bg-raised rounded-card transition-colors duration-state"
-            aria-label="Toggle menu"
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? (
-              <svg className="w-6 h-6 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            ) : (
-              <svg className="w-6 h-6 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-            )}
-          </button>
-        </div>
-
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-hairline">
-            <nav className="flex flex-col gap-4">
-              <Link href="/library" className="text-body text-body hover:text-ink transition-colors" onClick={() => setMobileMenuOpen(false)}>
-                Library
-              </Link>
-              <Link href="/pricing" className="text-body text-body hover:text-ink transition-colors" onClick={() => setMobileMenuOpen(false)}>
-                Pricing
-              </Link>
-              <Link href="#how-it-works" className="text-body text-body hover:text-ink transition-colors" onClick={() => setMobileMenuOpen(false)}>
-                How it works
-              </Link>
-              <Link href="/projects" className="text-body text-body hover:text-ink transition-colors" onClick={() => setMobileMenuOpen(false)}>
-                Projects
-              </Link>
-              <div className="pt-4 border-t border-hairline">
-                <Link href="/dashboard" className="block w-full px-6 py-2 bg-ink text-white rounded-pill text-body-sm text-center font-medium">
-                  Open dashboard
-                </Link>
-              </div>
-            </nav>
-          </div>
-        )}
-      </div>
+        </nav>
+      ) : null}
     </header>
   );
 }

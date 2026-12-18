@@ -55,7 +55,9 @@ export async function GET(request: Request) {
             description: item.description,
             durationMs: item.durationMs,
             aspectRatio: item.aspectRatio,
-            category: item.category,
+            category: item.category?.name ?? null,
+            creatorName: item.creatorName,
+            fresh: item.fresh,
             emotion: item.emotion,
             tags: item.tags,
             available: true,
@@ -70,12 +72,11 @@ export async function GET(request: Request) {
         if (entitlementCheck) {
           switch (item.pool) {
             case AssetPool.launch:
-              available = entitlementCheck.isLifetime;
+              available = entitlementCheck.isLifetime || entitlementCheck.hasLegacy;
               break;
               
             case AssetPool.subscriber:
-              available =
-                entitlementCheck.isLifetime || entitlementCheck.isMonthlyActive;
+              available = entitlementCheck.isMonthlyActive;
               break;
               
             case AssetPool.batch:
@@ -88,6 +89,9 @@ export async function GET(request: Request) {
                 available = true; // Published batches accessible to active subscribers
               }
               break;
+            default:
+              available = item.pool == null && entitlementCheck.hasLegacy;
+              break;
           }
         }
         
@@ -97,7 +101,9 @@ export async function GET(request: Request) {
           description: item.description,
           durationMs: item.durationMs,
           aspectRatio: item.aspectRatio,
-          category: item.category,
+          category: item.category?.name ?? null,
+          creatorName: item.creatorName,
+          fresh: item.fresh,
           emotion: item.emotion,
           tags: item.tags,
           available,

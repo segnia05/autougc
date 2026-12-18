@@ -80,7 +80,7 @@ export function ReactionTextControls({
               key={element.id}
               type="button"
               onClick={() => onSelect(element.id)}
-              className={`rounded-2xl border px-4 py-3 text-left ${active ? "border-[#171717] bg-[#171717] text-white" : "border-[#E7E7E4] bg-[#FBFBFA]"}`}
+              className={`rounded-2xl border px-4 py-3 text-left ${active ? "border-[#171717] bg-[#171717] text-white" : "border-[#272B31] bg-[#111316]"}`}
             >
               <span className="block text-sm font-semibold">Layer {index + 1}</span>
               <span className={`mt-1 block truncate text-sm ${active ? "text-white/70" : "text-[#737373]"}`}>{element.content || "Empty"}</span>
@@ -89,13 +89,13 @@ export function ReactionTextControls({
         })}
       </div>
       {selected ? (
-        <div className="rounded-2xl bg-[#F7F7F5] p-4">
+        <div className="rounded-2xl bg-[#111316] p-4">
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="text-sm font-semibold">Timing</p>
             <div className="flex gap-2">
               <button
                 type="button"
-                className="h-9 rounded-full bg-white px-3 text-sm font-medium"
+                className="h-9 rounded-full bg-[#1D2126] px-3 text-sm font-medium"
                 onClick={() => {
                   const id = crypto.randomUUID();
                   onSelect(id);
@@ -116,16 +116,16 @@ export function ReactionTextControls({
               </button>
               <button
                 type="button"
-                className="h-9 rounded-full bg-white px-3 text-sm font-medium"
+                className="h-9 rounded-full bg-[#1D2126] px-3 text-sm font-medium"
                 onClick={() => commit({ ...document, elements: elements.filter((element) => element.id !== selected.id) })}
               >
                 Delete
               </button>
             </div>
           </div>
-          <div className="relative h-3 rounded-full bg-white">
+          <div className="relative h-3 rounded-full bg-[#1D2126]">
             <div
-              className="absolute top-0 h-3 rounded-full bg-[#6D5CE7]"
+              className="absolute top-0 h-3 rounded-full bg-[#E7B66F]"
               style={{
                 left: `${(selected.startMs / duration) * 100}%`,
                 width: `${Math.max(2, ((selected.endMs - selected.startMs) / duration) * 100)}%`,
@@ -149,7 +149,7 @@ export function ReactionTextControls({
               aria-label="Layer motion"
               value={selected.animation ?? "none"}
               onChange={(event) => updateElement(selected.id, { animation: event.target.value as (typeof animations)[number] })}
-              className="mt-2 h-11 w-full rounded-xl border border-[#E7E7E4] bg-white px-3 text-sm"
+              className="mt-2 h-11 w-full rounded-xl border border-[#272B31] bg-[#1D2126] px-3 text-sm"
             >
               {animations.map((animation) => <option key={animation} value={animation}>{animation === "slide_up" ? "Slide up" : animation === "none" ? "None" : animation === "fade" ? "Fade" : "Pop"}</option>)}
             </select>
@@ -160,7 +160,7 @@ export function ReactionTextControls({
         <h3 className="text-base font-semibold">Captions</h3>
         <button
           type="button"
-          className="h-10 rounded-full border border-[#E7E7E4] px-4 text-sm font-semibold"
+          className="h-10 rounded-full border border-[#272B31] px-4 text-sm font-semibold"
           onClick={() =>
             commit({
               ...document,
@@ -183,7 +183,7 @@ export function ReactionTextControls({
         </button>
       </div>
       {captions.map((caption, index) => (
-        <div key={caption.id} className="grid gap-2 rounded-2xl border border-[#E7E7E4] p-3">
+        <div key={caption.id} className="grid gap-2 rounded-2xl border border-[#272B31] p-3">
           <label className="text-sm">
             Caption {index + 1}
             <input
@@ -195,7 +195,7 @@ export function ReactionTextControls({
                 next[index] = { ...current, text: event.target.value.slice(0, 280) };
                 commit({ ...document, schemaVersion: 2, captions: next });
               }}
-              className="mt-2 w-full rounded-xl border border-[#E7E7E4] bg-[#FBFBFA] px-3 py-2 text-sm"
+              className="mt-2 w-full rounded-xl border border-[#272B31] bg-[#111316] px-3 py-2 text-sm"
             />
           </label>
           <button type="button" className="justify-self-start text-sm text-[#737373] underline" onClick={() => commit({ ...document, schemaVersion: 2, captions: captions.filter((item) => item.id !== caption.id) })}>

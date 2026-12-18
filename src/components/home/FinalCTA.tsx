@@ -25,8 +25,8 @@ export function FinalCTA() {
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
-              href="/register"
-              className="inline-flex items-center gap-2 px-8 py-3 bg-white text-ink rounded-pill text-body font-medium hover:bg-opacity-90 transition-all duration-state ease-smooth"
+              href="/sign-up"
+              className="inline-flex items-center gap-2 px-8 py-3 bg-[#171A1E] text-ink rounded-pill text-body font-medium hover:bg-opacity-90 transition-all duration-state ease-smooth"
             >
               Create your account
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

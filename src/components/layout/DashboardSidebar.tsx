@@ -64,11 +64,13 @@ export function DashboardSidebar({ currentPage, isOpen, onClose }: DashboardSide
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-50 hidden w-64 flex-col border-r border-border-default bg-surface-default lg:flex">
-        {/* Logo */}
-        <div className="flex h-16 items-center px-6 border-b border-border-default">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <span className="text-h3 font-semibold text-brand-primary">Tikreels</span>
+      <aside className="fixed inset-y-0 left-0 z-50 hidden w-64 flex-col border-r border-[#272B31] bg-[#111316] text-[#F5F6F7] lg:flex">
+        <div className="flex h-16 items-center gap-2 border-b border-[#272B31] px-6">
+          <Link href="/" className="flex items-center gap-2">
+            <span className="grid h-8 w-8 place-items-center rounded-[8px] bg-[#E7B66F] text-[#1A1408]">
+              <svg className="ml-0.5 h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+            </span>
+            <span className="text-[15px] font-semibold text-[#F5F6F7]">Tikreels</span>
           </Link>
         </div>
 
@@ -83,8 +85,8 @@ export function DashboardSidebar({ currentPage, isOpen, onClose }: DashboardSide
                 className={cn(
                   "flex items-center gap-3 rounded-button px-3 py-2 text-small font-medium transition-base",
                   isActive
-                    ? "bg-brand-primary text-white"
-                    : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+                    ? "bg-[#E7B66F] text-[#1A1408]"
+                    : "text-[#A4A9B1] hover:bg-[#1D2126] hover:text-[#F5F6F7]"
                 )}
               >
                 {item.icon}
@@ -98,7 +100,7 @@ export function DashboardSidebar({ currentPage, isOpen, onClose }: DashboardSide
         <div className="border-t border-border-default p-4 space-y-1">
           <a
             href="/pricing"
-            className="flex items-center gap-2 rounded-button px-3 py-2 text-small text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-base"
+            className="flex items-center gap-2 rounded-button px-3 py-2 text-small text-[#A4A9B1] hover:bg-[#1D2126] hover:text-[#F5F6F7] transition-base"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -107,7 +109,7 @@ export function DashboardSidebar({ currentPage, isOpen, onClose }: DashboardSide
           </a>
           <a
             href="/contact"
-            className="flex items-center gap-2 rounded-button px-3 py-2 text-small text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-base"
+            className="flex items-center gap-2 rounded-button px-3 py-2 text-small text-[#A4A9B1] hover:bg-[#1D2126] hover:text-[#F5F6F7] transition-base"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -120,7 +122,7 @@ export function DashboardSidebar({ currentPage, isOpen, onClose }: DashboardSide
       {/* Mobile sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-64 flex-col border-r border-border-default bg-surface-default transition-transform duration-300 lg:hidden",
+          "fixed inset-y-0 left-0 z-50 w-64 flex-col border-r border-[#272B31] bg-[#111316] text-[#F5F6F7] transition-transform duration-300 lg:hidden",
           isOpen ? "flex translate-x-0" : "flex -translate-x-full"
         )}
       >
@@ -132,7 +134,7 @@ export function DashboardSidebar({ currentPage, isOpen, onClose }: DashboardSide
           <button
             type="button"
             onClick={onClose}
-            className="rounded-button p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+            className="rounded-[10px] p-2 text-[#A4A9B1] hover:bg-[#1D2126] hover:text-[#F5F6F7]"
             aria-label="Close menu"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -153,8 +155,8 @@ export function DashboardSidebar({ currentPage, isOpen, onClose }: DashboardSide
                 className={cn(
                   "flex items-center gap-3 rounded-button px-3 py-2 text-small font-medium transition-base",
                   isActive
-                    ? "bg-brand-primary text-white"
-                    : "text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+                    ? "bg-[#E7B66F] text-[#1A1408]"
+                    : "text-[#A4A9B1] hover:bg-[#1D2126] hover:text-[#F5F6F7]"
                 )}
               >
                 {item.icon}
@@ -169,7 +171,7 @@ export function DashboardSidebar({ currentPage, isOpen, onClose }: DashboardSide
           <a
             href="/pricing"
             onClick={onClose}
-            className="flex items-center gap-2 rounded-button px-3 py-2 text-small text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-base"
+            className="flex items-center gap-2 rounded-button px-3 py-2 text-small text-[#A4A9B1] hover:bg-[#1D2126] hover:text-[#F5F6F7] transition-base"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -179,7 +181,7 @@ export function DashboardSidebar({ currentPage, isOpen, onClose }: DashboardSide
           <a
             href="/contact"
             onClick={onClose}
-            className="flex items-center gap-2 rounded-button px-3 py-2 text-small text-text-secondary hover:bg-surface-hover hover:text-text-primary transition-base"
+            className="flex items-center gap-2 rounded-button px-3 py-2 text-small text-[#A4A9B1] hover:bg-[#1D2126] hover:text-[#F5F6F7] transition-base"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />

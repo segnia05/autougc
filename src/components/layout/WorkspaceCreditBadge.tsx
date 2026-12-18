@@ -23,15 +23,15 @@ export default function WorkspaceCreditBadge({
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="w-full rounded-xl border border-[var(--border-default)] bg-white px-3 py-3 text-left"
+        className="w-full rounded-xl border border-[var(--border-default)] bg-[#171A1E] px-3 py-3 text-left"
       >
         <p className="truncate text-sm font-medium">{brandName}</p>
-        <p className="mt-0.5 text-xs leading-5 text-[#737373]">
+        <p className="mt-0.5 text-xs leading-5 text-[#A4A9B1]">
           {credits} left this week{maxCredits > 0 ? ` of ${maxCredits}` : ""}
         </p>
       </button>
       {open && (
-        <div className="absolute bottom-full left-0 right-0 z-20 mb-2 rounded-xl border border-[var(--border-default)] bg-white p-3 shadow-lg">
+        <div className="absolute bottom-full left-0 right-0 z-20 mb-2 rounded-xl border border-[var(--border-default)] bg-[#171A1E] p-3 shadow-lg">
           <p className="text-sm text-[var(--text-secondary)]">A finished export or post uses one allowance. Doing both for the same video does not use two.</p>
           <Link
             href="/pricing"

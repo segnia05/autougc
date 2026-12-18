@@ -32,11 +32,11 @@ export function AuthForm({ mode }: AuthFormProps) {
       logoPlacement: "none" as const,
     },
     variables: {
-      colorPrimary: "#171717",
-      colorText: "#171717",
+      colorPrimary: "#E7B66F",
+      colorText: "#F5F6F7",
       colorBackground: "transparent",
-      colorInputBackground: "#FFFFFF",
-      colorInputText: "#171717",
+      colorInputBackground: "#171A1E",
+      colorInputText: "#F5F6F7",
       borderRadius: "0.875rem",
       fontFamily: "inherit",
     },
@@ -45,49 +45,49 @@ export function AuthForm({ mode }: AuthFormProps) {
       cardBox: "w-full shadow-none",
       card: "w-full shadow-none bg-transparent p-0 border-none",
       header: "items-start text-left p-0 mb-6",
-      headerTitle: "text-3xl font-semibold tracking-tight text-neutral-950 font-sans text-left",
-      headerSubtitle: "text-sm text-neutral-500 font-sans text-left mt-1",
+      headerTitle: "text-3xl font-semibold tracking-tight text-[#F5F6F7] font-sans text-left",
+      headerSubtitle: "text-sm text-[#A4A9B1] font-sans text-left mt-1",
       socialButtonsBlockButton:
-        "w-full h-11 rounded-xl border border-[#E2DFD8] bg-white text-sm font-medium text-neutral-800",
-      socialButtonsBlockButtonText: "font-medium text-sm text-neutral-800",
+        "w-full h-11 rounded-xl border border-[#272B31] bg-[#171A1E] text-sm font-medium text-[#F5F6F7]",
+      socialButtonsBlockButtonText: "font-medium text-sm text-[#F5F6F7]",
       dividerRow: "my-6",
-      dividerText: "text-xs text-neutral-400 font-mono uppercase tracking-widest bg-[#F7F7F5] px-3",
-      dividerLine: "bg-[#E5E2DC]",
-      formFieldLabel: "text-xs font-medium text-neutral-700 tracking-wide mb-1.5",
+      dividerText: "text-xs text-[#747B85] uppercase tracking-widest bg-[#0B0C0E] px-3",
+      dividerLine: "bg-[#272B31]",
+      formFieldLabel: "text-xs font-medium text-[#A4A9B1] tracking-wide mb-1.5",
       formFieldInput:
-        "h-11 w-full rounded-xl bg-white border border-[#E5E2DC] px-4 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900 transition-all",
+        "h-11 w-full rounded-xl bg-[#171A1E] border border-[#272B31] px-4 text-sm text-[#F5F6F7] placeholder:text-[#747B85] focus:outline-none focus:border-[#E7B66F] focus:ring-1 focus:ring-[#E7B66F] transition-all",
       formButtonPrimary:
-        "w-full h-11 rounded-xl bg-[#1A1918] text-sm font-medium text-white",
+        "w-full h-11 rounded-full bg-[#E7B66F] text-sm font-semibold text-[#1A1408]",
       footer: "!hidden",
       footerAction: "!hidden",
-      identityPreviewText: "text-sm font-medium text-neutral-900",
+      identityPreviewText: "text-sm font-medium text-[#F5F6F7]",
       identityPreviewEditButton:
-        "text-xs font-mono text-[#6D5CE7] hover:underline cursor-pointer",
+        "text-xs text-[#E7B66F] hover:underline cursor-pointer",
       formFieldErrorText: "text-xs text-red-600 mt-1 font-mono",
       alertText: "text-xs text-red-700 font-mono",
     },
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#F7F7F5] flex flex-col justify-between p-6 sm:p-10 lg:p-12">
+    <div className="w-full min-h-screen bg-[#0B0C0E] text-[#F5F6F7] flex flex-col justify-between p-6 sm:p-10 lg:p-12">
       {/* Top Bar: Brand Logo & Segmented Pill Toggle */}
       <header className="flex items-center justify-between w-full">
         <AutoUGCLogo
           className="flex items-center gap-2.5"
-          textClassName="text-xl font-medium tracking-tight text-neutral-900 font-serif"
+          textClassName="text-xl font-semibold tracking-tight text-[#F5F6F7]"
         />
 
         {/* Pill Segmented Control: [ Sign in | Create account ] */}
         <nav
           aria-label="Authentication mode"
-          className="flex items-center bg-[#E7E7E4] p-1 rounded-full border border-[#E5E2DC]"
+          className="flex items-center bg-[#171A1E] p-1 rounded-full border border-[#272B31]"
         >
           <Link
             href={mode === "sign-in" ? "#" : toggleSignInUrl}
             className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all ${
               mode === "sign-in"
-                ? "bg-white text-neutral-900 shadow-xs"
-                : "text-neutral-500 hover:text-neutral-900"
+                ? "bg-[#E7B66F] text-[#1A1408]"
+                : "text-[#A4A9B1] hover:text-[#F5F6F7]"
             }`}
           >
             Sign in
@@ -96,8 +96,8 @@ export function AuthForm({ mode }: AuthFormProps) {
             href={mode === "sign-up" ? "#" : toggleSignUpUrl}
             className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all ${
               mode === "sign-up"
-                ? "bg-white text-neutral-900 shadow-xs"
-                : "text-neutral-500 hover:text-neutral-900"
+                ? "bg-[#E7B66F] text-[#1A1408]"
+                : "text-[#A4A9B1] hover:text-[#F5F6F7]"
             }`}
           >
             Create account
@@ -129,17 +129,17 @@ export function AuthForm({ mode }: AuthFormProps) {
 
         {/* Terms & Privacy Notice */}
         <p className="text-center text-xs text-neutral-500 leading-relaxed mt-6">
-          By continuing you agree to AutoUGC&apos;s{" "}
+          By continuing you agree to Tikreels&apos;{" "}
           <Link
             href="/terms"
-            className="underline underline-offset-2 hover:text-neutral-900 transition-colors"
+            className="underline underline-offset-2 hover:text-[#F5F6F7] transition-colors"
           >
             Terms
           </Link>{" "}
           and{" "}
           <Link
             href="/privacy"
-            className="underline underline-offset-2 hover:text-neutral-900 transition-colors"
+            className="underline underline-offset-2 hover:text-[#F5F6F7] transition-colors"
           >
             Privacy policy
           </Link>
@@ -148,8 +148,8 @@ export function AuthForm({ mode }: AuthFormProps) {
       </main>
 
       {/* Footer Support Info */}
-      <footer className="w-full flex items-center justify-between text-xs text-neutral-400 font-mono pt-4 border-t border-[#E7E7E4]">
-        <span>AutoUGC Studio</span>
+      <footer className="w-full flex items-center justify-between text-xs text-[#747B85] pt-4 border-t border-[#272B31]">
+        <span>Tikreels</span>
         <div className="flex items-center gap-2">
           <span>Need help?</span>
           <a

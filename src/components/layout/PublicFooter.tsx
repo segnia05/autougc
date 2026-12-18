@@ -1,114 +1,61 @@
-/**
- * Public Footer Component
- * 
- * Editorial footer with 4 columns
- */
-
 import Link from "next/link";
+
+const columns = [
+  {
+    title: "Product",
+    links: [
+      { href: "/library", label: "Library" },
+      { href: "/pricing", label: "Pricing" },
+      { href: "/studio", label: "Studio" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { href: "/contact", label: "About" },
+      { href: "/#how-it-works", label: "How it works" },
+      { href: "/contact", label: "Support" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { href: "/terms", label: "Terms" },
+      { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Licensing" },
+    ],
+  },
+];
 
 export function PublicFooter() {
   return (
-    <footer className="bg-raised border-t border-hairline">
-      <div className="max-w-container mx-auto px-4 md:px-6 lg:px-8 py-16">
-        {/* Main Footer Content */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
-          {/* Brand */}
-          <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-full bg-ink flex items-center justify-center">
-                <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </div>
-              <span className="text-[20px] font-normal text-ink">tikreels.</span>
-            </div>
-            <p className="text-body-sm text-body leading-relaxed">
-              Find your reaction. Make it yours.<br />
-              Thousands of professional reaction clips, one calm Studio, zero filming.
-            </p>
-          </div>
-
-          {/* Product Links */}
-          <div>
-            <h4 className="text-caption uppercase tracking-wider font-semibold text-muted mb-4">
-              PRODUCT
-            </h4>
-            <ul className="space-y-3">
-              <li>
-                <Link href="/library" className="text-body-sm text-body hover:text-ink transition-colors duration-state">
-                  Library
-                </Link>
-              </li>
-              <li>
-                <Link href="/pricing" className="text-body-sm text-body hover:text-ink transition-colors duration-state">
-                  Pricing
-                </Link>
-              </li>
-              <li>
-                <Link href="/studio" className="text-body-sm text-body hover:text-ink transition-colors duration-state">
-                  Studio
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Company Links */}
-          <div>
-            <h4 className="text-caption uppercase tracking-wider font-semibold text-muted mb-4">
-              COMPANY
-            </h4>
-            <ul className="space-y-3">
-              <li>
-                <Link href="/about" className="text-body-sm text-body hover:text-ink transition-colors duration-state">
-                  About
-                </Link>
-              </li>
-              <li>
-                <Link href="#how-it-works" className="text-body-sm text-body hover:text-ink transition-colors duration-state">
-                  How it works
-                </Link>
-              </li>
-              <li>
-                <Link href="/support" className="text-body-sm text-body hover:text-ink transition-colors duration-state">
-                  Support
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Legal Links */}
-          <div>
-            <h4 className="text-caption uppercase tracking-wider font-semibold text-muted mb-4">
-              LEGAL
-            </h4>
-            <ul className="space-y-3">
-              <li>
-                <Link href="/terms" className="text-body-sm text-body hover:text-ink transition-colors duration-state">
-                  Terms
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" className="text-body-sm text-body hover:text-ink transition-colors duration-state">
-                  Privacy
-                </Link>
-              </li>
-              <li>
-                <Link href="/licensing" className="text-body-sm text-body hover:text-ink transition-colors duration-state">
-                  Licensing
-                </Link>
-              </li>
-            </ul>
-          </div>
+    <footer className="border-t border-hairline bg-raised">
+      <div className="mx-auto grid max-w-container gap-12 px-4 py-16 sm:grid-cols-2 lg:grid-cols-4 md:px-6 lg:px-8">
+        <div>
+          <p className="text-[22px] font-medium tracking-[-0.03em] text-ink">tikreels<span className="text-terracotta">.</span></p>
+          <p className="mt-4 max-w-[240px] text-sm leading-6 text-body">
+            Find your reaction. Make it yours. Thousands of professional reaction clips, one calm Studio, zero filming.
+          </p>
         </div>
-
-        {/* Bottom Bar */}
-        <div className="pt-8 border-t border-hairline flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <p className="text-body-sm text-muted">
-            © {new Date().getFullYear()} Tikreels. All reaction footage licensed for platform use.
-          </p>
-          <p className="text-body-sm text-body">
-            Made for creators who post every day.
-          </p>
+        {columns.map((column) => (
+          <div key={column.title}>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{column.title}</p>
+            <ul className="mt-4 space-y-3">
+              {column.links.map((link) => (
+                <li key={link.label}>
+                  <Link href={link.href} className="text-sm text-body transition-colors hover:text-ink">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-hairline">
+        <div className="mx-auto flex max-w-container flex-col gap-3 px-4 py-6 text-sm text-muted md:flex-row md:items-center md:justify-between md:px-6 lg:px-8">
+          <p>© 2026 Tikreels. All reaction footage licensed for platform use.</p>
+          <p>Made for creators who post every day.</p>
         </div>
       </div>
     </footer>

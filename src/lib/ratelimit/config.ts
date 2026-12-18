@@ -163,7 +163,8 @@ export function getClientIp(headers: Headers): string | null {
   // Check Vercel forwarded IP
   const forwardedFor = headers.get('x-forwarded-for');
   if (forwardedFor) {
-    return forwardedFor.split(',')[0].trim();
+    const first = forwardedFor.split(',')[0];
+    return first ? first.trim() : null;
   }
 
   // Check real IP header

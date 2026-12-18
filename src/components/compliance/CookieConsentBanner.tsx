@@ -120,22 +120,22 @@ export default function CookieConsentBanner() {
           aria-label="Cookie and Privacy Consent Banner"
           className="fixed bottom-4 left-4 right-4 md:left-8 md:right-auto md:max-w-xl z-50 animate-in fade-in slide-in-from-bottom-5 duration-300"
         >
-          <div className="bg-white/95 backdrop-blur-md border border-[#E7E7E4] rounded-2xl p-5 shadow-2xl text-[#171717] space-y-4">
+          <div className="bg-[#171A1E]/95 backdrop-blur-md border border-[#272B31] rounded-2xl p-5 shadow-2xl text-[#F5F6F7] space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#F1F1EF] text-[#6D5CE7] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#171A1E] text-[#E7B66F] flex items-center justify-center shrink-0">
                 <Cookie className="w-5 h-5" aria-hidden="true" />
               </div>
-              <div className="flex-1 text-xs leading-relaxed text-[#737373]">
-                <h3 className="text-sm font-bold text-[#171717] mb-1">
+              <div className="flex-1 text-xs leading-relaxed text-[#A4A9B1]">
+                <h3 className="text-sm font-bold text-[#F5F6F7] mb-1">
                   We respect your privacy
                 </h3>
                 <p>
-                  AutoUGC uses strictly necessary cookies for authentication and optional analytics cookies to measure video generation speed. See our{" "}
-                  <Link href="/cookies" className="text-[#6D5CE7] underline font-medium hover:text-black">
+                  Tikreels uses strictly necessary cookies for sign-in and optional analytics cookies. See our{" "}
+                  <Link href="/cookies" className="text-[#E7B66F] underline font-medium hover:text-[#F0C98F]">
                     Cookie Policy
                   </Link>{" "}
                   and{" "}
-                  <Link href="/privacy" className="text-[#6D5CE7] underline font-medium hover:text-black">
+                  <Link href="/privacy" className="text-[#E7B66F] underline font-medium hover:text-[#F0C98F]">
                     Privacy Policy
                   </Link>.
                 </p>
@@ -163,7 +163,7 @@ export default function CookieConsentBanner() {
               <Button
                 variant="ghost"
                 onClick={() => setIsPreferencesOpen(true)}
-                className="text-xs px-3 py-2 text-[#737373] hover:text-[#171717] flex items-center gap-1"
+                className="text-xs px-3 py-2 text-[#A4A9B1] hover:text-[#F5F6F7] flex items-center gap-1"
               >
                 <Sliders className="w-3.5 h-3.5" aria-hidden="true" />
                 Customize
@@ -184,11 +184,11 @@ export default function CookieConsentBanner() {
             if (e.key === "Escape") setIsPreferencesOpen(false);
           }}
         >
-          <div className="bg-white rounded-3xl max-w-lg w-full border border-neutral-200 p-6 sm:p-8 shadow-2xl space-y-6">
-            <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
+          <div className="bg-[#171A1E] rounded-3xl max-w-lg w-full border border-[#272B31] p-6 sm:p-8 shadow-2xl space-y-6">
+            <div className="flex items-center justify-between pb-3 border-b border-[#272B31]">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-[#6D5CE7]" aria-hidden="true" />
-                <h2 id="cookie-modal-title" className="text-lg font-bold text-[#171717]">
+                <ShieldCheck className="w-5 h-5 text-[#E7B66F]" aria-hidden="true" />
+                <h2 id="cookie-modal-title" className="text-lg font-bold text-[#F5F6F7]">
                   Cookie Consent Preferences
                 </h2>
               </div>
@@ -196,27 +196,27 @@ export default function CookieConsentBanner() {
                 type="button"
                 onClick={() => setIsPreferencesOpen(false)}
                 aria-label="Close cookie preferences modal"
-                className="p-1.5 rounded-full hover:bg-neutral-100 text-neutral-500 hover:text-neutral-800 transition-colors"
+                className="p-1.5 rounded-full hover:bg-[#1D2126] text-neutral-500 hover:text-neutral-800 transition-colors"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <p className="text-xs text-[#737373] leading-relaxed">
-              Customize which categories of cookies you permit AutoUGC to store on your device in accordance with GDPR and the ePrivacy Directive.
+            <p className="text-xs text-[#A4A9B1] leading-relaxed">
+              Customize which categories of cookies Tikreels can store on this browser.
             </p>
 
             <div className="space-y-4">
               {/* Category 1: Strictly Necessary */}
-              <div className="p-4 rounded-xl border border-neutral-200 bg-neutral-50/70 flex items-start justify-between gap-4">
+              <div className="p-4 rounded-xl border border-[#272B31] bg-[#111316]/70 flex items-start justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs text-[#171717]">Strictly Necessary</span>
+                    <span className="font-bold text-xs text-[#F5F6F7]">Strictly Necessary</span>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-200 text-neutral-700 font-semibold">
                       Always Active
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#737373] leading-relaxed">
+                  <p className="text-[11px] text-[#A4A9B1] leading-relaxed">
                     Essential for authentication, CSRF origin verification, and system security. Cannot be disabled.
                   </p>
                 </div>
@@ -225,20 +225,20 @@ export default function CookieConsentBanner() {
                   checked
                   disabled
                   aria-label="Strictly Necessary Cookies (Always Active)"
-                  className="mt-1 h-4 w-4 rounded accent-[#6D5CE7] cursor-not-allowed opacity-70"
+                  className="mt-1 h-4 w-4 rounded accent-[#E7B66F] cursor-not-allowed opacity-70"
                 />
               </div>
 
               {/* Category 2: Analytics & Performance */}
-              <div className="p-4 rounded-xl border border-neutral-200 bg-white flex items-start justify-between gap-4">
+              <div className="p-4 rounded-xl border border-[#272B31] bg-[#171A1E] flex items-start justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs text-[#171717]">Analytics & Performance</span>
+                    <span className="font-bold text-xs text-[#F5F6F7]">Analytics & Performance</span>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">
                       Optional
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#737373] leading-relaxed">
+                  <p className="text-[11px] text-[#A4A9B1] leading-relaxed">
                     Enables PostHog and Datadog to gather anonymized telemetry regarding video render latencies and app stability.
                   </p>
                 </div>
@@ -248,20 +248,20 @@ export default function CookieConsentBanner() {
                   checked={analyticsAllowed}
                   onChange={(e) => setAnalyticsAllowed(e.target.checked)}
                   aria-label="Allow Analytics & Performance Cookies"
-                  className="mt-1 h-4 w-4 rounded accent-[#6D5CE7] cursor-pointer"
+                  className="mt-1 h-4 w-4 rounded accent-[#E7B66F] cursor-pointer"
                 />
               </div>
 
               {/* Category 3: Marketing & Attribution */}
-              <div className="p-4 rounded-xl border border-neutral-200 bg-white flex items-start justify-between gap-4">
+              <div className="p-4 rounded-xl border border-[#272B31] bg-[#171A1E] flex items-start justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-xs text-[#171717]">Marketing & Attribution</span>
+                    <span className="font-bold text-xs text-[#F5F6F7]">Marketing & Attribution</span>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">
                       Optional
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#737373] leading-relaxed">
+                  <p className="text-[11px] text-[#A4A9B1] leading-relaxed">
                     Tracks referral campaign performance and partnership attribution.
                   </p>
                 </div>
@@ -271,12 +271,12 @@ export default function CookieConsentBanner() {
                   checked={marketingAllowed}
                   onChange={(e) => setMarketingAllowed(e.target.checked)}
                   aria-label="Allow Marketing & Attribution Cookies"
-                  className="mt-1 h-4 w-4 rounded accent-[#6D5CE7] cursor-pointer"
+                  className="mt-1 h-4 w-4 rounded accent-[#E7B66F] cursor-pointer"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-neutral-200">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#272B31]">
               <Button
                 variant="outline"
                 onClick={handleRejectNonEssential}

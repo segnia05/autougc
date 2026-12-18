@@ -16,6 +16,8 @@ const ready = {
   posterKey: null,
   previewKey: null,
   originalKey: "library-originals/clip/original.mp4",
+  pool: "launch" as const,
+  hasBatch: false,
   now: new Date("2026-12-05T00:00:00.000Z"),
   license: {
     sourceType: "licensed",
@@ -29,6 +31,14 @@ const ready = {
 };
 
 assert(publishBlockers(ready).length === 0, "A complete clip should be publishable.");
+assert(
+  publishBlockers({ ...ready, pool: null }).some((item) => item.includes("Launch library")),
+  "A clip without a library place must stay unpublished.",
+);
+assert(
+  publishBlockers({ ...ready, pool: "batch", hasBatch: false }).some((item) => item.includes("weekly pack")),
+  "A pack clip without a batch must stay unpublished.",
+);
 assert(
   publishBlockers({ ...ready, license: null }).some((item) => item.includes("license")),
   "A clip without a license must stay unpublished.",

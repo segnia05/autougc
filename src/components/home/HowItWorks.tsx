@@ -26,12 +26,12 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section className="px-4 md:px-6 lg:px-8 py-section-md bg-paper">
+    <section id="how-it-works" className="px-4 md:px-6 lg:px-8 py-section-md bg-paper">
       <div className="max-w-container mx-auto">
         {/* Section Header */}
         <div className="mb-16 max-w-3xl">
           <div className="text-terracotta uppercase tracking-wider text-caption font-semibold mb-4">
-            From blank page to posted in ten minutes.
+            How it works
           </div>
           <div className="flex items-start justify-between gap-8">
             <h2 className="font-serif text-h2 leading-[0.94] tracking-[-0.025em] text-ink">

@@ -12,35 +12,41 @@ export interface VideoMetadata {
   duration?: string; // ISO 8601 e.g. "PT15S"
 }
 
-export function buildSoftwareAppJsonLd() {
+export function buildHomepageJsonLd(origin: string, faqs: { question: string; answer: string }[]) {
   return {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "AutoUGC",
-    operatingSystem: "Web",
-    applicationCategory: "BusinessApplication",
-    description:
-      "Autonomous AI UGC Video Ads & Social Distribution Engine. Generate high-converting vertical video ads from any product URL in 15 seconds.",
-    offers: {
-      "@type": "AggregateOffer",
-      lowPrice: "49.00",
-      highPrice: "199.00",
-      priceCurrency: "USD",
-      offerCount: 3,
-    },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.9",
-      reviewCount: "248",
-      bestRating: "5",
-      worstRating: "1",
-    },
-    featureList: [
-      "Instant URL Scraper & Value Prop Ingestion",
-      "Gemini 2.5 Flash Viral Hook & Script Engine",
-      "1080x1920 9:16 Vertical Remotion Composition",
-      "Dynamic Kinetic Word-Level Subtitles",
-      "Automated 1-Click Multi-Platform Scheduling for TikTok, Instagram Reels, and YouTube Shorts",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: "Tikreels",
+        url: origin,
+      },
+      {
+        "@type": "WebSite",
+        name: "Tikreels",
+        url: origin,
+        description: "Marketing videos for SaaS, website, and app builders working toward $20k in monthly revenue.",
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildPricingJsonLd(origin: string) {
+  const url = `${origin}/pricing`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "Offer", name: "Lifetime", price: "149.99", priceCurrency: "USD", url, description: "One-time access to the launch library, Studio, and 50 exports or publishes a week." },
+      { "@type": "Offer", name: "Monthly", price: "50.00", priceCurrency: "USD", url, description: "Subscriber library and new releases while the plan is active, with 100 exports or publishes a week." },
+      { "@type": "Offer", name: "Release pack", price: "30.00", priceCurrency: "USD", url, description: "Unlocks one named release for Lifetime customers. Does not add weekly allowance." },
     ],
   };
 }

@@ -10,6 +10,7 @@
 import { NextResponse } from 'next/server';
 import { AuthContext } from '@/lib/auth/getAuthContext';
 import { EntitlementService } from '@/lib/services/EntitlementService';
+import { isPlatformAdmin } from '@/lib/auth/platformAdmin';
 import { forbiddenResponse } from '@/lib/auth/requireTenant';
 
 export interface LibraryAccessContext extends AuthContext {
@@ -31,7 +32,7 @@ export async function requireLibraryAccess(
     authContext.orgId
   );
 
-  if (!entitlementCheck.hasAccess) {
+  if (!isPlatformAdmin(authContext.userId) && !entitlementCheck.hasAccess) {
     return NextResponse.json(
       {
         success: false,
@@ -62,13 +63,13 @@ export async function requireLibraryAccess(
 export async function requireAssetAccess(
   authContext: AuthContext,
   assetId: string
-): Promise<boolean | NextResponse> {
+  ): Promise<true | NextResponse> {
   const accessCheck = await EntitlementService.checkAssetAccess(
     authContext.orgId,
     assetId
   );
 
-  if (!accessCheck.hasAccess) {
+  if (!isPlatformAdmin(authContext.userId) && !accessCheck.hasAccess) {
     return NextResponse.json(
       {
         success: false,

@@ -11,7 +11,7 @@ export function CookiePreferencesFooterButton() {
           window.dispatchEvent(new CustomEvent("open_cookie_preferences"));
         }
       }}
-      className="hover:text-[#6D5CE7] font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D5CE7] rounded-sm"
+      className="hover:text-[#E7B66F] font-medium transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E7B66F] rounded-sm"
     >
       Cookie Preferences
     </button>

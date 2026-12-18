@@ -19,12 +19,12 @@ export function DashboardTopBar({ onMenuClick }: DashboardTopBarProps) {
   const { isLoaded, isSignedIn } = useUser();
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border-default bg-surface-default px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#272B31] bg-[#111316] px-4 text-[#F5F6F7] sm:px-6 lg:px-8">
       {/* Mobile menu button */}
       <button
         type="button"
         onClick={onMenuClick}
-        className="rounded-button p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary lg:hidden"
+        className="rounded-[10px] p-2 text-[#A4A9B1] hover:bg-[#1D2126] hover:text-[#F5F6F7] lg:hidden"
         aria-label="Open menu"
       >
         <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

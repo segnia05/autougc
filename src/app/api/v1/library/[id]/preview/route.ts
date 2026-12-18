@@ -1,14 +1,28 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/db/client";
+import { getAuthContext } from "@/lib/auth/getAuthContext";
+import { isPlatformAdmin } from "@/lib/auth/platformAdmin";
 import { isPubliclyListable } from "@/lib/library/catalogPolicy";
 import { libraryObjectKind } from "@/lib/library/publishPolicy";
 import { libraryStorageStatus, presignLibraryRead } from "@/lib/storage/libraryObjects";
+import { EntitlementService } from "@/lib/services/EntitlementService";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
+  const authContext = await getAuthContext(request);
+  if (!authContext) {
+    return NextResponse.json({ error: "Sign in to play this clip." }, { status: 401 });
+  }
   const { id } = await context.params;
+  const admin = isPlatformAdmin(authContext.userId);
+  if (!admin) {
+    const access = await EntitlementService.checkAssetAccess(authContext.orgId, id);
+    if (!access.canAccess) {
+      return NextResponse.json({ error: access.reason || "This clip is not included in your plan." }, { status: 403 });
+    }
+  }
   const asset = await prisma.reactionAsset.findUnique({
     where: { id },
     include: { license: true },

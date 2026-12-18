@@ -132,24 +132,24 @@ export default function BrandKnowledgePage() {
     <AppShell brandName={brandName} credits={credits}>
       <div className="max-w-5xl mx-auto space-y-8 select-none pb-16">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#E7E7E4] pb-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#272B31] pb-6">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171717]">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F6F7]">
                 Brand Knowledge & Creative Assets
               </h1>
               <Badge variant="emerald" size="sm">
                 SaaS Profile Active
               </Badge>
             </div>
-            <p className="text-xs text-[#737373] max-w-2xl leading-relaxed">
+            <p className="text-xs text-[#A4A9B1] max-w-2xl leading-relaxed">
               AutoUGC&apos;s AI script engine references this knowledge base to inject authentic software proof, target audience hooks, and competitor counter-angles into every video creative.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] text-[#737373] flex items-center gap-1 font-medium">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#6D5CE7]" />
+            <span className="text-[11px] text-[#A4A9B1] flex items-center gap-1 font-medium">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#E7B66F]" />
               <span>Synced with Neon PostgreSQL</span>
             </span>
           </div>
@@ -165,15 +165,15 @@ export default function BrandKnowledgePage() {
         <form onSubmit={handleSave} className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Column (span 7): Core Positioning & Copy */}
-            <div className="lg:col-span-7 bg-white border border-[#E7E7E4] rounded-3xl p-6 sm:p-8 shadow-2xs space-y-5">
-              <h2 className="text-base font-bold text-[#171717] tracking-tight">
+            <div className="lg:col-span-7 bg-[#171A1E] border border-[#272B31] rounded-3xl p-6 sm:p-8 shadow-2xs space-y-5">
+              <h2 className="text-base font-bold text-[#F5F6F7] tracking-tight">
                 Brand Identity & Narrative Anchors
               </h2>
 
               {/* Brand Name & Target URL */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#171717]">
+                  <label className="text-xs font-semibold text-[#F5F6F7]">
                     Brand Name
                   </label>
                   <input
@@ -181,19 +181,19 @@ export default function BrandKnowledgePage() {
                     required
                     value={brandName}
                     onChange={(e) => setBrandName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/50 focus:bg-white text-xs font-semibold text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#272B31] bg-[#171A1E]/50 focus:bg-[#171A1E] text-xs font-semibold text-[#F5F6F7] focus:outline-none focus:ring-2 focus:ring-[#E7B66F]/20 focus:border-[#E7B66F]"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-[#171717] flex items-center justify-between">
+                  <label className="text-xs font-semibold text-[#F5F6F7] flex items-center justify-between">
                     <span>Website URL</span>
                     {targetUrl && (
                       <a
                         href={targetUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[10px] text-[#6D5CE7] hover:underline flex items-center gap-0.5"
+                        className="text-[10px] text-[#E7B66F] hover:underline flex items-center gap-0.5"
                       >
                         <Globe className="w-2.5 h-2.5" />
                         <span>Visit</span>
@@ -205,42 +205,42 @@ export default function BrandKnowledgePage() {
                     value={targetUrl}
                     onChange={(e) => setTargetUrl(e.target.value)}
                     placeholder="https://yourproduct.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/50 focus:bg-white text-xs text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#272B31] bg-[#171A1E]/50 focus:bg-[#171A1E] text-xs text-[#F5F6F7] focus:outline-none focus:ring-2 focus:ring-[#E7B66F]/20 focus:border-[#E7B66F]"
                   />
                 </div>
               </div>
 
               {/* Target Audience */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#171717] flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-[#6D5CE7]" />
+                <label className="text-xs font-semibold text-[#F5F6F7] flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-[#E7B66F]" />
                   <span>Target Audience Persona (Extracted by Gemini)</span>
                 </label>
                 <textarea
                   rows={2}
                   value={audience}
                   onChange={(e) => setAudience(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/50 focus:bg-white text-xs text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] resize-none leading-relaxed"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#272B31] bg-[#171A1E]/50 focus:bg-[#171A1E] text-xs text-[#F5F6F7] focus:outline-none focus:ring-2 focus:ring-[#E7B66F]/20 focus:border-[#E7B66F] resize-none leading-relaxed"
                 />
               </div>
 
               {/* Core Value Proposition (USP) */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#171717] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#6D5CE7]" />
+                <label className="text-xs font-semibold text-[#F5F6F7] flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#E7B66F]" />
                   <span>Core Value Proposition & What It Does</span>
                 </label>
                 <textarea
                   rows={3}
                   value={usp}
                   onChange={(e) => setUsp(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E7E4] bg-[#F7F7F5]/50 focus:bg-white text-xs text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7] resize-none leading-relaxed"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#272B31] bg-[#171A1E]/50 focus:bg-[#171A1E] text-xs text-[#F5F6F7] focus:outline-none focus:ring-2 focus:ring-[#E7B66F]/20 focus:border-[#E7B66F] resize-none leading-relaxed"
                 />
               </div>
 
               {/* Primary Conversion Goal */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#6D5CE7] flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-[#E7B66F] flex items-center gap-1.5">
                   <Target className="w-3.5 h-3.5" />
                   <span>Primary Growth & Conversion Goal</span>
                 </label>
@@ -248,17 +248,17 @@ export default function BrandKnowledgePage() {
                   type="text"
                   value={goal}
                   onChange={(e) => setGoal(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD8FB] bg-[#F0EEFF]/40 focus:bg-white text-xs text-[#171717] font-medium focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD8FB] bg-[#F0EEFF]/40 focus:bg-[#171A1E] text-xs text-[#F5F6F7] font-medium focus:outline-none focus:ring-2 focus:ring-[#E7B66F]/20 focus:border-[#E7B66F]"
                 />
               </div>
 
               {/* Competitors List */}
-              <div className="space-y-2 pt-2 border-t border-[#E7E7E4]">
-                <label className="text-xs font-semibold text-[#171717] flex items-center gap-1.5">
-                  <Swords className="w-3.5 h-3.5 text-[#6D5CE7]" />
+              <div className="space-y-2 pt-2 border-t border-[#272B31]">
+                <label className="text-xs font-semibold text-[#F5F6F7] flex items-center gap-1.5">
+                  <Swords className="w-3.5 h-3.5 text-[#E7B66F]" />
                   <span>Competitor Counter-Angles (Rival Products)</span>
                 </label>
-                <p className="text-[11px] text-[#737373]">
+                <p className="text-[11px] text-[#A4A9B1]">
                   Our script generator uses these rival names to formulate high-converting &quot;Why I switched from...&quot; comparison hooks.
                 </p>
 
@@ -266,7 +266,7 @@ export default function BrandKnowledgePage() {
                   {competitors.map((comp) => (
                     <span
                       key={comp}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#F0EEFF] border border-[#DDD8FB] text-xs font-medium text-[#6D5CE7]"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#F0EEFF] border border-[#DDD8FB] text-xs font-medium text-[#E7B66F]"
                     >
                       <span>{comp}</span>
                       <button
@@ -292,12 +292,12 @@ export default function BrandKnowledgePage() {
                         handleAddCompetitor();
                       }
                     }}
-                    className="flex-1 px-3 py-2 rounded-xl border border-[#E7E7E4] text-xs text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#6D5CE7]/20 focus:border-[#6D5CE7]"
+                    className="flex-1 px-3 py-2 rounded-xl border border-[#272B31] text-xs text-[#F5F6F7] focus:outline-none focus:ring-2 focus:ring-[#E7B66F]/20 focus:border-[#E7B66F]"
                   />
                   <button
                     type="button"
                     onClick={handleAddCompetitor}
-                    className="px-3.5 py-2 rounded-xl bg-[#F7F7F5] hover:bg-[#F0EEFF] border border-[#E7E7E4] text-xs font-semibold text-[#6D5CE7] transition-colors flex items-center gap-1"
+                    className="px-3.5 py-2 rounded-xl bg-[#171A1E] hover:bg-[#F0EEFF] border border-[#272B31] text-xs font-semibold text-[#E7B66F] transition-colors flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add</span>
@@ -308,21 +308,21 @@ export default function BrandKnowledgePage() {
 
             {/* Right Column (span 5): Live Software Mockup & Assets */}
             <div className="lg:col-span-5 space-y-6">
-              <div className="bg-white border border-[#E7E7E4] rounded-3xl p-6 shadow-2xs space-y-4">
+              <div className="bg-[#171A1E] border border-[#272B31] rounded-3xl p-6 shadow-2xs space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#171717]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#F5F6F7]">
                     Live Software Proof UI
                   </h3>
                   <Badge variant="emerald" size="sm">
                     macOS Window
                   </Badge>
                 </div>
-                <p className="text-[11px] text-[#737373] leading-relaxed">
+                <p className="text-[11px] text-[#A4A9B1] leading-relaxed">
                   Automatically extracted from your website. Floats dynamically over creator selfie video ads in Remotion to prove your product actually works.
                 </p>
 
                 {screenshotUrl ? (
-                  <div className="relative aspect-video rounded-2xl overflow-hidden border border-[#E7E7E4] bg-[#171717] shadow-inner group">
+                  <div className="relative aspect-video rounded-2xl overflow-hidden border border-[#272B31] bg-[#171717] shadow-inner group">
                     <Image
                       src={screenshotUrl}
                       alt={`${brandName} Software UI`}
@@ -333,12 +333,12 @@ export default function BrandKnowledgePage() {
                     <div className="absolute inset-0 bg-black/10" />
                   </div>
                 ) : (
-                  <div className="p-8 rounded-2xl border border-dashed border-[#E7E7E4] bg-[#F7F7F5] flex flex-col items-center justify-center text-center space-y-2">
-                    <Globe className="w-6 h-6 text-[#737373]" />
-                    <p className="text-xs text-[#171717] font-semibold">
+                  <div className="p-8 rounded-2xl border border-dashed border-[#272B31] bg-[#171A1E] flex flex-col items-center justify-center text-center space-y-2">
+                    <Globe className="w-6 h-6 text-[#A4A9B1]" />
+                    <p className="text-xs text-[#F5F6F7] font-semibold">
                       No software screenshot captured
                     </p>
-                    <p className="text-[10px] text-[#737373]">
+                    <p className="text-[10px] text-[#A4A9B1]">
                       Captured automatically when onboarding with a valid URL.
                     </p>
                   </div>
@@ -346,12 +346,12 @@ export default function BrandKnowledgePage() {
               </div>
 
               {/* Tips Callout */}
-              <div className="p-5 rounded-3xl bg-[#F7F7F5] border border-[#E7E7E4] space-y-2 text-xs">
-                <div className="font-bold text-[#171717] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#6D5CE7]" />
+              <div className="p-5 rounded-3xl bg-[#171A1E] border border-[#272B31] space-y-2 text-xs">
+                <div className="font-bold text-[#F5F6F7] flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#E7B66F]" />
                   <span>Pro Tip for Viral UGC</span>
                 </div>
-                <p className="text-[11px] text-[#737373] leading-relaxed">
+                <p className="text-[11px] text-[#A4A9B1] leading-relaxed">
                   Keeping your target audience specific (e.g. &quot;college students writing essays under deadline&quot;) yields 3.4x higher watch retention than broad labels like &quot;everyone&quot;.
                 </p>
               </div>
@@ -359,7 +359,7 @@ export default function BrandKnowledgePage() {
           </div>
 
           {/* Footer Save Action */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E7E7E4]">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#272B31]">
             {isSaved && (
               <span className="flex items-center gap-1.5 text-xs text-emerald-800 font-bold bg-[#E8F0E6] px-3 py-1.5 rounded-xl border border-emerald-300">
                 <Check className="w-3.5 h-3.5" />

@@ -13,6 +13,7 @@ export async function GET() {
       category: { select: { slug: true, name: true } },
       license: true,
       tags: { include: { tag: { select: { slug: true } } } },
+      batchLinks: { select: { batchId: true, batch: { select: { title: true } } } },
     },
   });
   return NextResponse.json({
@@ -30,6 +31,11 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Check the clip details and try again." }, { status: 400 });
   }
-  const asset = await createLibraryAsset(parsed.data);
-  return NextResponse.json({ asset }, { status: 201 });
+  try {
+    const asset = await createLibraryAsset(parsed.data);
+    return NextResponse.json({ asset }, { status: 201 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "The clip was not created.";
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
 }

@@ -116,7 +116,7 @@ export function ReactionCarousel({ reactions }: ReactionCarouselProps) {
           {canScrollLeft && (
             <button
               onClick={() => scroll("left")}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 transition-colors"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-[#171A1E] rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 transition-colors"
               aria-label="Scroll left"
             >
               <svg className="w-6 h-6 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -148,7 +148,7 @@ export function ReactionCarousel({ reactions }: ReactionCarouselProps) {
           {canScrollRight && (
             <button
               onClick={() => scroll("right")}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 transition-colors"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-[#171A1E] rounded-full shadow-lg flex items-center justify-center hover:bg-gray-50 transition-colors"
               aria-label="Scroll right"
             >
               <svg className="w-6 h-6 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -224,7 +224,7 @@ function ReactionCardItem({ reaction }: { reaction: ReactionCardData }) {
 
         {/* Hover Play Icon */}
         <div className={`absolute inset-0 flex items-center justify-center bg-black/20 transition-opacity duration-200 ${isHovered ? 'opacity-100' : 'opacity-0'}`}>
-          <div className="w-16 h-16 rounded-full bg-white/95 flex items-center justify-center backdrop-blur-sm transform transition-transform duration-200 group-hover:scale-110">
+          <div className="w-16 h-16 rounded-full bg-[#171A1E]/95 flex items-center justify-center backdrop-blur-sm transform transition-transform duration-200 group-hover:scale-110">
             <svg className="w-7 h-7 text-black ml-1" fill="currentColor" viewBox="0 0 24 24">
               <path d="M8 5v14l11-7z" />
             </svg>

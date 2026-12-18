@@ -471,8 +471,8 @@ export function ReactionWorkspace() {
   const activeLayer = project?.document.elements.find((element) => element.id === selectedId) ?? project?.document.elements[0];
 
   return (
-    <div className="min-h-screen bg-[#141414] text-[#F5F5F5]">
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#373737] bg-[#1B1B1B] px-4 sm:px-6">
+    <div className="min-h-screen bg-[#0B0C0E] text-[#F5F6F7]">
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#272B31] bg-[#111316] px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <Link href="/projects" className="text-xs text-[#A3A3A3]">Projects</Link>
           <span className="truncate text-sm font-medium">{project?.title || "Studio"}</span>
@@ -482,7 +482,7 @@ export function ReactionWorkspace() {
             type="button"
             disabled={!exportVideoId}
             onClick={() => setScheduleOpen(true)}
-            className="h-9 rounded-lg border border-[#373737] bg-[#222222] px-3 text-sm disabled:opacity-40"
+            className="h-9 rounded-full border border-[#272B31] bg-[#171A1E] px-3 text-sm text-[#F5F6F7] disabled:opacity-40"
           >
             Schedule post
           </button>
@@ -490,7 +490,7 @@ export function ReactionWorkspace() {
             type="button"
             disabled={!project || Boolean(busy)}
             onClick={() => void exportVideo()}
-            className="h-9 rounded-lg bg-white px-4 text-sm font-medium text-[#121A2B] disabled:opacity-40"
+            className="h-9 rounded-full bg-[#E7B66F] px-4 text-sm font-semibold text-[#1A1408] disabled:opacity-40"
           >
             Export video
           </button>
@@ -499,8 +499,8 @@ export function ReactionWorkspace() {
 
       <main className="mx-auto grid w-full max-w-6xl items-start gap-8 px-4 py-8 lg:grid-cols-[420px_1fr]">
         <div className="mx-auto w-full max-w-[380px] lg:sticky lg:top-24">
-          <p className="mb-3 text-center text-[11px] font-semibold text-[#737373]">Live preview</p>
-          <div className="rounded-[2.4rem] border border-[#E7E7E4] bg-[#F7F4EF] p-3 shadow-[0_20px_50px_rgba(24,24,27,0.08)]">
+          <p className="mb-3 text-center text-[11px] font-semibold text-[#A4A9B1]">Live preview</p>
+          <div className="rounded-[2.4rem] border border-[#272B31] bg-[#F7F4EF] p-3 shadow-[0_20px_50px_rgba(24,24,27,0.08)]">
             <div className="aspect-[9/16] overflow-hidden rounded-[1.8rem] bg-black">
               {project ? (
                 <ReactionPreview
@@ -525,7 +525,7 @@ export function ReactionWorkspace() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-5">
-          <div className="grid grid-cols-2 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-[#E7E7E4]">
+          <div className="grid grid-cols-2 rounded-2xl bg-[#171A1E] p-1.5 shadow-sm ring-1 ring-[#272B31]">
             {([
               ["script", "Write"],
               ["clips", "Choose clip"],
@@ -534,7 +534,7 @@ export function ReactionWorkspace() {
                 key={id}
                 type="button"
                 onClick={() => setTab(id)}
-                className={`h-12 rounded-xl text-sm font-semibold ${tab === id ? "bg-[#171717] text-white" : "text-[#737373]"}`}
+                className={`h-12 rounded-xl text-sm font-semibold ${tab === id ? "bg-[#E7B66F] text-[#1A1408]" : "text-[#A4A9B1]"}`}
               >
                 {label}
               </button>
@@ -542,16 +542,16 @@ export function ReactionWorkspace() {
           </div>
 
           {(busy || message || exportUrl) && (
-            <div className="rounded-2xl bg-white px-4 py-3 text-sm shadow-sm ring-1 ring-[#E7E7E4]" role="status">
+            <div className="rounded-2xl bg-[#171A1E] px-4 py-3 text-sm shadow-sm ring-1 ring-[#272B31]" role="status">
               {busy ? <p className="font-medium">{busy}</p> : null}
-              {message ? <p className="text-[#737373]">{message}</p> : null}
-              {exportUrl ? <a className="mt-1 inline-block font-semibold text-[#6D5CE7] underline" href={exportUrl}>Download the video</a> : null}
+              {message ? <p className="text-[#A4A9B1]">{message}</p> : null}
+              {exportUrl ? <a className="mt-1 inline-block font-semibold text-[#E7B66F] underline" href={exportUrl}>Download the video</a> : null}
             </div>
           )}
 
           {tab === "script" ? (
             <section className="flex flex-col gap-5">
-              <div className="rounded-3xl bg-[#171717] p-6 text-white">
+              <div className="rounded-3xl bg-[#171A1E] p-6 text-[#F5F6F7]">
                 <h2 className="text-lg font-semibold">From your website</h2>
                 <p className="mt-2 text-sm leading-relaxed text-white/70">Paste a product page. Studio writes a line you can edit.</p>
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -559,25 +559,25 @@ export function ReactionWorkspace() {
                     value={website}
                     onChange={(event) => setWebsite(event.target.value)}
                     placeholder="https://yourproduct.com"
-                    className="h-12 flex-1 rounded-xl border border-white/15 bg-white/10 px-4 text-base text-white placeholder:text-white/40"
+                    className="h-12 flex-1 rounded-xl border border-white/15 bg-[#171A1E]/10 px-4 text-base text-white placeholder:text-white/40"
                   />
                   <button
                     type="button"
                     disabled={!project || !website || Boolean(busy)}
                     onClick={() => void generateFromWebsite()}
-                    className="h-12 rounded-xl bg-[#6D5CE7] px-5 text-sm font-semibold text-white disabled:opacity-40"
+                    className="h-12 rounded-xl bg-[#E7B66F] px-5 text-sm font-semibold text-[#1A1408] disabled:opacity-40"
                   >
                     Write the line
                   </button>
                 </div>
               </div>
 
-              <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-[#E7E7E4]">
+              <div className="rounded-3xl bg-[#171A1E] p-6 shadow-sm ring-1 ring-[#272B31]">
                 <div className="mb-4 flex items-end justify-between gap-3">
                   <h2 className="text-lg font-semibold">Text on the video</h2>
                   <div className="flex gap-2">
-                    <button type="button" disabled={!canUndo} onClick={undoDocument} className="h-9 rounded-full bg-[#F7F7F5] px-3 text-sm font-semibold disabled:opacity-40">Undo</button>
-                    <button type="button" disabled={!canRedo} onClick={redoDocument} className="h-9 rounded-full bg-[#F7F7F5] px-3 text-sm font-semibold disabled:opacity-40">Redo</button>
+                    <button type="button" disabled={!canUndo} onClick={undoDocument} className="h-9 rounded-full bg-[#111316] px-3 text-sm font-semibold disabled:opacity-40">Undo</button>
+                    <button type="button" disabled={!canRedo} onClick={redoDocument} className="h-9 rounded-full bg-[#111316] px-3 text-sm font-semibold disabled:opacity-40">Redo</button>
                   </div>
                 </div>
                 <textarea
@@ -590,9 +590,9 @@ export function ReactionWorkspace() {
                   }}
                   rows={4}
                   placeholder="Type the line that appears on the clip"
-                  className="w-full rounded-2xl border border-[#E7E7E4] bg-[#FBFBFA] px-4 py-4 text-base leading-relaxed outline-none focus:border-[#171717]"
+                  className="w-full rounded-2xl border border-[#272B31] bg-[#111316] px-4 py-4 text-base leading-relaxed outline-none focus:border-[#F5F6F7]"
                 />
-                {textSource ? <p className="mt-3 text-sm text-[#737373]">{textSource}</p> : null}
+                {textSource ? <p className="mt-3 text-sm text-[#A4A9B1]">{textSource}</p> : null}
                 {suggestions.length > 0 ? (
                   <div className="mt-4 grid gap-2">
                     {suggestions.map((suggestion) => (
@@ -606,7 +606,7 @@ export function ReactionWorkspace() {
                             void saveOverlay(suggestion.hook, project.durationMs, project.id, target);
                           }
                         }}
-                        className="rounded-2xl border border-[#E7E7E4] px-4 py-3 text-left text-sm leading-relaxed hover:border-[#171717]"
+                        className="rounded-2xl border border-[#272B31] px-4 py-3 text-left text-sm leading-relaxed hover:border-[#F5F6F7]"
                       >
                         {suggestion.hook}
                       </button>
@@ -628,41 +628,41 @@ export function ReactionWorkspace() {
 
                 <div className="mt-8 border-t border-[#F1F1EF] pt-6">
                   <h3 className="text-base font-semibold">Look</h3>
-                  <p className="mt-1 text-sm text-[#737373]">Drag the words on the video to move them.</p>
+                  <p className="mt-1 text-sm text-[#A4A9B1]">Drag the words on the video to move them.</p>
                   <label className="mt-5 block text-sm font-medium">
                     Size · {activeLayer?.style.fontSize ?? 72}
-                    <input type="range" min={24} max={160} value={activeLayer?.style.fontSize ?? 72} onChange={(event) => updateStyle({ fontSize: Number(event.target.value) })} className="mt-3 h-2 w-full accent-[#171717]" />
+                    <input type="range" min={24} max={160} value={activeLayer?.style.fontSize ?? 72} onChange={(event) => updateStyle({ fontSize: Number(event.target.value) })} className="mt-3 h-2 w-full accent-[#F5F6F7]" />
                   </label>
                   <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {(["sans", "serif", "mono", "display"] as const).map((family) => (
-                      <button key={family} type="button" onClick={() => updateStyle({ fontFamily: family })} className={`h-11 rounded-xl text-sm font-medium capitalize ${(activeLayer?.style.fontFamily ?? "sans") === family ? "bg-[#171717] text-white" : "bg-[#F7F7F5] text-[#171717]"}`}>{family}</button>
+                      <button key={family} type="button" onClick={() => updateStyle({ fontFamily: family })} className={`h-11 rounded-xl text-sm font-medium capitalize ${(activeLayer?.style.fontFamily ?? "sans") === family ? "bg-[#E7B66F] text-[#1A1408]" : "bg-[#111316] text-[#F5F6F7]"}`}>{family}</button>
                     ))}
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2">
                     {(["regular", "semibold", "bold"] as const).map((weight) => (
-                      <button key={weight} type="button" onClick={() => updateStyle({ weight })} className={`h-11 rounded-xl text-sm capitalize ${(activeLayer?.style.weight ?? "bold") === weight ? "bg-[#171717] text-white" : "bg-[#F7F7F5]"}`}>{weight}</button>
+                      <button key={weight} type="button" onClick={() => updateStyle({ weight })} className={`h-11 rounded-xl text-sm capitalize ${(activeLayer?.style.weight ?? "bold") === weight ? "bg-[#E7B66F] text-[#1A1408]" : "bg-[#111316]"}`}>{weight}</button>
                     ))}
                   </div>
                   <div className="mt-3 grid grid-cols-3 gap-2">
                     {(["left", "center", "right"] as const).map((align) => (
-                      <button key={align} type="button" onClick={() => updateStyle({ align })} className={`h-11 rounded-xl text-sm capitalize ${(activeLayer?.style.align ?? "center") === align ? "bg-[#171717] text-white" : "bg-[#F7F7F5]"}`}>{align}</button>
+                      <button key={align} type="button" onClick={() => updateStyle({ align })} className={`h-11 rounded-xl text-sm capitalize ${(activeLayer?.style.align ?? "center") === align ? "bg-[#E7B66F] text-[#1A1408]" : "bg-[#111316]"}`}>{align}</button>
                     ))}
                   </div>
                   <div className="mt-5 grid grid-cols-2 gap-3">
-                    <label className="flex h-14 items-center justify-between rounded-2xl bg-[#F7F7F5] px-4 text-sm font-medium">
+                    <label className="flex h-14 items-center justify-between rounded-2xl bg-[#111316] px-4 text-sm font-medium">
                       Color
                       <input aria-label="Text color" type="color" value={activeLayer?.style.color ?? "#FFFFFF"} onChange={(event) => updateStyle({ color: event.target.value })} className="h-9 w-12 cursor-pointer rounded-lg border-0 bg-transparent" />
                     </label>
-                    <label className="flex h-14 items-center justify-between rounded-2xl bg-[#F7F7F5] px-4 text-sm font-medium">
+                    <label className="flex h-14 items-center justify-between rounded-2xl bg-[#111316] px-4 text-sm font-medium">
                       Background
                       <input aria-label="Text background" type="color" value={activeLayer?.style.background || "#111111"} onChange={(event) => updateStyle({ background: event.target.value })} className="h-9 w-12 cursor-pointer rounded-lg border-0 bg-transparent" />
                     </label>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <button type="button" onClick={() => updateStyle({ background: null })} className="h-11 rounded-xl bg-[#F7F7F5] px-4 text-sm">No background</button>
-                    <button type="button" onClick={() => updateStyle({ italic: !(activeLayer?.style.italic ?? false) })} className={`h-11 rounded-xl px-4 text-sm ${(activeLayer?.style.italic ?? false) ? "bg-[#171717] text-white" : "bg-[#F7F7F5]"}`}>Italic</button>
-                    <button type="button" onClick={() => updateStyle({ shadow: activeLayer?.style.shadow === false })} className={`h-11 rounded-xl px-4 text-sm ${activeLayer?.style.shadow === false ? "bg-[#F7F7F5]" : "bg-[#171717] text-white"}`}>Shadow</button>
-                    <label className="flex h-11 items-center gap-2 rounded-xl bg-[#F7F7F5] px-4 text-sm">
+                    <button type="button" onClick={() => updateStyle({ background: null })} className="h-11 rounded-xl bg-[#111316] px-4 text-sm">No background</button>
+                    <button type="button" onClick={() => updateStyle({ italic: !(activeLayer?.style.italic ?? false) })} className={`h-11 rounded-xl px-4 text-sm ${(activeLayer?.style.italic ?? false) ? "bg-[#E7B66F] text-[#1A1408]" : "bg-[#111316]"}`}>Italic</button>
+                    <button type="button" onClick={() => updateStyle({ shadow: activeLayer?.style.shadow === false })} className={`h-11 rounded-xl px-4 text-sm ${activeLayer?.style.shadow === false ? "bg-[#111316]" : "bg-[#E7B66F] text-[#1A1408]"}`}>Shadow</button>
+                    <label className="flex h-11 items-center gap-2 rounded-xl bg-[#111316] px-4 text-sm">
                       Shadow color
                       <input aria-label="Shadow color" type="color" value={activeLayer?.style.shadowColor ?? "#000000"} onChange={(event) => updateStyle({ shadowColor: event.target.value, shadow: true })} className="h-7 w-8 cursor-pointer border-0 bg-transparent" />
                     </label>
@@ -671,9 +671,9 @@ export function ReactionWorkspace() {
               </div>
             </section>
           ) : (
-            <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-[#E7E7E4]">
+            <section className="rounded-3xl bg-[#171A1E] p-6 shadow-sm ring-1 ring-[#272B31]">
               <h2 className="text-lg font-semibold">Choose a clip</h2>
-              <p className="mt-1 text-sm text-[#737373]">The videos already in the library. Tap one to use it.</p>
+              <p className="mt-1 text-sm text-[#A4A9B1]">The videos already in the library. Tap one to use it.</p>
               <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                 {clips.map((clip) => {
                   const selected = project?.sourceAssetId === clip.id;
@@ -682,17 +682,17 @@ export function ReactionWorkspace() {
                       <button
                         type="button"
                         onClick={() => void chooseClip(clip.id)}
-                        className={`w-full rounded-2xl border px-4 py-4 text-left ${selected ? "border-[#171717] bg-[#171717] text-white" : "border-[#E7E7E4] bg-[#FBFBFA]"}`}
+                        className={`w-full rounded-2xl border px-4 py-4 text-left ${selected ? "border-[#E7B66F] bg-[#E7B66F] text-[#1A1408]" : "border-[#272B31] bg-[#111316]"}`}
                       >
                         <span className="block text-base font-semibold">{clip.title}</span>
-                        <span className={`mt-1 block text-sm ${selected ? "text-white/70" : "text-[#737373]"}`}>{Math.round(clip.durationMs / 1000)}s · {clip.aspectRatio}</span>
+                        <span className={`mt-1 block text-sm ${selected ? "text-[#1A1408]/70" : "text-[#A4A9B1]"}`}>{Math.round(clip.durationMs / 1000)}s · {clip.aspectRatio}</span>
                         {clip.available === false ? <span className="mt-3 block text-sm font-semibold">{clip.lockLabel || "Not in a plan yet"}</span> : null}
                       </button>
                     </li>
                   );
                 })}
               </ul>
-              {clips.length === 0 ? <p className="mt-4 text-sm text-[#737373]">No clips are published yet.</p> : null}
+              {clips.length === 0 ? <p className="mt-4 text-sm text-[#A4A9B1]">No clips are published yet.</p> : null}
               {nextCursor ? (
                 <button type="button" onClick={() => void loadMoreClips()} className="mt-4 h-11 text-sm font-semibold underline">
                   Show more clips

@@ -58,20 +58,20 @@ export function ToolInteractive({ slug, tool }: ToolInteractiveProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-[#171717] selection:bg-[#6D5CE7] selection:text-white">
+    <div className="min-h-screen bg-[#171A1E] text-[#F5F6F7] selection:bg-[#E7B66F] selection:text-[#1A1408]">
       <Navbar />
 
-      <div className="border-b border-[#E7E7E4]/60 bg-[#F1F1EF] py-3 px-6">
+      <div className="border-b border-[#272B31]/60 bg-[#171A1E] py-3 px-6">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs text-[#737373]">
-            <Link href="/tools" className="hover:text-[#6D5CE7] font-medium transition-colors">
+          <div className="flex items-center gap-2 text-xs text-[#A4A9B1]">
+            <Link href="/tools" className="hover:text-[#E7B66F] font-medium transition-colors">
               Tools
             </Link>
             <span>/</span>
-            <span className="text-[#171717] font-semibold">{slug}</span>
+            <span className="text-[#F5F6F7] font-semibold">{slug}</span>
           </div>
 
-          <span className="text-[10px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[#F1F1EF] text-[#6D5CE7]">
+          <span className="text-[10px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[#171A1E] text-[#E7B66F]">
             SaaS Marketing Utility
           </span>
         </div>
@@ -79,10 +79,10 @@ export function ToolInteractive({ slug, tool }: ToolInteractiveProps) {
 
       <main className="max-w-4xl mx-auto px-6 py-16 flex flex-col gap-10">
         <div className="flex flex-col gap-3 text-center items-center">
-          <h1 className="text-3xl sm:text-5xl font-normal tracking-tight font-display font-semibold text-[#171717]">
+          <h1 className="text-3xl sm:text-5xl font-normal tracking-tight font-display font-semibold text-[#F5F6F7]">
             {tool.title}
           </h1>
-          <p className="text-sm sm:text-base text-[#737373] max-w-2xl leading-relaxed">
+          <p className="text-sm sm:text-base text-[#A4A9B1] max-w-2xl leading-relaxed">
             {tool.subtitle}
           </p>
         </div>
@@ -90,11 +90,11 @@ export function ToolInteractive({ slug, tool }: ToolInteractiveProps) {
         {/* Interactive Tool Area */}
         {slug === "ugc-video-cost-calculator" ? (
           /* ROI Calculator Tool */
-          <div className="bg-white border border-[#E7E7E4]/70 rounded-3xl p-6 sm:p-10 flex flex-col gap-8 shadow-sm">
+          <div className="bg-[#171A1E] border border-[#272B31]/70 rounded-3xl p-6 sm:p-10 flex flex-col gap-8 shadow-sm">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="flex flex-col gap-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#737373]">
-                  Videos Needed Per Month: <span className="text-[#6D5CE7] font-bold">{monthlyAdsNeeded}</span>
+                <label className="text-xs font-semibold uppercase tracking-wider text-[#A4A9B1]">
+                  Videos Needed Per Month: <span className="text-[#E7B66F] font-bold">{monthlyAdsNeeded}</span>
                 </label>
                 <input
                   type="range"
@@ -103,13 +103,13 @@ export function ToolInteractive({ slug, tool }: ToolInteractiveProps) {
                   step="5"
                   value={monthlyAdsNeeded}
                   onChange={(e) => setMonthlyAdsNeeded(Number(e.target.value))}
-                  className="w-full accent-[#6D5CE7] cursor-pointer"
+                  className="w-full accent-[#E7B66F] cursor-pointer"
                 />
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#737373]">
-                  Traditional Agency Rate / Video: <span className="text-[#6D5CE7] font-bold">${agencyRatePerAd}</span>
+                <label className="text-xs font-semibold uppercase tracking-wider text-[#A4A9B1]">
+                  Traditional Agency Rate / Video: <span className="text-[#E7B66F] font-bold">${agencyRatePerAd}</span>
                 </label>
                 <input
                   type="range"
@@ -118,43 +118,43 @@ export function ToolInteractive({ slug, tool }: ToolInteractiveProps) {
                   step="25"
                   value={agencyRatePerAd}
                   onChange={(e) => setAgencyRatePerAd(Number(e.target.value))}
-                  className="w-full accent-[#6D5CE7] cursor-pointer"
+                  className="w-full accent-[#E7B66F] cursor-pointer"
                 />
               </div>
             </div>
 
             {/* Savings Comparison Card */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[#E7E7E4]/60">
-              <div className="p-4 rounded-2xl bg-[#F7F7F5] border border-[#E7E7E4]/60 flex flex-col gap-1">
-                <span className="text-xs text-[#737373]">Traditional Agency Cost</span>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[#272B31]/60">
+              <div className="p-4 rounded-2xl bg-[#171A1E] border border-[#272B31]/60 flex flex-col gap-1">
+                <span className="text-xs text-[#A4A9B1]">Traditional Agency Cost</span>
                 <span className="text-2xl font-bold font-sans text-rose-600">
                   ${agencyTotalCost.toLocaleString()}
-                  <span className="text-xs text-[#737373] font-normal">/mo</span>
+                  <span className="text-xs text-[#A4A9B1] font-normal">/mo</span>
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F7F7F5] border border-[#E7E7E4]/60 flex flex-col gap-1">
-                <span className="text-xs text-[#737373]">AutoUGC Growth Plan</span>
-                <span className="text-2xl font-bold font-sans text-[#6D5CE7]">
+              <div className="p-4 rounded-2xl bg-[#171A1E] border border-[#272B31]/60 flex flex-col gap-1">
+                <span className="text-xs text-[#A4A9B1]">AutoUGC Growth Plan</span>
+                <span className="text-2xl font-bold font-sans text-[#E7B66F]">
                   ${autoUgcCost}
-                  <span className="text-xs text-[#737373] font-normal">/mo</span>
+                  <span className="text-xs text-[#A4A9B1] font-normal">/mo</span>
                 </span>
               </div>
 
               <div className="p-4 rounded-2xl bg-[#FFF9F6] border border-[#F5E2DA] flex flex-col gap-1">
-                <span className="text-xs text-[#6D5CE7] font-bold">
+                <span className="text-xs text-[#E7B66F] font-bold">
                   Net Monthly Savings
                 </span>
-                <span className="text-2xl font-extrabold font-sans text-[#6D5CE7]">
+                <span className="text-2xl font-extrabold font-sans text-[#E7B66F]">
                   ${netSavings.toLocaleString()}
-                  <span className="text-xs text-[#6D5CE7]/80 font-normal">/mo</span>
+                  <span className="text-xs text-[#E7B66F]/80 font-normal">/mo</span>
                 </span>
               </div>
             </div>
 
             <div className="flex justify-center pt-2">
               <Link href="/studio">
-                <button className="px-8 py-3.5 rounded-full bg-[#171717] hover:bg-[#27272A] text-white text-xs font-semibold uppercase tracking-widest transition-all shadow-sm cursor-pointer inline-flex items-center gap-2">
+                <button className="px-8 py-3.5 rounded-full bg-[#E7B66F] hover:bg-[#F0C98F] text-[#1A1408] text-xs font-semibold uppercase tracking-widest transition-all shadow-sm cursor-pointer inline-flex items-center gap-2">
                   <span>Start Saving With AutoUGC Today</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
@@ -163,9 +163,9 @@ export function ToolInteractive({ slug, tool }: ToolInteractiveProps) {
           </div>
         ) : (
           /* Viral Hook & Script Generator Tool */
-          <div className="bg-white border border-[#E7E7E4]/70 rounded-3xl p-6 sm:p-10 flex flex-col gap-6 shadow-sm">
+          <div className="bg-[#171A1E] border border-[#272B31]/70 rounded-3xl p-6 sm:p-10 flex flex-col gap-6 shadow-sm">
             <div className="flex flex-col gap-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[#737373]">
+              <label className="text-xs font-semibold uppercase tracking-wider text-[#A4A9B1]">
                 Enter Your Product, Service or Value Proposition:
               </label>
               <div className="flex flex-col sm:flex-row gap-3">
@@ -173,12 +173,12 @@ export function ToolInteractive({ slug, tool }: ToolInteractiveProps) {
                   type="text"
                   value={productTopic}
                   onChange={(e) => setProductTopic(e.target.value)}
-                  className="flex-1 bg-[#F7F7F5] border border-[#E7E7E4] rounded-full px-5 py-2.5 text-xs text-[#171717] focus:outline-none focus:border-[#6D5CE7] transition-colors"
+                  className="flex-1 bg-[#171A1E] border border-[#272B31] rounded-full px-5 py-2.5 text-xs text-[#F5F6F7] focus:outline-none focus:border-[#E7B66F] transition-colors"
                   placeholder="e.g. Ergonomic lumbar desk chair for software engineers"
                 />
                 <button
                   onClick={handleGenerateHooks}
-                  className="px-6 py-2.5 rounded-full bg-[#171717] hover:bg-[#27272A] text-white text-xs font-semibold uppercase tracking-wider transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs shrink-0"
+                  className="px-6 py-2.5 rounded-full bg-[#E7B66F] hover:bg-[#F0C98F] text-[#1A1408] text-xs font-semibold uppercase tracking-wider transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-xs shrink-0"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>Generate</span>
@@ -188,20 +188,20 @@ export function ToolInteractive({ slug, tool }: ToolInteractiveProps) {
 
             {/* Generated Variations */}
             <div className="flex flex-col gap-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#171717]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#F5F6F7]">
                 Tested Viral Hooks:
               </span>
               <div className="flex flex-col gap-2.5">
                 {generatedHooks.map((h, i) => (
                   <div
                     key={i}
-                    className="p-4 rounded-2xl bg-[#F7F7F5] border border-[#E7E7E4]/60 flex items-center justify-between gap-4"
+                    className="p-4 rounded-2xl bg-[#171A1E] border border-[#272B31]/60 flex items-center justify-between gap-4"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="h-6 w-6 rounded-full bg-[#F1F1EF] text-[#6D5CE7] text-xs font-bold flex items-center justify-center shrink-0">
+                      <span className="h-6 w-6 rounded-full bg-[#171A1E] text-[#E7B66F] text-xs font-bold flex items-center justify-center shrink-0">
                         {i + 1}
                       </span>
-                      <p className="text-xs font-medium text-[#171717]">
+                      <p className="text-xs font-medium text-[#F5F6F7]">
                         &ldquo;{h}&rdquo;
                       </p>
                     </div>
@@ -209,18 +209,18 @@ export function ToolInteractive({ slug, tool }: ToolInteractiveProps) {
                     <div className="flex items-center gap-3 shrink-0">
                       <button
                         onClick={() => copyToClipboard(h, i)}
-                        className="p-1.5 rounded-full hover:bg-white text-[#737373] hover:text-[#171717] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-full hover:bg-[#171A1E] text-[#A4A9B1] hover:text-[#F5F6F7] transition-colors cursor-pointer"
                         aria-label="Copy hook"
                       >
                         {copiedIndex === i ? (
-                          <Check className="h-4 w-4 text-[#6D5CE7]" />
+                          <Check className="h-4 w-4 text-[#E7B66F]" />
                         ) : (
                           <Copy className="h-4 w-4" />
                         )}
                       </button>
                       <Link
                         href={`/studio?hook=${encodeURIComponent(h)}`}
-                        className="text-xs font-semibold text-[#6D5CE7] hover:underline flex items-center gap-1"
+                        className="text-xs font-semibold text-[#E7B66F] hover:underline flex items-center gap-1"
                       >
                         <span>Animate in Studio</span>
                         <ArrowRight className="h-3 w-3" />

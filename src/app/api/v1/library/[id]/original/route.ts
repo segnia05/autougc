@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { getAuthContext } from "@/lib/auth/getAuthContext";
-import { workspaceHasLibraryAccess } from "@/lib/billing/libraryEntitlement";
+import { isPlatformAdmin } from "@/lib/auth/platformAdmin";
 import { prisma } from "@/db/client";
 import { isPubliclyListable } from "@/lib/library/catalogPolicy";
 import { libraryObjectKind } from "@/lib/library/publishPolicy";
 import { libraryStorageStatus, presignLibraryRead } from "@/lib/storage/libraryObjects";
+import { EntitlementService } from "@/lib/services/EntitlementService";
 
 export async function GET(
   _request: Request,
@@ -14,12 +15,13 @@ export async function GET(
   if (!authContext) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
-  const allowed = await workspaceHasLibraryAccess(authContext.orgId);
-  if (!allowed) {
-    return NextResponse.json({ error: "This workspace does not have library access." }, { status: 403 });
-  }
-
   const { id } = await context.params;
+  if (!isPlatformAdmin(authContext.userId)) {
+    const access = await EntitlementService.checkAssetAccess(authContext.orgId, id);
+    if (!access.canAccess) {
+      return NextResponse.json({ error: access.reason || "This clip is not included in your plan." }, { status: 403 });
+    }
+  }
   const asset = await prisma.reactionAsset.findUnique({
     where: { id },
     include: { license: true },

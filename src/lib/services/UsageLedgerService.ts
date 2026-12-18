@@ -16,6 +16,8 @@
 import { prisma } from '@/lib/db/prisma';
 import { UsageReservationStatus } from '@prisma/client';
 import { EntitlementService } from './EntitlementService';
+import { utcWeekKey } from '@/lib/billing/commercialRules';
+import { COMMERCIAL_POLICY } from '@/lib/billing/commercialPolicy';
 
 export interface ReservationResult {
   success: boolean;
@@ -56,71 +58,41 @@ export class UsageLedgerService {
       };
     }
 
-    // Check existing reservation for this video
-    const existing = await prisma.usageReservation.findUnique({
-      where: {
-        organizationId_videoId: {
-          organizationId,
-          videoId,
-        },
-      },
-    });
+    const weekKey = utcWeekKey(new Date());
 
-    // If already committed, no additional charge
-    if (existing?.status === UsageReservationStatus.committed) {
-      return {
-        success: true,
-        reservationId: existing.id,
-        remaining: await this.getRemainingAllowance(organizationId, timezone),
-      };
-    }
-
-    // If already reserved, return existing
-    if (existing?.status === UsageReservationStatus.reserved) {
-      return {
-        success: true,
-        reservationId: existing.id,
-        remaining: await this.getRemainingAllowance(organizationId, timezone),
-      };
-    }
-
-    // Check weekly allowance
-    const allowanceInfo = await EntitlementService.getWeeklyAllowance(
-      organizationId,
-      timezone
-    );
-
-    if (allowanceInfo.remaining <= 0) {
-      return {
-        success: false,
-        error: `Weekly allowance exhausted (${allowanceInfo.used}/${allowanceInfo.limit}). Resets on ${allowanceInfo.resetDate.toLocaleString()}.`,
-        remaining: 0,
-      };
-    }
-
-    // Create new reservation
     try {
-      const weekKey = this.calculateWeekKey(new Date(), timezone);
-
-      const reservation = await prisma.usageReservation.create({
-        data: {
-          organizationId,
-          videoId,
-          weekKey,
-          timezone,
-          status: UsageReservationStatus.reserved,
-          reason,
-        },
+      return await prisma.$transaction(async (tx) => {
+        const existing = await tx.usageReservation.findUnique({
+          where: { organizationId_videoId: { organizationId, videoId } },
+        });
+        if (existing && existing.status !== UsageReservationStatus.released) {
+          return {
+            success: true,
+            reservationId: existing.id,
+            remaining: Math.max(0, planValidation.weeklyLimit - await tx.usageReservation.count({
+              where: { organizationId, weekKey, status: { in: [UsageReservationStatus.reserved, UsageReservationStatus.committed] } },
+            })),
+          };
+        }
+        const used = await tx.usageReservation.count({
+          where: { organizationId, weekKey, status: { in: [UsageReservationStatus.reserved, UsageReservationStatus.committed] } },
+        });
+        if (used >= planValidation.weeklyLimit) {
+          return { success: false, error: `The weekly allowance of ${planValidation.weeklyLimit} is used.`, remaining: 0 };
+        }
+        const reservation = existing
+          ? await tx.usageReservation.update({
+              where: { id: existing.id },
+              data: { status: UsageReservationStatus.reserved, weekKey, timezone: COMMERCIAL_POLICY.weekTimezone, reason },
+            })
+          : await tx.usageReservation.create({
+              data: { organizationId, videoId, weekKey, timezone: COMMERCIAL_POLICY.weekTimezone, status: UsageReservationStatus.reserved, reason },
+            });
+        return { success: true, reservationId: reservation.id, remaining: planValidation.weeklyLimit - used - 1 };
       });
-
-      return {
-        success: true,
-        reservationId: reservation.id,
-        remaining: allowanceInfo.remaining - 1,
-      };
-    } catch (error: any) {
-      // Handle unique constraint violation (concurrent reservation attempt)
-      if (error.code === 'P2002') {
+    } catch (error: unknown) {
+      const code = error && typeof error === "object" && "code" in error ? String(error.code) : "";
+      if (code === "P2002") {
         // Another request created reservation, fetch it
         const concurrent = await prisma.usageReservation.findUnique({
           where: {
@@ -142,11 +114,24 @@ export class UsageLedgerService {
         }
       }
 
+      const message = error instanceof Error ? error.message : "The allowance could not be reserved.";
       return {
         success: false,
-        error: `Failed to reserve allowance: ${error.message}`,
+        error: message,
       };
     }
+  }
+
+  static async commitAllowance(organizationId: string, videoId: string): Promise<CommitResult> {
+    const reservation = await this.getReservationByVideoId(organizationId, videoId);
+    if (!reservation) return { success: false, error: "Reservation not found" };
+    return this.commitReservation(reservation.id);
+  }
+
+  static async releaseAllowance(organizationId: string, videoId: string): Promise<CommitResult> {
+    const reservation = await this.getReservationByVideoId(organizationId, videoId);
+    if (!reservation || reservation.status === UsageReservationStatus.committed) return { success: true };
+    return this.releaseReservation(reservation.id);
   }
 
   /**
@@ -324,7 +309,7 @@ export class UsageLedgerService {
    * Get current week statistics
    */
   static async getWeekStats(organizationId: string, timezone: string = 'UTC') {
-    const weekKey = this.calculateWeekKey(new Date(), timezone);
+    const weekKey = utcWeekKey(new Date());
 
     const [reserved, committed, released] = await Promise.all([
       prisma.usageReservation.count({
@@ -362,23 +347,6 @@ export class UsageLedgerService {
   /**
    * Calculate week key (matches EntitlementService)
    */
-  private static calculateWeekKey(date: Date, timezone: string): string {
-    const dateInTz = new Date(
-      date.toLocaleString('en-US', { timeZone: timezone })
-    );
-
-    const year = dateInTz.getFullYear();
-    const startOfYear = new Date(year, 0, 1);
-    const startDayOfWeek = startOfYear.getDay();
-    const daysOffset = startDayOfWeek === 0 ? 0 : 7 - startDayOfWeek;
-    const firstSunday = new Date(year, 0, 1 + daysOffset);
-
-    const diffMs = dateInTz.getTime() - firstSunday.getTime();
-    const weekNumber = Math.floor(diffMs / (7 * 24 * 60 * 60 * 1000)) + 1;
-
-    return `${year}-W${weekNumber.toString().padStart(2, '0')}`;
-  }
-
   /**
    * Clean up old released reservations (optional maintenance)
    * Can be run periodically to keep table size manageable

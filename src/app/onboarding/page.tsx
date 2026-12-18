@@ -9,7 +9,7 @@ import StepBrand from "@/components/onboarding/StepBrand";
 
 export default function OnboardingPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#F7F7F5] flex items-center justify-center text-xs font-mono text-[#737373]">Loading onboarding...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#171A1E] flex items-center justify-center text-xs font-mono text-[#A4A9B1]">Loading onboarding...</div>}>
       <OnboardingContent />
     </Suspense>
   );
@@ -157,7 +157,7 @@ function OnboardingContent() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F7F5] text-[#171717] fastlane-grid-bg antialiased">
+    <div className="min-h-screen flex flex-col bg-[#171A1E] text-[#F5F6F7] fastlane-grid-bg antialiased">
       <OnboardingHeader currentStep={currentStep} />
 
       <main className="flex-1 flex flex-col justify-center px-4 py-8 max-w-7xl w-full mx-auto">
@@ -182,16 +182,16 @@ function OnboardingContent() {
 
         {/* Full-screen analysis overlay during Step 1 scrape */}
         {isAnalyzingWebsite && (
-          <div className="fixed inset-0 bg-[#F7F7F5]/90 backdrop-blur-md z-50 flex flex-col items-center justify-center gap-4 text-center px-4 animate-in fade-in duration-200">
+          <div className="fixed inset-0 bg-[#171A1E]/90 backdrop-blur-md z-50 flex flex-col items-center justify-center gap-4 text-center px-4 animate-in fade-in duration-200">
             <div className="relative">
-              <div className="w-12 h-12 rounded-full border-3 border-[#6D5CE7]/20 border-t-[#6D5CE7] animate-spin" />
+              <div className="w-12 h-12 rounded-full border-3 border-[#E7B66F]/20 border-t-[#E7B66F] animate-spin" />
               <div className="absolute inset-0 flex items-center justify-center">
-                <Globe className="w-5 h-5 text-[#6D5CE7]" />
+                <Globe className="w-5 h-5 text-[#E7B66F]" />
               </div>
             </div>
             <div className="space-y-1">
-              <p className="text-base font-bold text-[#171717]">Analyzing website &amp; extracting UI...</p>
-              <p className="text-xs text-[#737373] max-w-sm">
+              <p className="text-base font-bold text-[#F5F6F7]">Analyzing website &amp; extracting UI...</p>
+              <p className="text-xs text-[#A4A9B1] max-w-sm">
                 Extracting value propositions, capturing high-resolution UI proof, and discovering competitor angles with Gemini.
               </p>
             </div>
@@ -200,11 +200,11 @@ function OnboardingContent() {
 
         {/* Full-screen submission overlay */}
         {isSubmitting && (
-          <div className="fixed inset-0 bg-[#F7F7F5]/90 backdrop-blur-md z-50 flex flex-col items-center justify-center gap-4 text-center px-4 animate-in fade-in duration-200">
-            <div className="w-10 h-10 border-3 border-[#6D5CE7]/30 border-t-[#6D5CE7] rounded-full animate-spin" />
+          <div className="fixed inset-0 bg-[#171A1E]/90 backdrop-blur-md z-50 flex flex-col items-center justify-center gap-4 text-center px-4 animate-in fade-in duration-200">
+            <div className="w-10 h-10 border-3 border-[#E7B66F]/30 border-t-[#E7B66F] rounded-full animate-spin" />
             <div className="space-y-1">
-              <p className="text-base font-bold text-[#171717]">Setting up your SaaS command center...</p>
-              <p className="text-xs text-[#737373]">Saving your brand profile &amp; generating your custom UGC creatives</p>
+              <p className="text-base font-bold text-[#F5F6F7]">Setting up your SaaS command center...</p>
+              <p className="text-xs text-[#A4A9B1]">Saving your brand profile &amp; generating your custom UGC creatives</p>
             </div>
           </div>
         )}

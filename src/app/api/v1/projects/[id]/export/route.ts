@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/db/client";
 import { hasRole, isTenantContext, requireTenant, forbiddenResponse } from "@/lib/auth/requireTenant";
-import { deductCredit, releaseRenderCredit } from "@/lib/billing/credits";
+import { releaseRenderCredit } from "@/lib/billing/credits";
 import { EntitlementService } from "@/lib/services/EntitlementService";
 import { UsageLedgerService } from "@/lib/services/UsageLedgerService";
 import { isPlatformAdmin } from "@/lib/auth/platformAdmin";
@@ -60,11 +60,12 @@ export async function POST(
   }
 
   // Check entitlement for the source asset
+  const admin = isPlatformAdmin(authContext.userId);
   const assetAccess = await EntitlementService.checkAssetAccess(
     authContext.orgId,
     asset.id
   );
-  if (!assetAccess.canAccess) {
+  if (!admin && !assetAccess.canAccess) {
     return NextResponse.json(
       { 
         error: assetAccess.reason || "This clip is not included in your plan.",
@@ -100,30 +101,25 @@ export async function POST(
 
   // Check weekly allowance and reserve slot
   const videoId = crypto.randomUUID();
-  const admin = isPlatformAdmin(authContext.userId);
   const entitlement = await EntitlementService.getEntitlementCheck(authContext.orgId);
   
-  if (!entitlement.hasLibraryAccess) {
+  if (!admin && !entitlement.hasLibraryAccess) {
     return NextResponse.json(
       { error: "Library access required to export. Upgrade to Lifetime ($149.99) or Monthly ($50/month)." },
       { status: 403 }
     );
   }
 
-  const usesWeekly = !admin && entitlement.weeklyAllowance.limit > 0;
-  let creditsRemaining: number | null = null;
-
-  if (!admin && !usesWeekly) {
-    // Legacy credit system for users without subscription
-    const charged = await deductCredit(authContext.orgId, videoId, 1, authContext.userId);
-    if (!charged.success) {
-      return NextResponse.json(
-        { error: "There are no export credits left.", creditsRemaining: charged.creditsRemaining },
-        { status: 402 },
-      );
-    }
-    creditsRemaining = charged.creditsRemaining;
+  if (!admin && entitlement.weeklyLimit <= 0) {
+    return NextResponse.json(
+      { error: "A Lifetime or Monthly plan is required before exporting." },
+      { status: 402 },
+    );
   }
+
+  const usesWeekly = !admin;
+  const allowanceInfo = usesWeekly ? await EntitlementService.getWeeklyAllowance(authContext.orgId) : null;
+  let creditsRemaining: number | null = allowanceInfo?.remaining ?? null;
 
   const text = document.data.elements.map((element) => element.content).filter(Boolean);
   const payload: ReactionRenderPayload = {
@@ -216,16 +212,16 @@ export async function POST(
           {
             error: reservation.error || "Weekly allowance exceeded.",
             allowance: {
-              remaining: entitlement.weeklyAllowance.remaining,
-              limit: entitlement.weeklyAllowance.limit,
-              resetDate: entitlement.weeklyAllowance.resetDate
+              remaining: allowanceInfo?.remaining ?? 0,
+              limit: allowanceInfo?.limit ?? entitlement.weeklyLimit,
+              resetDate: allowanceInfo?.resetDate,
             }
           },
           { status: 402 }
         );
       }
       
-      creditsRemaining = reservation.remaining;
+      creditsRemaining = reservation.remaining ?? creditsRemaining;
     }
   } catch (error) {
     if (usesWeekly) {
@@ -253,8 +249,8 @@ export async function POST(
       allowance: usesWeekly ? {
         status: "reserved", // Will be "committed" after render succeeds or "released" on failure
         remaining: creditsRemaining,
-        limit: entitlement.weeklyAllowance.limit,
-        resetDate: entitlement.weeklyAllowance.resetDate
+        limit: allowanceInfo?.limit ?? entitlement.weeklyLimit,
+        resetDate: allowanceInfo?.resetDate,
       } : undefined
     },
     { status: 202 },

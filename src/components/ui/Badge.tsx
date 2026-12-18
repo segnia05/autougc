@@ -29,7 +29,8 @@ const badgeVariants = cva(
         pending: "bg-surface-subtle text-text-secondary border border-border-default",
         
         // Plan badges
-        lifetime: "bg-brand-primary text-white",
+        lifetime: "bg-brand-primary text-[#1A1408]",
+        emerald: "bg-success-light text-success-dark border border-success",
         monthly: "bg-info text-white",
         
         // Default
@@ -46,10 +47,11 @@ export interface BadgeProps
   extends HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof badgeVariants> {
   icon?: React.ReactNode;
+  size?: "sm" | "md";
 }
 
 export const Badge = forwardRef<HTMLDivElement, BadgeProps>(
-  ({ className, variant, icon, children, ...props }, ref) => {
+  ({ className, variant, icon, children, size: _size, ...props }, ref) => {
     return (
       <div
         ref={ref}

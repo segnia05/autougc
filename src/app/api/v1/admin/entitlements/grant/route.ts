@@ -100,11 +100,11 @@ export async function POST(request: NextRequest) {
     // Audit log
     await recordAudit({
       organizationId,
-      userId: authContext.userId,
+      actorUserId: authContext.userId,
       action: "entitlement.admin_granted",
       targetType: "commercial_entitlement",
       targetId: entitlement.id,
-      metadata: { kind, batchId, adminUserId: authContext.userId },
+      metadata: { kind, batchId: batchId ?? null, adminUserId: authContext.userId },
     });
 
     return NextResponse.json({

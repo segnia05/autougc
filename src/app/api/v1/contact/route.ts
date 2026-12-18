@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message: "Thank you for reaching out! Our founding team will get back to you within 2 hours.",
+      message: "Message received. We will reply to the email you entered.",
     });
   } catch (error: unknown) {
     const errorMsg = error instanceof Error ? error.message : "Internal server error";

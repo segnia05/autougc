@@ -42,8 +42,8 @@ export async function validateRequest<T>(
     if (isZodError(error)) {
       return {
         success: false,
-        errors: error.errors.map((err) => ({
-          path: err.path.join('.'),
+        errors: error.issues.map((err) => ({
+          path: err.path.map(String).join('.'),
           message: err.message,
         })),
       };
@@ -85,8 +85,8 @@ export function validateQuery<T>(
     if (isZodError(error)) {
       return {
         success: false,
-        errors: error.errors.map((err) => ({
-          path: err.path.join('.'),
+        errors: error.issues.map((err) => ({
+          path: err.path.map(String).join('.'),
           message: err.message,
         })),
       };

@@ -1,7 +1,6 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { prisma } from "@/db/client";
 import { cacheManager } from "@/lib/cache/cacheManager";
-import { BILLING_PLANS } from "@/lib/billing/planCatalog";
 
 export interface AuthContext {
   userId: string;
@@ -114,7 +113,7 @@ async function resolveAuthContextFromDb(
       });
     }
 
-    const freeCredits = BILLING_PLANS.free.monthlyCredits;
+    const freeCredits = 0;
     let resolvedOrgId = orgId;
     let userRole: AuthContext["role"] = "owner";
     let orgSubscription: {

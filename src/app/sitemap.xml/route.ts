@@ -1,51 +1,33 @@
-import { NextResponse } from "next/server";
-import { TEMPLATES_CATALOG } from "@/lib/seo/templatesData";
+import { NextResponse, connection } from "next/server";
+import { absoluteUrl } from "@/lib/seo/site";
+import { prisma } from "@/db/client";
+import { publicCatalogWhere } from "@/lib/library/catalogPolicy";
+
+const staticPaths = ["/", "/pricing", "/contact", "/terms", "/privacy", "/cookies", "/guides/text-on-a-reaction-clip"];
 
 export async function GET() {
-  const baseUrl = "https://autougc.ai";
+  await connection();
+  const now = new Date();
+  let clipIds: string[] = [];
+  try {
+    const rows = await prisma.reactionAsset.findMany({
+      where: publicCatalogWhere(now),
+      select: { id: true },
+      orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+      take: 200,
+    });
+    clipIds = rows.map((row) => row.id);
+  } catch {
+    clipIds = [];
+  }
 
-  const tools = [
-    "tiktok-hook-generator",
-    "instagram-reels-script-generator",
-    "ugc-video-cost-calculator",
-  ];
-
-  const staticUrls = [
-    { loc: `${baseUrl}/`, priority: "1.0", changefreq: "weekly" },
-    { loc: `${baseUrl}/pricing`, priority: "0.9", changefreq: "weekly" },
-    { loc: `${baseUrl}/library`, priority: "0.8", changefreq: "daily" },
-    { loc: `${baseUrl}/templates`, priority: "0.8", changefreq: "weekly" },
-    { loc: `${baseUrl}/tools`, priority: "0.8", changefreq: "weekly" },
-    { loc: `${baseUrl}/blog`, priority: "0.6", changefreq: "weekly" },
-    { loc: `${baseUrl}/brands`, priority: "0.6", changefreq: "monthly" },
-    { loc: `${baseUrl}/contact`, priority: "0.4", changefreq: "yearly" },
-    { loc: `${baseUrl}/privacy`, priority: "0.2", changefreq: "yearly" },
-    { loc: `${baseUrl}/terms`, priority: "0.2", changefreq: "yearly" },
-    { loc: `${baseUrl}/cookies`, priority: "0.2", changefreq: "yearly" },
-  ];
-
-  const templateUrls = Object.keys(TEMPLATES_CATALOG).map((slug) => ({
-    loc: `${baseUrl}/templates/${slug}`,
-    priority: "0.8",
-    changefreq: "weekly",
-  }));
-
-  const toolUrls = tools.map((slug) => ({
-    loc: `${baseUrl}/tools/${slug}`,
-    priority: "0.8",
-    changefreq: "weekly",
-  }));
-
-  const allUrls = [...staticUrls, ...templateUrls, ...toolUrls];
-
+  const paths = clipIds.length > 0 ? [...staticPaths, "/library", ...clipIds.map((id) => `/library/${id}`)] : staticPaths;
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${allUrls
+${paths
   .map(
-    (item) => `  <url>
-    <loc>${item.loc}</loc>
-    <changefreq>${item.changefreq}</changefreq>
-    <priority>${item.priority}</priority>
+    (path) => `  <url>
+    <loc>${absoluteUrl(path)}</loc>
   </url>`
   )
   .join("\n")}
@@ -55,7 +37,7 @@ ${allUrls
     status: 200,
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, max-age=86400, s-maxage=86400, stale-while-revalidate=43200",
+      "Cache-Control": "public, max-age=3600, s-maxage=3600",
     },
   });
 }

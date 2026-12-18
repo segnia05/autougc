@@ -20,7 +20,7 @@ export function DashboardLayout({ children, currentPage = "dashboard" }: Dashboa
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-surface-page">
+    <div className="min-h-screen bg-[#0B0C0E] text-[#F5F6F7]">
       {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
         <div

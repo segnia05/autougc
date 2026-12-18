@@ -131,7 +131,7 @@ export function PricingTeaser() {
 
             <Link
               href="/pricing"
-              className="w-full inline-flex items-center justify-center px-6 py-3 bg-white text-ink rounded-pill text-body font-medium hover:bg-opacity-90 transition-all duration-state"
+              className="w-full inline-flex items-center justify-center px-6 py-3 bg-[#171A1E] text-ink rounded-pill text-body font-medium hover:bg-opacity-90 transition-all duration-state"
             >
               Choose Monthly
             </Link>

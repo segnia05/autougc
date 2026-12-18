@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/db/client";
 import { hasRole, isTenantContext, requireTenant, forbiddenResponse } from "@/lib/auth/requireTenant";
 import { EntitlementService } from "@/lib/services/EntitlementService";
+import { isPlatformAdmin } from "@/lib/auth/platformAdmin";
 import { isPubliclyListable } from "@/lib/library/catalogPolicy";
 import { fitProjectDocument, projectDocumentSchema } from "@/lib/library/projectDocument";
 
@@ -23,7 +24,7 @@ export async function GET(
       authContext.orgId,
       project.sourceAssetId
     );
-    if (!assetAccess.canAccess) {
+    if (!isPlatformAdmin(authContext.userId) && !assetAccess.canAccess) {
       return NextResponse.json(
         { 
           error: "Your plan no longer includes this clip.",
@@ -69,7 +70,7 @@ export async function PATCH(
       authContext.orgId,
       sourceAssetId
     );
-    if (!assetAccess.canAccess) {
+    if (!isPlatformAdmin(authContext.userId) && !assetAccess.canAccess) {
       return NextResponse.json(
         { 
           error: assetAccess.reason || "This clip is not included in your plan.",

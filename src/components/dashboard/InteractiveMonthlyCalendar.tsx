@@ -273,23 +273,23 @@ export default function InteractiveMonthlyCalendar({
   const isCurrentMonth = now.getFullYear() === year && now.getMonth() === month;
 
   return (
-    <div className="bg-white border border-[#E7E7E4] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+    <div className="bg-[#171A1E] border border-[#272B31] rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
       {/* Calendar Header & Month Controls */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[#E7E7E4]">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[#272B31]">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-2xl bg-[#171717] flex items-center justify-center text-white shrink-0 shadow-2xs">
-            <CalendarIcon className="h-5 w-5 text-[#6D5CE7]" />
+            <CalendarIcon className="h-5 w-5 text-[#E7B66F]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-[#171717]">
+              <h2 className="text-lg font-bold text-[#F5F6F7]">
                 {monthNames[month]} {year}
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#F7F7F5] border border-[#E7E7E4] text-[10px] font-bold text-[#171717] uppercase tracking-wider shadow-2xs">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#171A1E] border border-[#272B31] text-[10px] font-bold text-[#F5F6F7] uppercase tracking-wider shadow-2xs">
                 Real Cadence Calendar
               </span>
             </div>
-            <p className="text-xs text-[#737373]">
+            <p className="text-xs text-[#A4A9B1]">
               Click any marked day to inspect the scheduled 9:16 video creative, persona, and drop package
             </p>
           </div>
@@ -297,19 +297,19 @@ export default function InteractiveMonthlyCalendar({
 
         {/* Month Navigation & Action Buttons */}
         <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
-          <div className="flex items-center gap-1 bg-[#F7F7F5] border border-[#E7E7E4] rounded-xl p-1">
+          <div className="flex items-center gap-1 bg-[#171A1E] border border-[#272B31] rounded-xl p-1">
             <button
               type="button"
               onClick={handlePrevMonth}
               aria-label="Previous Month"
-              className="p-1.5 rounded-lg text-[#737373] hover:bg-white hover:text-[#171717] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-[#A4A9B1] hover:bg-[#171A1E] hover:text-[#F5F6F7] transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={handleToday}
-              className="px-2.5 py-1 text-xs font-semibold text-[#171717] hover:bg-white rounded-lg transition-colors cursor-pointer"
+              className="px-2.5 py-1 text-xs font-semibold text-[#F5F6F7] hover:bg-[#171A1E] rounded-lg transition-colors cursor-pointer"
             >
               Today
             </button>
@@ -317,7 +317,7 @@ export default function InteractiveMonthlyCalendar({
               type="button"
               onClick={handleNextMonth}
               aria-label="Next Month"
-              className="p-1.5 rounded-lg text-[#737373] hover:bg-white hover:text-[#171717] transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-[#A4A9B1] hover:bg-[#171A1E] hover:text-[#F5F6F7] transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -328,14 +328,14 @@ export default function InteractiveMonthlyCalendar({
             onClick={onOpenScheduleModal}
             className="btn-fastlane-black text-xs px-3.5 py-2 flex items-center gap-1.5 cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5 text-[#6D5CE7]" />
+            <Plus className="w-3.5 h-3.5 text-[#E7B66F]" />
             <span>Schedule Post</span>
           </button>
         </div>
       </div>
 
       {/* Days of Week Header */}
-      <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold text-[#737373] uppercase tracking-wider py-1 border-b border-[#E7E7E4]">
+      <div className="grid grid-cols-7 gap-2 text-center text-xs font-bold text-[#A4A9B1] uppercase tracking-wider py-1 border-b border-[#272B31]">
         {dayNames.map((d) => (
           <div key={d}>{d}</div>
         ))}
@@ -347,7 +347,7 @@ export default function InteractiveMonthlyCalendar({
         {Array.from({ length: firstDayOfWeek }).map((_, idx) => (
           <div
             key={`empty-${idx}`}
-            className="min-h-[105px] rounded-2xl bg-[#F7F7F5]/30 border border-transparent p-2"
+            className="min-h-[105px] rounded-2xl bg-[#171A1E]/30 border border-transparent p-2"
           />
         ))}
 
@@ -374,10 +374,10 @@ export default function InteractiveMonthlyCalendar({
               onClick={() => handleDayClick(dayNumber, dayPosts)}
               className={`min-h-[105px] sm:min-h-[115px] rounded-2xl border transition-all p-2 flex flex-col justify-between cursor-pointer group ${
                 isToday
-                  ? "bg-[#F7F7F5] border-[#6D5CE7] shadow-xs ring-2 ring-[#6D5CE7]/15"
+                  ? "bg-[#171A1E] border-[#E7B66F] shadow-xs ring-2 ring-[#E7B66F]/15"
                   : hasPosts
-                  ? "bg-white border-[#E7E7E4] hover:border-[#6D5CE7] hover:shadow-md shadow-2xs"
-                  : "bg-white/60 border-[#E7E7E4]/60 hover:bg-white hover:border-[#E7E7E4]"
+                  ? "bg-[#171A1E] border-[#272B31] hover:border-[#E7B66F] hover:shadow-md shadow-2xs"
+                  : "bg-[#171A1E]/60 border-[#272B31]/60 hover:bg-[#171A1E] hover:border-[#272B31]"
               }`}
             >
               {/* Day Header */}
@@ -385,18 +385,18 @@ export default function InteractiveMonthlyCalendar({
                 <span
                   className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center transition-colors ${
                     isToday
-                      ? "bg-[#6D5CE7] text-white"
+                      ? "bg-[#E7B66F] text-[#1A1408]"
                       : hasPosts
-                      ? "text-[#171717] group-hover:text-[#6D5CE7]"
-                      : "text-[#737373]"
+                      ? "text-[#F5F6F7] group-hover:text-[#E7B66F]"
+                      : "text-[#A4A9B1]"
                   }`}
                 >
                   {dayNumber}
                 </span>
 
                 {hasPosts && (
-                  <span className="text-[10px] font-bold text-[#6D5CE7] px-1.5 py-0.5 rounded-md bg-[#FFF9F6] border border-[#F5E2DA] flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#6D5CE7] animate-pulse" />
+                  <span className="text-[10px] font-bold text-[#E7B66F] px-1.5 py-0.5 rounded-md bg-[#FFF9F6] border border-[#F5E2DA] flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#E7B66F] animate-pulse" />
                     {dayPosts.length} ad{dayPosts.length > 1 ? "s" : ""}
                   </span>
                 )}
@@ -418,17 +418,17 @@ export default function InteractiveMonthlyCalendar({
                       }}
                       className={`w-full text-left p-1.5 rounded-xl border transition-all text-[10px] block cursor-pointer group/pill ${
                         isAwaiting
-                          ? "bg-[#FFF9F6] border-[#F5E2DA] text-[#6D5CE7] hover:bg-[#F0EEFF]"
+                          ? "bg-[#FFF9F6] border-[#F5E2DA] text-[#E7B66F] hover:bg-[#F0EEFF]"
                           : post.publishStatus === "published"
                           ? "bg-zinc-100 border-zinc-200 text-zinc-700 hover:bg-zinc-200"
-                          : "bg-[#F7F7F5] border-[#E7E7E4] text-[#171717] hover:border-[#6D5CE7] hover:bg-white"
+                          : "bg-[#171A1E] border-[#272B31] text-[#F5F6F7] hover:border-[#E7B66F] hover:bg-[#171A1E]"
                       }`}
                     >
                       <div className="flex items-center gap-1 font-semibold truncate">
                         <span
                           className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                             isAwaiting
-                              ? "bg-[#6D5CE7] animate-pulse"
+                              ? "bg-[#E7B66F] animate-pulse"
                               : post.publishStatus === "published"
                               ? "bg-zinc-400"
                               : "bg-emerald-500"
@@ -436,7 +436,7 @@ export default function InteractiveMonthlyCalendar({
                         />
                         <span className="truncate">{post.caption.slice(0, 22)}...</span>
                       </div>
-                      <div className="flex items-center justify-between text-[9px] text-[#737373] mt-0.5">
+                      <div className="flex items-center justify-between text-[9px] text-[#A4A9B1] mt-0.5">
                         <span className="capitalize">{post.socialAccount.platform}</span>
                         <span>{post.localScheduledTime || "4:15 PM"}</span>
                       </div>
@@ -445,7 +445,7 @@ export default function InteractiveMonthlyCalendar({
                 })}
 
                 {dayPosts.length > 2 && (
-                  <div className="text-[9px] text-center text-[#737373] font-semibold">
+                  <div className="text-[9px] text-center text-[#A4A9B1] font-semibold">
                     +{dayPosts.length - 2} more
                   </div>
                 )}
@@ -474,17 +474,17 @@ export default function InteractiveMonthlyCalendar({
             role="dialog"
             aria-modal="true"
             aria-labelledby="day-inspector-title"
-            className="fixed inset-y-0 right-0 w-full sm:w-[500px] md:w-[540px] bg-white border-l border-[#E7E7E4] shadow-2xl z-50 flex flex-col animate-in slide-in-from-right duration-300"
+            className="fixed inset-y-0 right-0 w-full sm:w-[500px] md:w-[540px] bg-[#171A1E] border-l border-[#272B31] shadow-2xl z-50 flex flex-col animate-in slide-in-from-right duration-300"
           >
             {/* Drawer Top Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#E7E7E4] bg-[#F7F7F5] shrink-0">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#272B31] bg-[#171A1E] shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-[#171717] flex items-center justify-center text-white shrink-0 shadow-2xs">
-                  <CalendarIcon className="w-4 h-4 text-[#6D5CE7]" />
+                  <CalendarIcon className="w-4 h-4 text-[#E7B66F]" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 id="day-inspector-title" className="text-sm font-bold text-[#171717]">
+                    <h3 id="day-inspector-title" className="text-sm font-bold text-[#F5F6F7]">
                       Day Inspector
                     </h3>
                     <Badge
@@ -504,7 +504,7 @@ export default function InteractiveMonthlyCalendar({
                         : "Scheduled"}
                     </Badge>
                   </div>
-                  <p className="text-xs text-[#737373]">
+                  <p className="text-xs text-[#A4A9B1]">
                     {new Date(selectedPost.scheduledFor).toLocaleDateString("en-US", {
                       weekday: "long",
                       month: "short",
@@ -523,7 +523,7 @@ export default function InteractiveMonthlyCalendar({
                   setSelectedDayPosts([]);
                   setApprovalFeedback(null);
                 }}
-                className="p-2 rounded-full text-[#737373] hover:text-[#171717] hover:bg-black/5 transition-colors cursor-pointer"
+                className="p-2 rounded-full text-[#A4A9B1] hover:text-[#F5F6F7] hover:bg-black/5 transition-colors cursor-pointer"
                 aria-label="Close Day Inspector"
               >
                 <X className="w-5 h-5" />
@@ -532,8 +532,8 @@ export default function InteractiveMonthlyCalendar({
 
             {/* Multiple Posts Switcher (if day has > 1 post) */}
             {selectedDayPosts.length > 1 && (
-              <div className="px-6 py-2.5 bg-[#F7F7F5]/80 border-b border-[#E7E7E4] flex items-center gap-2 overflow-x-auto shrink-0">
-                <span className="text-[11px] font-semibold text-[#737373] shrink-0">
+              <div className="px-6 py-2.5 bg-[#171A1E]/80 border-b border-[#272B31] flex items-center gap-2 overflow-x-auto shrink-0">
+                <span className="text-[11px] font-semibold text-[#A4A9B1] shrink-0">
                   Drops on this day:
                 </span>
                 {selectedDayPosts.map((p, idx) => (
@@ -544,7 +544,7 @@ export default function InteractiveMonthlyCalendar({
                     className={`px-3 py-1 rounded-full text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
                       selectedPost.id === p.id
                         ? "bg-[#171717] text-white shadow-2xs"
-                        : "bg-white border border-[#E7E7E4] text-[#737373] hover:text-[#171717]"
+                        : "bg-[#171A1E] border border-[#272B31] text-[#A4A9B1] hover:text-[#F5F6F7]"
                     }`}
                   >
                     Drop #{idx + 1} ({p.socialAccount.platform})
@@ -558,16 +558,16 @@ export default function InteractiveMonthlyCalendar({
               {/* 1. Exact 9:16 Video Creative Scheduled for that Day */}
               <div>
                 <div className="flex items-center justify-between mb-2.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#171717]">
-                    <Film className="w-3.5 h-3.5 text-[#6D5CE7]" />
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F5F6F7]">
+                    <Film className="w-3.5 h-3.5 text-[#E7B66F]" />
                     <span>9:16 Vertical Video Creative</span>
                   </div>
-                  <span className="text-[11px] font-semibold text-[#737373]">
+                  <span className="text-[11px] font-semibold text-[#A4A9B1]">
                     1080 × 1920 UHD
                   </span>
                 </div>
 
-                <div className="relative aspect-9/16 max-h-[380px] w-auto mx-auto rounded-2xl overflow-hidden bg-[#171717] border border-[#E7E7E4] shadow-md group">
+                <div className="relative aspect-9/16 max-h-[380px] w-auto mx-auto rounded-2xl overflow-hidden bg-[#171717] border border-[#272B31] shadow-md group">
                   <video
                     src={selectedPost.video?.videoUrl || "/videos/creator-sarah.mp4"}
                     poster={selectedPost.video?.thumbnailUrl || "/images/creator-sarah.jpg"}
@@ -593,19 +593,19 @@ export default function InteractiveMonthlyCalendar({
               {(() => {
                 const persona = getCreatorPersona(selectedPost);
                 return (
-                  <div className="p-4 rounded-2xl bg-[#F7F7F5] border border-[#E7E7E4] space-y-3">
+                  <div className="p-4 rounded-2xl bg-[#171A1E] border border-[#272B31] space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#171717]">
-                        <User className="w-3.5 h-3.5 text-[#6D5CE7]" />
+                      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F5F6F7]">
+                        <User className="w-3.5 h-3.5 text-[#E7B66F]" />
                         <span>Creator Persona</span>
                       </div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white border border-[#E7E7E4] text-[#171717]">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#171A1E] border border-[#272B31] text-[#F5F6F7]">
                         {persona.role}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[#171717] shrink-0 border border-[#E7E7E4]">
+                      <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-[#171717] shrink-0 border border-[#272B31]">
                         <Image
                           src={persona.avatar}
                           alt={persona.name}
@@ -615,22 +615,22 @@ export default function InteractiveMonthlyCalendar({
                         />
                       </div>
                       <div>
-                        <h4 className="text-sm font-bold text-[#171717] flex items-center gap-1.5">
+                        <h4 className="text-sm font-bold text-[#F5F6F7] flex items-center gap-1.5">
                           <span>{persona.name}</span>
-                          <span className="text-xs font-normal text-[#737373]">({persona.role})</span>
+                          <span className="text-xs font-normal text-[#A4A9B1]">({persona.role})</span>
                         </h4>
-                        <p className="text-xs text-[#737373] leading-snug mt-0.5">
+                        <p className="text-xs text-[#A4A9B1] leading-snug mt-0.5">
                           {persona.style}
                         </p>
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-[#E7E7E4]/60 flex items-center justify-between text-[11px] text-[#737373]">
+                    <div className="pt-2 border-t border-[#272B31]/60 flex items-center justify-between text-[11px] text-[#A4A9B1]">
                       <span className="flex items-center gap-1">
-                        <Volume2 className="w-3 h-3 text-[#6D5CE7]" />
+                        <Volume2 className="w-3 h-3 text-[#E7B66F]" />
                         Voice: {persona.voiceEngine}
                       </span>
-                      <span className="font-semibold text-[#171717]">Remotion Engine</span>
+                      <span className="font-semibold text-[#F5F6F7]">Remotion Engine</span>
                     </div>
                   </div>
                 );
@@ -639,61 +639,61 @@ export default function InteractiveMonthlyCalendar({
               {/* 3. Target Social Account Handle & Exact Posting Time */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {/* Target Social Account */}
-                <div className="p-4 rounded-2xl bg-[#F7F7F5] border border-[#E7E7E4] flex flex-col justify-between">
-                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#171717] mb-2">
-                    <Share2 className="w-3.5 h-3.5 text-[#6D5CE7]" />
+                <div className="p-4 rounded-2xl bg-[#171A1E] border border-[#272B31] flex flex-col justify-between">
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F5F6F7] mb-2">
+                    <Share2 className="w-3.5 h-3.5 text-[#E7B66F]" />
                     <span>Target Social Account</span>
                   </div>
 
                   <div>
-                    <div className="text-sm font-bold text-[#171717] truncate">
+                    <div className="text-sm font-bold text-[#F5F6F7] truncate">
                       {selectedPost.socialAccount.accountHandle}
                     </div>
-                    <div className="text-xs text-[#737373] capitalize mt-0.5">
+                    <div className="text-xs text-[#A4A9B1] capitalize mt-0.5">
                       {selectedPost.socialAccount.platform} · {selectedPost.socialAccount.accountNickname || "Active Fleet"}
                     </div>
                   </div>
 
-                  <div className="mt-3 pt-2 border-t border-[#E7E7E4]/60 flex items-center gap-1.5 text-[10px] text-emerald-700 font-semibold">
+                  <div className="mt-3 pt-2 border-t border-[#272B31]/60 flex items-center gap-1.5 text-[10px] text-emerald-700 font-semibold">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     <span>Auto-Publishing Fleet Ready</span>
                   </div>
                 </div>
 
                 {/* Exact Posting Time */}
-                <div className="p-4 rounded-2xl bg-[#F7F7F5] border border-[#E7E7E4] flex flex-col justify-between">
-                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#171717] mb-2">
-                    <Clock className="w-3.5 h-3.5 text-[#6D5CE7]" />
+                <div className="p-4 rounded-2xl bg-[#171A1E] border border-[#272B31] flex flex-col justify-between">
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F5F6F7] mb-2">
+                    <Clock className="w-3.5 h-3.5 text-[#E7B66F]" />
                     <span>Exact Posting Time</span>
                   </div>
 
                   <div>
-                    <div className="text-sm font-bold text-[#171717]">
+                    <div className="text-sm font-bold text-[#F5F6F7]">
                       {getPostingTimeFormatted(selectedPost)}
                     </div>
-                    <div className="text-xs text-[#737373] mt-0.5">
+                    <div className="text-xs text-[#A4A9B1] mt-0.5">
                       Optimal Engagement Window
                     </div>
                   </div>
 
-                  <div className="mt-3 pt-2 border-t border-[#E7E7E4]/60 flex items-center gap-1.5 text-[10px] text-[#6D5CE7] font-semibold">
-                    <Flame className="w-3.5 h-3.5 text-[#6D5CE7]" />
+                  <div className="mt-3 pt-2 border-t border-[#272B31]/60 flex items-center gap-1.5 text-[10px] text-[#E7B66F] font-semibold">
+                    <Flame className="w-3.5 h-3.5 text-[#E7B66F]" />
                     <span>Peak Retention Cadence</span>
                   </div>
                 </div>
               </div>
 
               {/* 4. Viral Caption & Hashtags */}
-              <div className="p-4 rounded-2xl bg-[#F7F7F5] border border-[#E7E7E4] space-y-3">
+              <div className="p-4 rounded-2xl bg-[#171A1E] border border-[#272B31] space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#171717]">
-                    <Sparkles className="w-3.5 h-3.5 text-[#6D5CE7]" />
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#F5F6F7]">
+                    <Sparkles className="w-3.5 h-3.5 text-[#E7B66F]" />
                     <span>Viral Caption &amp; Hashtags</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopyCaption(selectedPost.caption)}
-                    className="text-xs text-[#6D5CE7] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+                    className="text-xs text-[#E7B66F] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                   >
                     {copiedCaption ? (
                       <>
@@ -710,20 +710,20 @@ export default function InteractiveMonthlyCalendar({
                 </div>
 
                 {/* Caption Text Box */}
-                <div className="p-3.5 rounded-xl bg-white border border-[#E7E7E4] text-xs text-[#171717] leading-relaxed whitespace-pre-wrap font-medium">
+                <div className="p-3.5 rounded-xl bg-[#171A1E] border border-[#272B31] text-xs text-[#F5F6F7] leading-relaxed whitespace-pre-wrap font-medium">
                   {selectedPost.caption}
                 </div>
 
                 {/* Hashtag Pills */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[11px] font-semibold text-[#737373]">
+                    <span className="text-[11px] font-semibold text-[#A4A9B1]">
                       Algorithmic Hashtags
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopyHashtags(getHashtags(selectedPost.caption))}
-                      className="text-[10px] text-[#737373] hover:text-[#171717] font-semibold flex items-center gap-1 cursor-pointer"
+                      className="text-[10px] text-[#A4A9B1] hover:text-[#F5F6F7] font-semibold flex items-center gap-1 cursor-pointer"
                     >
                       {copiedHashtags ? (
                         <>
@@ -749,7 +749,7 @@ export default function InteractiveMonthlyCalendar({
                           setCopiedHashtags(true);
                           setTimeout(() => setCopiedHashtags(false), 1500);
                         }}
-                        className="px-2.5 py-1 rounded-lg bg-white border border-[#E7E7E4] text-xs font-semibold text-[#6D5CE7] hover:border-[#6D5CE7] transition-colors cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg bg-[#171A1E] border border-[#272B31] text-xs font-semibold text-[#E7B66F] hover:border-[#E7B66F] transition-colors cursor-pointer"
                         title="Click to copy single hashtag"
                       >
                         {tag}
@@ -769,7 +769,7 @@ export default function InteractiveMonthlyCalendar({
             </div>
 
             {/* Drawer Fixed Footer Actions */}
-            <div className="p-5 border-t border-[#E7E7E4] bg-[#F7F7F5] shrink-0 space-y-3">
+            <div className="p-5 border-t border-[#272B31] bg-[#171A1E] shrink-0 space-y-3">
               {/* PRIMARY 2 BUTTONS: "Download MP4" and "Drop Package" */}
               <div className="grid grid-cols-2 gap-3">
                 {/* Button 1: Download MP4 */}
@@ -778,7 +778,7 @@ export default function InteractiveMonthlyCalendar({
                   onClick={() => handleDownloadMp4(selectedPost)}
                   className="btn-fastlane-white py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 shadow-2xs hover:scale-[1.01] transition-transform cursor-pointer"
                 >
-                  <Download className="w-4 h-4 text-[#6D5CE7]" />
+                  <Download className="w-4 h-4 text-[#E7B66F]" />
                   <span>Download MP4</span>
                 </button>
 
@@ -788,7 +788,7 @@ export default function InteractiveMonthlyCalendar({
                   onClick={() => handleDropPackage(selectedPost)}
                   className="btn-fastlane-black py-3 px-4 text-xs font-semibold flex items-center justify-center gap-2 shadow-sm hover:scale-[1.01] transition-transform cursor-pointer"
                 >
-                  <Sparkles className="w-4 h-4 text-[#6D5CE7]" />
+                  <Sparkles className="w-4 h-4 text-[#E7B66F]" />
                   <span>Drop Package</span>
                 </button>
               </div>
@@ -807,7 +807,7 @@ export default function InteractiveMonthlyCalendar({
                 <div className="flex items-center gap-3">
                   <Link
                     href={`/studio?scheduledPostId=${selectedPost.id}`}
-                    className="text-xs font-semibold text-[#171717] hover:text-[#6D5CE7] transition-colors flex items-center gap-1"
+                    className="text-xs font-semibold text-[#F5F6F7] hover:text-[#E7B66F] transition-colors flex items-center gap-1"
                   >
                     <span>Edit in Studio</span>
                     <ExternalLink className="w-3 h-3" />

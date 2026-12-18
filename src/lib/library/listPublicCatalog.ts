@@ -1,5 +1,5 @@
 import { prisma } from "@/db/client";
-import { publicCatalogSelect, publicCatalogWhere, type CatalogPageQuery } from "@/lib/library/catalogPolicy";
+import { publicCatalogSelect, publicCatalogWhere, isFreshRelease, type CatalogPageQuery } from "@/lib/library/catalogPolicy";
 import type { AssetPool } from "@/lib/billing/commercialRules";
 
 export type PublicCatalogCard = {
@@ -9,6 +9,9 @@ export type PublicCatalogCard = {
   durationMs: number;
   aspectRatio: string;
   category: { slug: string; name: string } | null;
+  creatorName: string;
+  publishedAt: Date | null;
+  fresh: boolean;
   pool: AssetPool;
   emotion: { slug: string; name: string } | null;
   tags: Array<{ slug: string; name: string }>;
@@ -28,6 +31,7 @@ export async function listPublicCatalog(query: CatalogPageQuery, now: Date) {
           OR: [
             { title: { contains: query.q, mode: "insensitive" as const } },
             { description: { contains: query.q, mode: "insensitive" as const } },
+            { creatorName: { contains: query.q, mode: "insensitive" as const } },
           ],
         }
       : {}),
@@ -52,6 +56,9 @@ export async function listPublicCatalog(query: CatalogPageQuery, now: Date) {
       durationMs: row.durationMs,
       aspectRatio: row.aspectRatio,
       category: row.category,
+      creatorName: row.creatorName,
+      publishedAt: row.publishedAt,
+      fresh: isFreshRelease(row.publishedAt, now),
       pool: row.pool,
       emotion: primary?.emotion ?? null,
       tags: row.tags.slice(0, 3).map((item) => item.tag),
